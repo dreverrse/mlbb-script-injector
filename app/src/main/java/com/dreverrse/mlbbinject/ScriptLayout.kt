@@ -10,9 +10,9 @@ object ScriptLayout {
 
     /** Normalised candidate path, or null when it is absolute or climbs out of the tree. */
     fun normalize(path: String): String? {
+        if (path.startsWith("/")) return null
         val p = path.replace('\\', '/').trim('/')
         if (p.isEmpty()) return null
-        if (p.startsWith("/")) return null
         if (p.split('/').any { it == ".." || it == "." }) return null
         return p
     }
