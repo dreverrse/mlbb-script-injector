@@ -1,0 +1,383 @@
+{
+ "version": 2,
+ "source": "droids.id",
+ "scripts": [
+  {
+   "id": "b_script_skin_aamon_soul_vessel",
+   "name": "Soul Vessel",
+   "hero": "Aamon",
+   "files": 123,
+   "size": 11595042,
+   "zip": "library/b_script_skin_aamon_soul_vessel.zip"
+  },
+  {
+   "id": "b_script_skin_aldous_m1",
+   "name": "M1",
+   "hero": "Aldous",
+   "files": 47,
+   "size": 7061528,
+   "zip": "library/b_script_skin_aldous_m1.zip"
+  },
+  {
+   "id": "b_script_skin_alice_epic_no_password",
+   "name": "Epic",
+   "hero": "Alice",
+   "files": 44,
+   "size": 12392512,
+   "zip": "library/b_script_skin_alice_epic_no_password.zip"
+  },
+  {
+   "id": "b_script_skin_alpha_starlight",
+   "name": "Starlight",
+   "hero": "Alpha",
+   "files": 95,
+   "size": 12102086,
+   "zip": "library/b_script_skin_alpha_starlight.zip"
+  },
+  {
+   "id": "b_script_skin_alucard_lightborn",
+   "name": "Lightborn",
+   "hero": "Alucard",
+   "files": 31,
+   "size": 7369116,
+   "zip": "library/b_script_skin_alucard_lightborn.zip"
+  },
+  {
+   "id": "b_script_skin_angela_the_aspirant",
+   "name": "The Aspirant",
+   "hero": "Angela",
+   "files": 43,
+   "size": 10980250,
+   "zip": "library/b_script_skin_angela_the_aspirant.zip"
+  },
+  {
+   "id": "b_script_skin_argus_star_wars_darth_vader",
+   "name": "Star Wars Darth Vader",
+   "hero": "Argus",
+   "files": 57,
+   "size": 10406407,
+   "zip": "library/b_script_skin_argus_star_wars_darth_vader.zip"
+  },
+  {
+   "id": "b_script_skin_arlott_starlight",
+   "name": "Starlight",
+   "hero": "Arlott",
+   "files": 69,
+   "size": 8919170,
+   "zip": "library/b_script_skin_arlott_starlight.zip"
+  },
+  {
+   "id": "b_kumpulan_script_skin_badang",
+   "name": "Kumpulan script",
+   "hero": "Badang",
+   "files": 34,
+   "size": 6267133,
+   "zip": "library/b_kumpulan_script_skin_badang.zip"
+  },
+  {
+   "id": "b_script_skin_balmond_epic",
+   "name": "Epic",
+   "hero": "Balmond",
+   "files": 45,
+   "size": 11812675,
+   "zip": "library/b_script_skin_balmond_epic.zip"
+  },
+  {
+   "id": "b_script_skin_beatrix_special",
+   "name": "Special",
+   "hero": "Beatrix",
+   "files": 148,
+   "size": 12451079,
+   "zip": "library/b_script_skin_beatrix_special.zip"
+  },
+  {
+   "id": "b_script_skin_benedetta_mpl",
+   "name": "Mpl",
+   "hero": "Benedetta",
+   "files": 30,
+   "size": 5565401,
+   "zip": "library/b_script_skin_benedetta_mpl.zip"
+  },
+  {
+   "id": "b_script_skin_brody_starlight",
+   "name": "Starlight",
+   "hero": "Brody",
+   "files": 77,
+   "size": 11103643,
+   "zip": "library/b_script_skin_brody_starlight.zip"
+  },
+  {
+   "id": "b_script_skin_bruno_hero",
+   "name": "Hero",
+   "hero": "Bruno",
+   "files": 44,
+   "size": 7017324,
+   "zip": "library/b_script_skin_bruno_hero.zip"
+  },
+  {
+   "id": "b_script_skin_cecilion_hisoka",
+   "name": "Hisoka",
+   "hero": "Cecilion",
+   "files": 66,
+   "size": 10236914,
+   "zip": "library/b_script_skin_cecilion_hisoka.zip"
+  },
+  {
+   "id": "b_script_skin_chou_sanji",
+   "name": "Sanji",
+   "hero": "Chou",
+   "files": 42,
+   "size": 4596254,
+   "zip": "library/b_script_skin_chou_sanji.zip"
+  },
+  {
+   "id": "b_script_skin_claude_sanrio",
+   "name": "Sanrio",
+   "hero": "Claude",
+   "files": 75,
+   "size": 11396005,
+   "zip": "library/b_script_skin_claude_sanrio.zip"
+  },
+  {
+   "id": "b_script_skin_clint_collector_crimson_blast",
+   "name": "Collector Crimson Blast",
+   "hero": "Clint",
+   "files": 42,
+   "size": 10917298,
+   "zip": "library/b_script_skin_clint_collector_crimson_blast.zip"
+  },
+  {
+   "id": "b_script_skin_cyclops_spongebob",
+   "name": "Spongebob",
+   "hero": "Cyclops",
+   "files": 90,
+   "size": 29459326,
+   "zip": "library/b_script_skin_cyclops_spongebob.zip"
+  },
+  {
+   "id": "b_script_skin_dyrroth_kof",
+   "name": "Kof",
+   "hero": "Dyrroth",
+   "files": 39,
+   "size": 6130496,
+   "zip": "library/b_script_skin_dyrroth_kof.zip",
+   "password": "\u2013"
+  },
+  {
+   "id": "b_script_skin_edith_clouds",
+   "name": "Clouds",
+   "hero": "Edith",
+   "files": 106,
+   "size": 18255646,
+   "zip": "library/b_script_skin_edith_clouds.zip"
+  },
+  {
+   "id": "b_script_skin_fanny_epic",
+   "name": "Epic",
+   "hero": "Fanny",
+   "files": 27,
+   "size": 6396808,
+   "zip": "library/b_script_skin_fanny_epic.zip"
+  },
+  {
+   "id": "b_script_skin_franco_blazing_axe_no_password",
+   "name": "Blazing Axe",
+   "hero": "Franco",
+   "files": 28,
+   "size": 7017066,
+   "zip": "library/b_script_skin_franco_blazing_axe_no_password.zip"
+  },
+  {
+   "id": "b_script_skin_fredrinn_sparkle",
+   "name": "Sparkle",
+   "hero": "Fredrinn",
+   "files": 74,
+   "size": 21874617,
+   "zip": "library/b_script_skin_fredrinn_sparkle.zip"
+  },
+  {
+   "id": "b_script_skin_gloo_special",
+   "name": "Special",
+   "hero": "Gloo",
+   "files": 83,
+   "size": 7253291,
+   "zip": "library/b_script_skin_gloo_special.zip"
+  },
+  {
+   "id": "b_script_skin_granger_collector",
+   "name": "Collector",
+   "hero": "Granger",
+   "files": 28,
+   "size": 6852306,
+   "zip": "library/b_script_skin_granger_collector.zip"
+  },
+  {
+   "id": "b_script_skin_gusion_11_11",
+   "name": "11 11",
+   "hero": "Gusion",
+   "files": 38,
+   "size": 7497942,
+   "zip": "library/b_script_skin_gusion_11_11.zip"
+  },
+  {
+   "id": "b_script_skin_harith_lightborn",
+   "name": "Lightborn",
+   "hero": "Harith",
+   "files": 30,
+   "size": 6368771,
+   "zip": "library/b_script_skin_harith_lightborn.zip"
+  },
+  {
+   "id": "b_script_skin_irithel_starlight",
+   "name": "Starlight",
+   "hero": "Irithel",
+   "files": 46,
+   "size": 6255442,
+   "zip": "library/b_script_skin_irithel_starlight.zip"
+  },
+  {
+   "id": "b_script_skin_julian_jujutsu_kaisen",
+   "name": "Jujutsu Kaisen",
+   "hero": "Julian",
+   "files": 60,
+   "size": 11456027,
+   "zip": "library/b_script_skin_julian_jujutsu_kaisen.zip"
+  },
+  {
+   "id": "b_script_skin_kagura_clouds",
+   "name": "Clouds",
+   "hero": "Kagura",
+   "files": 35,
+   "size": 16489793,
+   "zip": "library/b_script_skin_kagura_clouds.zip"
+  },
+  {
+   "id": "b_script_skin_karrie_ice_talon",
+   "name": "Ice Talon",
+   "hero": "Karrie",
+   "files": 72,
+   "size": 10269231,
+   "zip": "library/b_script_skin_karrie_ice_talon.zip"
+  },
+  {
+   "id": "b_script_skin_lancelot_bren_esport",
+   "name": "Bren Esport",
+   "hero": "Lancelot",
+   "files": 29,
+   "size": 6533190,
+   "zip": "library/b_script_skin_lancelot_bren_esport.zip"
+  },
+  {
+   "id": "b_script_skin_layla_starlight",
+   "name": "Starlight",
+   "hero": "Layla",
+   "files": 87,
+   "size": 8507837,
+   "zip": "library/b_script_skin_layla_starlight.zip"
+  },
+  {
+   "id": "b_script_skin_leomord_ducati",
+   "name": "Ducati",
+   "hero": "Leomord",
+   "files": 98,
+   "size": 13139679,
+   "zip": "library/b_script_skin_leomord_ducati.zip"
+  },
+  {
+   "id": "b_script_skin_ling_dragon_tamer",
+   "name": "Dragon Tamer",
+   "hero": "Ling",
+   "files": 32,
+   "size": 9425204,
+   "zip": "library/b_script_skin_ling_dragon_tamer.zip"
+  },
+  {
+   "id": "b_script_skin_martis_lucky_box",
+   "name": "Lucky Box",
+   "hero": "Martis",
+   "files": 25,
+   "size": 8781165,
+   "zip": "library/b_script_skin_martis_lucky_box.zip"
+  },
+  {
+   "id": "b_script_skin_melissa_starlight",
+   "name": "Starlight",
+   "hero": "Melissa",
+   "files": 100,
+   "size": 7216317,
+   "zip": "library/b_script_skin_melissa_starlight.zip"
+  },
+  {
+   "id": "b_script_skin_miya_collector",
+   "name": "Collector",
+   "hero": "Miya",
+   "files": 33,
+   "size": 10441839,
+   "zip": "library/b_script_skin_miya_collector.zip"
+  },
+  {
+   "id": "b_script_skin_moskov_abyss",
+   "name": "Abyss",
+   "hero": "Moskov",
+   "files": 41,
+   "size": 8229268,
+   "zip": "library/b_script_skin_moskov_abyss.zip"
+  },
+  {
+   "id": "b_script_skin_odette_zodiac",
+   "name": "Zodiac",
+   "hero": "Odette",
+   "files": 77,
+   "size": 10717934,
+   "zip": "library/b_script_skin_odette_zodiac.zip"
+  },
+  {
+   "id": "b_script_skin_paquito_kof",
+   "name": "Kof",
+   "hero": "Paquito",
+   "files": 88,
+   "size": 13459216,
+   "zip": "library/b_script_skin_paquito_kof.zip"
+  },
+  {
+   "id": "b_script_skin_roger_exorcist_no_password",
+   "name": "Exorcist",
+   "hero": "Roger",
+   "files": 29,
+   "size": 4243899,
+   "zip": "library/b_script_skin_roger_exorcist_no_password.zip"
+  },
+  {
+   "id": "b_script_skin_ruby_the_aspirant",
+   "name": "The Aspirant",
+   "hero": "Ruby",
+   "files": 47,
+   "size": 11603232,
+   "zip": "library/b_script_skin_ruby_the_aspirant.zip"
+  },
+  {
+   "id": "b_script_skin_selena_butterfly",
+   "name": "Butterfly",
+   "hero": "Selena",
+   "files": 85,
+   "size": 15845215,
+   "zip": "library/b_script_skin_selena_butterfly.zip"
+  },
+  {
+   "id": "b_script_skin_vale_hero",
+   "name": "Hero",
+   "hero": "Vale",
+   "files": 20,
+   "size": 2057487,
+   "zip": "library/b_script_skin_vale_hero.zip"
+  },
+  {
+   "id": "b_script_skin_vexana_collector",
+   "name": "Collector",
+   "hero": "Vexana",
+   "files": 93,
+   "size": 14593033,
+   "zip": "library/b_script_skin_vexana_collector.zip"
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+name: Build Shura Script APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      vname:
+        description: 'Version name'
+        required: false
+        default: '2.0.0'
+      vcode:
+        description: 'Version code'
+        required: false
+        default: '2'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          validate-wrappers: false
+
+      - name: Install Android SDK platform 34
+        run: |-
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)"
+          test -n "$SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" --install "platforms;android-34" "build-tools;34.0.0"
+
+      # The bundled script library (~450 MB of skin zips) lives as a release asset
+      # instead of in git. Missing asset = build still succeeds, just without the
+      # built-in collection.
+      - name: Fetch bundled script library
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          if gh release download library-v2 --pattern 'shura-library-*.tar.gz' --dir "$RUNNER_TEMP/lib" --clobber; then
+            tar -xzf "$RUNNER_TEMP"/lib/shura-library-*.tar.gz -C app/src/main/assets
+            echo "library files: $(ls app/src/main/assets/library/*.zip 2>/dev/null | wc -l)"
+          else
+            echo "::warning::library-v2 release asset not found — building without bundled scripts"
+            if [ ! -f app/src/main/assets/library/index.json ]; then
+              mkdir -p app/src/main/assets/library
+              printf '{"version":2,"scripts":[]}' > app/src/main/assets/library/index.json
+            fi
+          fi
+
+      - name: Restore release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.SHURA_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SHURA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SHURA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SHURA_KEY_ALIAS }}
+        run: |-
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::error::SHURA_KEYSTORE_B64 is not set — refusing to build an unsigned APK"
+            exit 1
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/shura-release.p12"
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${KEYSTORE_PATH}"
+          chmod 600 "${KEYSTORE_PATH}"
+          cat > keystore.properties <<EOF
+          storeFile=${KEYSTORE_PATH}
+          storePassword=${KEYSTORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+          echo "release keystore restored (alias ${KEY_ALIAS})"
+
+      - name: Unit tests and release APK
+        run: |-
+          gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon --stacktrace \
+            -Pvname=${{ github.event.inputs.vname || '2.0.0' }} \
+            -Pvcode=${{ github.event.inputs.vcode || '2' }}
+
+      - name: Verify release APK
+        run: |-
+          set -euo pipefail
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          test -f "$APK"
+          if grep -a -q "Android Debug" "$APK"; then
+            echo "::error::APK is signed with the Android debug key"
+            exit 1
+          fi
+          ls -lh "$APK"
+          echo "bundled scripts in APK: $(unzip -l "$APK" | grep -c 'assets/library/.*\.zip')"
+          unzip -p "$APK" assets/library/index.json | head -c 200
+          echo
+          echo "release APK carries a non-debug signing certificate"
+
+      - name: Prepare release APK
+        run: |-
+          set -euo pipefail
+          VNAME="${{ github.event.inputs.vname || '2.0.0' }}"
+          SRC="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          cp "$SRC" "shura-script-v${VNAME}.apk"
+          ls -lh "shura-script-v${VNAME}.apk"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shura-script-apk
+          path: shura-script-v*.apk
+
+      - name: Publish GitHub release
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          set -euo pipefail
+          VNAME="${{ github.event.inputs.vname || '2.0.0' }}"
+          TAG="v${VNAME}"
+          APK="shura-script-v${VNAME}.apk"
+          NOTES="Shura Script ${TAG} — skin script library bundled in the app, plus ZIP/folder import. Install/restore through Shizuku into Mobile Legends' dragon2017/assets."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "Shura Script ${TAG}" --notes "$NOTES"
+          fi

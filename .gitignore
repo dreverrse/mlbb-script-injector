@@ -1,0 +1,10 @@
+*.iml
+.gradle/
+build/
+local.properties
+keystore.properties
+*.p12
+.idea/
+
+# Bundled script library ships as the library-v2 release asset, not in git.
+app/src/main/assets/library/*.zip
