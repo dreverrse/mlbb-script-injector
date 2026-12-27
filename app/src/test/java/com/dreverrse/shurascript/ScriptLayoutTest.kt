@@ -42,6 +42,20 @@ class ScriptLayoutTest {
     }
 
     @Test
+    fun deployPathsPrefixBackToTheSourceFile() {
+        // The installer reads the source as content/<root> + <deployed rel>; that must resolve
+        // to a path that exists in the archive for every deployed file.
+        val paths = listOf(
+            "Default - Aamon Soul Vessel/Art/android/a/Aamon_attack_01.unity3d",
+            "Default - Aamon Soul Vessel/UI/android/a/icon.unity3d",
+        )
+        val root = ScriptLayout.detectRoot(paths)
+        assertEquals("Default - Aamon Soul Vessel/", root)
+        val deployed = ScriptLayout.deployPaths(paths, root)
+        assertEquals(paths, deployed.map { root + it })
+    }
+
+    @Test
     fun unsafePathsAreRejected() {
         assertNull(ScriptLayout.normalize("../escape.unity3d"))
         assertNull(ScriptLayout.normalize("/system/x"))

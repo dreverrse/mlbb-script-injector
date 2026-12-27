@@ -64,7 +64,8 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         var failed = 0
 
         for (rel in deploy) {
-            val src = File(content, rel)
+            // rel is relative to the archive's content root; the file on disk keeps that root.
+            val src = File(content, root + rel)
             val dest = "$assetsDir/$rel"
             val existing = manifest.firstOrNull { it.rel == rel }
             var hadBackup = existing?.hadBackup ?: false
