@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.dreverrse.shurascript.ui.screens.ShuraGenshinApp
+import com.dreverrse.shurascript.ui.screens.ShuraAppScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,6 +16,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         Shura.get(applicationContext)
-        setContent { ShuraGenshinApp() }
+        setContent { ShuraAppScreen() }
     }
 }

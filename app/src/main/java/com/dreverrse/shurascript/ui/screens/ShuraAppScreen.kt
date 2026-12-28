@@ -1,0 +1,1479 @@
+package com.dreverrse.shurascript.ui.screens
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.dreverrse.shurascript.ShizukuBridge
+import com.dreverrse.shurascript.Shura
+import com.dreverrse.shurascript.ShuraApi
+import com.dreverrse.shurascript.SkinScript
+import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
+import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
+import com.dreverrse.shurascript.ui.components.CloseIcon
+import com.dreverrse.shurascript.ui.components.CustomScriptDetailSheet
+import com.dreverrse.shurascript.ui.components.FolderIcon
+import com.dreverrse.shurascript.ui.components.HeroGridCard
+import com.dreverrse.shurascript.ui.components.HeroReplaceSheet
+import com.dreverrse.shurascript.ui.components.HeroSpotlightCarousel
+import com.dreverrse.shurascript.ui.components.MlbbRoleFilterStrip
+import com.dreverrse.shurascript.ui.components.MlbbRoleIcon
+import com.dreverrse.shurascript.ui.components.NavHeroIcon
+import com.dreverrse.shurascript.ui.components.NavInstalledIcon
+import com.dreverrse.shurascript.ui.components.NavSettingsIcon
+import com.dreverrse.shurascript.ui.components.NavSkinsIcon
+import com.dreverrse.shurascript.ui.components.RestoreIcon
+import com.dreverrse.shurascript.ui.components.SearchIcon
+import com.dreverrse.shurascript.ui.components.ShizukuStatusBanner
+import com.dreverrse.shurascript.ui.components.ShuraAuroraBackground
+import com.dreverrse.shurascript.ui.components.ShuraBadge
+import com.dreverrse.shurascript.ui.components.ShuraBrandLogo
+import com.dreverrse.shurascript.ui.components.ShuraGlassCard
+import com.dreverrse.shurascript.ui.components.ShuraOutlineButton
+import com.dreverrse.shurascript.ui.components.ShuraPrimaryButton
+import com.dreverrse.shurascript.ui.components.ShuraProgressBanner
+import com.dreverrse.shurascript.ui.components.ShuraSectionTitle
+import com.dreverrse.shurascript.ui.components.SkinItemCard
+import com.dreverrse.shurascript.ui.components.TrashIcon
+import com.dreverrse.shurascript.ui.components.ZipIcon
+import com.dreverrse.shurascript.ui.components.formatBytes
+import com.dreverrse.shurascript.ui.theme.MlbbCatalogMeta
+import com.dreverrse.shurascript.ui.theme.MlbbRole
+import com.dreverrse.shurascript.ui.theme.ShuraColors
+import com.dreverrse.shurascript.ui.theme.ShuraTheme
+import com.dreverrse.shurascript.ui.theme.SkinTier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private enum class AppTab(val label: String) {
+    HERO("Hero"),
+    SKINS("Skin"),
+    INSTALLED("Terpasang"),
+    SETTINGS("Pengaturan"),
+}
+
+private enum class SkinTierFilter(val label: String) {
+    ALL("Semua"),
+    LEGEND("Legend"),
+    EPIC("Epic"),
+    ACTIVE("Aktif"),
+}
+
+private data class CatalogSnapshot(
+    val shelf: List<SkinScript>,
+    val catalog: List<SkinScript>,
+    val heroes: List<Pair<String, Int>>,
+    val activeSlots: Map<String, Pair<String, String>>,
+    val storageBytes: Long,
+    val apkBytes: Long,
+)
+
+private data class HeroSheetTarget(
+    val heroKey: String,
+    val initialScriptId: String? = null,
+)
+
+private fun scriptTitle(s: SkinScript): String =
+    if (s.hero.isBlank()) s.name else "${MlbbCatalogMeta.displayHeroName(s.hero)} · ${s.name}"
+
+private fun resolveFileName(ctx: Context, uri: Uri): String? = runCatching {
+    ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) c.getString(0) else null
+    }
+}.getOrNull()
+
+@Composable
+fun ShuraAppScreen() {
+    val ctx = LocalContext.current
+    val api = remember { Shura.get(ctx) }
+    val shizuku by ShizukuBridge.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var activeTab by remember { mutableStateOf(AppTab.HERO) }
+    var shelf by remember { mutableStateOf(emptyList<SkinScript>()) }
+    var catalog by remember { mutableStateOf(emptyList<SkinScript>()) }
+    var heroes by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
+    var activeSlots by remember { mutableStateOf<Map<String, Pair<String, String>>>(emptyMap()) }
+    var storageUsed by remember { mutableLongStateOf(0L) }
+    var apkSize by remember { mutableLongStateOf(0L) }
+    var loaded by remember { mutableStateOf(false) }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedRole by remember { mutableStateOf<MlbbRole?>(null) }
+    var selectedHeroFilter by remember { mutableStateOf("") }
+    var tierFilter by remember { mutableStateOf(SkinTierFilter.ALL) }
+
+    var busy by remember { mutableStateOf(false) }
+    var liveStatus by remember { mutableStateOf("") }
+    val logs = remember { mutableStateListOf<String>() }
+
+    var sheetTarget by remember { mutableStateOf<HeroSheetTarget?>(null) }
+    var customDetail by remember { mutableStateOf<SkinScript?>(null) }
+    var confirmResetGame by remember { mutableStateOf(false) }
+    var confirmClearCache by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<SkinScript?>(null) }
+
+    fun pushLog(msg: String) {
+        mainHandler.post {
+            liveStatus = msg
+            logs.add(0, msg)
+            while (logs.size > 120) {
+                logs.removeAt(logs.size - 1)
+            }
+        }
+    }
+
+    fun showToast(msg: String) {
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
+
+    fun refreshData() {
+        scope.launch {
+            val snap = withContext(Dispatchers.IO) {
+                CatalogSnapshot(
+                    shelf = api.shelf(),
+                    catalog = api.catalog(),
+                    heroes = api.heroes(),
+                    activeSlots = api.activeReplacements(),
+                    storageBytes = api.storageUsed(),
+                    apkBytes = api.apkSize(),
+                )
+            }
+            shelf = snap.shelf
+            catalog = snap.catalog
+            heroes = snap.heroes
+            activeSlots = snap.activeSlots
+            storageUsed = snap.storageBytes
+            apkSize = snap.apkBytes
+            loaded = true
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        api.refreshShizuku()
+        refreshData()
+    }
+
+    fun runTask(label: String, block: () -> Boolean) {
+        if (busy) return
+        scope.launch {
+            busy = true
+            pushLog("$label…")
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { block() }.getOrElse {
+                    pushLog("Gagal: ${it.message ?: "terjadi kesalahan"}")
+                    false
+                }
+            }
+            if (ok) {
+                pushLog("$label selesai")
+                showToast("$label berhasil")
+            } else {
+                showToast("$label gagal — lihat riwayat di Pengaturan")
+            }
+            refreshData()
+            busy = false
+        }
+    }
+
+    val zipPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                busy = true
+                pushLog("Mengimpor file ZIP…")
+                val name = resolveFileName(ctx, uri) ?: uri.lastPathSegment ?: "script.zip"
+                val result = withContext(Dispatchers.IO) { api.importZip(uri, name) }
+                result
+                    .onSuccess {
+                        pushLog("Import berhasil: ${it.name} (${it.fileCount} file)")
+                        showToast("Berhasil import ${it.name}")
+                    }
+                    .onFailure {
+                        pushLog("Import gagal: ${it.message}")
+                        showToast("Import gagal: ${it.message}")
+                    }
+                refreshData()
+                busy = false
+            }
+        }
+    }
+
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                busy = true
+                pushLog("Mengimpor folder…")
+                val result = withContext(Dispatchers.IO) { api.importFolder(uri) }
+                result
+                    .onSuccess {
+                        pushLog("Import berhasil: ${it.name} (${it.fileCount} file)")
+                        showToast("Berhasil import ${it.name}")
+                    }
+                    .onFailure {
+                        pushLog("Import gagal: ${it.message}")
+                        showToast("Import gagal: ${it.message}")
+                    }
+                refreshData()
+                busy = false
+            }
+        }
+    }
+
+    val wardrobes = remember(catalog, heroes, shelf, activeSlots) {
+        SkinWardrobeStore.buildWardrobes(
+            catalog = catalog,
+            heroOrder = heroes,
+            shelf = shelf,
+            activeSlots = activeSlots,
+        )
+    }
+    val wardrobeByKey = remember(wardrobes) { wardrobes.associateBy { it.heroKey } }
+    val activeWardrobes = remember(wardrobes) { wardrobes.filter { it.hasInstalled } }
+    val installedScripts = remember(catalog) { catalog.filter { it.installed } }
+    val customScripts = remember(catalog) { catalog.filter { !it.builtin } }
+
+    fun openScript(script: SkinScript) {
+        val key = script.hero.trim().lowercase()
+        if (key.isNotEmpty() && wardrobeByKey.containsKey(key)) {
+            sheetTarget = HeroSheetTarget(heroKey = key, initialScriptId = script.id)
+        } else {
+            customDetail = script
+        }
+    }
+
+    ShuraTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            ShuraAuroraBackground()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+            ) {
+                Spacer(Modifier.height(10.dp))
+                ShuraTopHeader()
+
+                Spacer(Modifier.height(12.dp))
+
+                ShuraProgressBanner(
+                    visible = busy,
+                    latestMessage = liveStatus,
+                )
+
+                if (activeTab != AppTab.SETTINGS && !shizuku.bound) {
+                    ShizukuStatusBanner(
+                        state = shizuku,
+                        api = api,
+                        onLog = ::pushLog,
+                        compact = true,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+
+                Box(modifier = Modifier.weight(1f)) {
+                    AnimatedContent(
+                        targetState = activeTab,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "main_tabs",
+                    ) { tab ->
+                        when (tab) {
+                            AppTab.HERO -> HeroListTab(
+                                wardrobes = wardrobes,
+                                shelf = shelf,
+                                loaded = loaded,
+                                query = searchQuery,
+                                onQueryChange = { searchQuery = it },
+                                selectedRole = selectedRole,
+                                onRoleChange = { selectedRole = it },
+                                onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
+                                onSelectSpotlight = { s -> openScript(s) },
+                            )
+
+                            AppTab.SKINS -> AllSkinsTab(
+                                catalog = catalog,
+                                heroes = heroes,
+                                loaded = loaded,
+                                query = searchQuery,
+                                onQueryChange = { searchQuery = it },
+                                selectedHero = selectedHeroFilter,
+                                onHeroChange = { selectedHeroFilter = it },
+                                tierFilter = tierFilter,
+                                onTierChange = { tierFilter = it },
+                                busy = busy,
+                                onSelectScript = { s -> openScript(s) },
+                                onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
+                            )
+
+                            AppTab.INSTALLED -> InstalledTab(
+                                activeWardrobes = activeWardrobes,
+                                installed = installedScripts,
+                                customImports = customScripts,
+                                busy = busy,
+                                onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
+                                onRestoreHero = { w ->
+                                    runTask("Kembalikan ${w.displayName} ke Asli") {
+                                        SkinWardrobeStore.restoreHero(api, w, ::pushLog)
+                                    }
+                                },
+                                onSelectScript = { s -> openScript(s) },
+                                onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
+                                onImportZip = {
+                                    zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                                },
+                                onImportFolder = { folderPicker.launch(null) },
+                                onRequestResetGame = { confirmResetGame = true },
+                                onExploreHeroes = { activeTab = AppTab.HERO },
+                            )
+
+                            AppTab.SETTINGS -> SettingsTab(
+                                shizuku = shizuku,
+                                api = api,
+                                storageUsed = storageUsed,
+                                apkSize = apkSize,
+                                installedCount = installedScripts.size,
+                                busy = busy,
+                                logs = logs,
+                                onLog = ::pushLog,
+                                onImportZip = {
+                                    zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                                },
+                                onImportFolder = { folderPicker.launch(null) },
+                                onRequestClearCache = { confirmClearCache = true },
+                                onRequestResetGame = { confirmResetGame = true },
+                                onClearLogs = { logs.clear() },
+                            )
+                        }
+                    }
+                }
+            }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 86.dp, start = 16.dp, end = 16.dp),
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = ShuraColors.SurfaceElevated,
+                    contentColor = ShuraColors.TextPrimary,
+                    shape = RoundedCornerShape(14.dp),
+                )
+            }
+
+            ShuraBottomDock(
+                activeTab = activeTab,
+                installedCount = installedScripts.size,
+                onSelect = { activeTab = it },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+
+        // Per-Hero Replace Sheet
+        sheetTarget?.let { target ->
+            val fresh = wardrobeByKey[target.heroKey]
+            if (fresh != null) {
+                HeroReplaceSheet(
+                    wardrobe = fresh,
+                    api = api,
+                    initialScriptId = target.initialScriptId,
+                    busy = busy,
+                    onDismiss = { sheetTarget = null },
+                    onConfirmReplace = { slot, skin ->
+                        runTask("Pasang ${fresh.displayName} · ${skin.name}") {
+                            SkinWardrobeStore.replaceSkin(api, slot.id, skin, ::pushLog)
+                        }
+                    },
+                    onConfirmRestoreHero = {
+                        runTask("Kembalikan ${fresh.displayName} ke Asli") {
+                            SkinWardrobeStore.restoreHero(api, fresh, ::pushLog)
+                        }
+                    },
+                    onRequestDeleteScript = { pendingDelete = it },
+                )
+            } else {
+                sheetTarget = null
+            }
+        }
+
+        // Custom imported script sheet
+        customDetail?.let { script ->
+            val fresh = catalog.firstOrNull { it.id == script.id } ?: script
+            CustomScriptDetailSheet(
+                script = fresh,
+                api = api,
+                busy = busy,
+                onDismiss = { customDetail = null },
+                onInstall = { runTask("Pasang ${scriptTitle(fresh)}") { api.install(fresh, ::pushLog) } },
+                onRestore = { runTask("Restore ${scriptTitle(fresh)}") { api.restore(fresh, ::pushLog) } },
+                onRequestDelete = { pendingDelete = fresh },
+            )
+        }
+
+        if (confirmResetGame) {
+            ShuraConfirmDialog(
+                title = "Reset Semua Skin?",
+                body = "Semua skin yang sedang aktif akan dikembalikan ke file asli Mobile Legends. Restart MLBB setelah selesai.",
+                confirmLabel = "Reset Game",
+                accent = ShuraColors.Danger,
+                onDismiss = { confirmResetGame = false },
+                onConfirm = {
+                    confirmResetGame = false
+                    runTask("Reset game") { api.resetAll(::pushLog) }
+                },
+            )
+        }
+
+        if (confirmClearCache) {
+            ShuraConfirmDialog(
+                title = "Bersihkan Cache?",
+                body = "File unduhan sementara (${formatBytes(storageUsed)}) akan dihapus untuk menghemat ruang. Skin yang sudah terpasang tetap aktif.",
+                confirmLabel = "Bersihkan",
+                accent = ShuraColors.AccentSky,
+                onDismiss = { confirmClearCache = false },
+                onConfirm = {
+                    confirmClearCache = false
+                    scope.launch {
+                        busy = true
+                        pushLog("Membersihkan cache…")
+                        withContext(Dispatchers.IO) { api.clearCache() }
+                        pushLog("Cache dibersihkan")
+                        showToast("Cache dibersihkan")
+                        refreshData()
+                        busy = false
+                    }
+                },
+            )
+        }
+
+        pendingDelete?.let { target ->
+            ShuraConfirmDialog(
+                title = "Hapus Data Lokal?",
+                body = "Menghapus cache dan backup lokal untuk ${scriptTitle(target)}.",
+                confirmLabel = "Hapus",
+                accent = ShuraColors.Danger,
+                onDismiss = { pendingDelete = null },
+                onConfirm = {
+                    pendingDelete = null
+                    scope.launch {
+                        busy = true
+                        withContext(Dispatchers.IO) { api.delete(target.id) }
+                        pushLog("Data lokal ${target.name} dihapus")
+                        showToast("Data ${target.name} dihapus")
+                        refreshData()
+                        busy = false
+                    }
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Clean minimal header: Shura Script logo + title only.
+ */
+@Composable
+private fun ShuraTopHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFF1F1B3A), Color(0xFF141932)),
+                    ),
+                )
+                .border(1.2.dp, ShuraColors.BrandMagenta.copy(alpha = 0.65f), RoundedCornerShape(13.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            ShuraBrandLogo(size = 30.dp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = "Shura Script",
+            style = MaterialTheme.typography.titleLarge,
+            color = ShuraColors.TextPrimary,
+        )
+    }
+}
+
+@Composable
+private fun ShuraSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ShuraColors.TextMuted,
+            )
+        },
+        leadingIcon = { SearchIcon(color = ShuraColors.TextMuted, size = 18.dp) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    CloseIcon(color = ShuraColors.TextSecondary, size = 16.dp)
+                }
+            }
+        },
+        shape = RoundedCornerShape(15.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = ShuraColors.SurfaceInput.copy(alpha = 0.92f),
+            unfocusedContainerColor = ShuraColors.SurfaceInput.copy(alpha = 0.80f),
+            focusedBorderColor = ShuraColors.BrandPinkGlow,
+            unfocusedBorderColor = ShuraColors.BorderSubtle,
+            focusedTextColor = ShuraColors.TextPrimary,
+            unfocusedTextColor = ShuraColors.TextPrimary,
+            cursorColor = ShuraColors.BrandPinkGlow,
+        ),
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun HeroListTab(
+    wardrobes: List<HeroWardrobe>,
+    shelf: List<SkinScript>,
+    loaded: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    selectedRole: MlbbRole?,
+    onRoleChange: (MlbbRole?) -> Unit,
+    onOpenWardrobe: (HeroWardrobe) -> Unit,
+    onSelectSpotlight: (SkinScript) -> Unit,
+) {
+    val spotlight = remember(shelf) {
+        shelf
+            .sortedByDescending { MlbbCatalogMeta.tierFor(it).rank }
+            .take(8)
+    }
+
+    val filtered = remember(wardrobes, query, selectedRole) {
+        wardrobes.filter { w ->
+            val matchQuery = query.isBlank() ||
+                w.displayName.contains(query, ignoreCase = true) ||
+                w.rawHero.contains(query, ignoreCase = true) ||
+                w.scripts.any { it.name.contains(query, ignoreCase = true) }
+            val matchRole = selectedRole == null || w.role == selectedRole
+            matchQuery && matchRole
+        }
+    }
+    val rows = remember(filtered) { filtered.chunked(2) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 104.dp),
+    ) {
+        item(key = "hero_search") {
+            ShuraSearchBar(
+                query = query,
+                onQueryChange = onQueryChange,
+                placeholder = "Cari hero atau nama skin…",
+            )
+        }
+
+        item(key = "hero_roles") {
+            MlbbRoleFilterStrip(
+                selectedRole = selectedRole,
+                onSelect = onRoleChange,
+            )
+        }
+
+        if (query.isBlank() && selectedRole == null && spotlight.isNotEmpty()) {
+            item(key = "hero_spot_title") {
+                ShuraSectionTitle(title = "Skin Populer")
+            }
+            item(key = "hero_spot_carousel") {
+                HeroSpotlightCarousel(
+                    featured = spotlight,
+                    onSelect = onSelectSpotlight,
+                )
+            }
+        }
+
+        item(key = "hero_grid_title") {
+            ShuraSectionTitle(
+                title = selectedRole?.let { "Hero ${it.label}" } ?: "Daftar Hero",
+            )
+        }
+
+        if (!loaded) {
+            item(key = "hero_loading") {
+                EmptyStateCard(
+                    title = "Memuat daftar hero…",
+                    subtitle = "Menyiapkan katalog skin Mobile Legends.",
+                )
+            }
+        } else if (filtered.isEmpty()) {
+            item(key = "hero_empty") {
+                EmptyStateCard(
+                    title = "Hero tidak ditemukan",
+                    subtitle = "Coba kata pencarian lain atau ubah filter role.",
+                )
+            }
+        } else {
+            items(rows, key = { pair -> pair.joinToString("_") { it.heroKey } }) { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    HeroGridCard(
+                        wardrobe = pair[0],
+                        onClick = { onOpenWardrobe(pair[0]) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (pair.size > 1) {
+                        HeroGridCard(
+                            wardrobe = pair[1],
+                            onClick = { onOpenWardrobe(pair[1]) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllSkinsTab(
+    catalog: List<SkinScript>,
+    heroes: List<Pair<String, Int>>,
+    loaded: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    selectedHero: String,
+    onHeroChange: (String) -> Unit,
+    tierFilter: SkinTierFilter,
+    onTierChange: (SkinTierFilter) -> Unit,
+    busy: Boolean,
+    onSelectScript: (SkinScript) -> Unit,
+    onRestoreScript: (SkinScript) -> Unit,
+) {
+    val filtered = remember(catalog, query, selectedHero, tierFilter) {
+        catalog.filter { s ->
+            val matchHero = selectedHero.isBlank() || s.hero.equals(selectedHero, ignoreCase = true)
+            val matchQuery = query.isBlank() ||
+                s.hero.contains(query, ignoreCase = true) ||
+                MlbbCatalogMeta.displayHeroName(s.hero).contains(query, ignoreCase = true) ||
+                s.name.contains(query, ignoreCase = true)
+            val matchTier = when (tierFilter) {
+                SkinTierFilter.ALL -> true
+                SkinTierFilter.LEGEND -> MlbbCatalogMeta.tierFor(s) == SkinTier.LEGEND
+                SkinTierFilter.EPIC -> MlbbCatalogMeta.tierFor(s) == SkinTier.EPIC
+                SkinTierFilter.ACTIVE -> s.installed
+            }
+            matchHero && matchQuery && matchTier
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(bottom = 104.dp),
+    ) {
+        item(key = "skin_search") {
+            ShuraSearchBar(
+                query = query,
+                onQueryChange = onQueryChange,
+                placeholder = "Cari skin…",
+            )
+        }
+
+        item(key = "skin_tiers") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SkinTierFilter.entries.forEach { f ->
+                    val active = tierFilter == f
+                    val accent = when (f) {
+                        SkinTierFilter.ALL -> ShuraColors.BrandPinkGlow
+                        SkinTierFilter.LEGEND -> SkinTier.LEGEND.startColor
+                        SkinTierFilter.EPIC -> SkinTier.EPIC.endColor
+                        SkinTierFilter.ACTIVE -> ShuraColors.Success
+                    }
+                    Surface(
+                        onClick = { onTierChange(f) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) accent else ShuraColors.SurfaceCard,
+                        border = BorderStroke(
+                            1.dp,
+                            if (active) Color.White.copy(alpha = 0.35f) else accent.copy(alpha = 0.35f),
+                        ),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = f.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = when {
+                                    !active -> ShuraColors.TextPrimary
+                                    f == SkinTierFilter.ALL -> Color.White
+                                    else -> Color(0xFF0E1220)
+                                },
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (heroes.isNotEmpty()) {
+            item(key = "skin_hero_ribbon") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item(key = "hero_chip_all") {
+                        HeroQuickChip(
+                            label = "Semua Hero",
+                            role = null,
+                            selected = selectedHero.isBlank(),
+                            onClick = { onHeroChange("") },
+                        )
+                    }
+                    items(heroes, key = { it.first }) { (hero, _) ->
+                        val role = MlbbCatalogMeta.roleFor(hero)
+                        HeroQuickChip(
+                            label = MlbbCatalogMeta.displayHeroName(hero),
+                            role = role,
+                            selected = selectedHero.equals(hero, ignoreCase = true),
+                            onClick = {
+                                onHeroChange(if (selectedHero.equals(hero, ignoreCase = true)) "" else hero)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!loaded) {
+            item(key = "skin_loading") {
+                EmptyStateCard(title = "Memuat daftar skin…", subtitle = "Mohon tunggu sebentar.")
+            }
+        } else if (filtered.isEmpty()) {
+            item(key = "skin_empty") {
+                EmptyStateCard(title = "Skin tidak ditemukan", subtitle = "Coba ubah filter atau kata kunci.")
+            }
+        } else {
+            items(filtered, key = { it.id }) { script ->
+                SkinItemCard(
+                    script = script,
+                    busy = busy,
+                    onSelectReplace = { onSelectScript(script) },
+                    onRestore = { onRestoreScript(script) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroQuickChip(
+    label: String,
+    role: MlbbRole?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = role?.primary ?: ShuraColors.BrandPinkGlow
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected) accent else ShuraColors.SurfaceCard)
+            .border(
+                width = 1.dp,
+                color = if (selected) Color.White.copy(alpha = 0.35f) else accent.copy(alpha = 0.35f),
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (role != null) {
+            MlbbRoleIcon(
+                role = role,
+                size = 13.dp,
+                tint = if (selected) Color(0xFF0E1220) else role.glow,
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = when {
+                !selected -> ShuraColors.TextPrimary
+                role == null -> Color.White
+                else -> Color(0xFF0E1220)
+            },
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun InstalledTab(
+    activeWardrobes: List<HeroWardrobe>,
+    installed: List<SkinScript>,
+    customImports: List<SkinScript>,
+    busy: Boolean,
+    onOpenWardrobe: (HeroWardrobe) -> Unit,
+    onRestoreHero: (HeroWardrobe) -> Unit,
+    onSelectScript: (SkinScript) -> Unit,
+    onRestoreScript: (SkinScript) -> Unit,
+    onImportZip: () -> Unit,
+    onImportFolder: () -> Unit,
+    onRequestResetGame: () -> Unit,
+    onExploreHeroes: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 104.dp),
+    ) {
+        item(key = "inst_import") {
+            ShuraGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = ShuraColors.AccentSky.copy(alpha = 0.38f),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = "Import Script Sendiri",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ShuraColors.TextPrimary,
+                    )
+                    Text(
+                        text = "Tambahkan file ZIP atau folder script MLBB dari penyimpanan perangkat.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ShuraColors.TextSecondary,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ShuraPrimaryButton(
+                            text = "Import ZIP",
+                            onClick = onImportZip,
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f),
+                            leadingIcon = { ZipIcon(Color.White, size = 16.dp) },
+                        )
+                        ShuraOutlineButton(
+                            text = "Import Folder",
+                            accentColor = ShuraColors.AccentSky,
+                            onClick = onImportFolder,
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f),
+                            leadingIcon = { FolderIcon(ShuraColors.AccentSky, size = 16.dp) },
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "inst_header") {
+            ShuraSectionTitle(
+                title = "Skin Terpasang",
+                trailing = if (installed.isNotEmpty()) "${installed.size} aktif" else null,
+            )
+        }
+
+        if (installed.isEmpty()) {
+            item(key = "inst_empty") {
+                EmptyStateCard(
+                    title = "Belum ada skin terpasang",
+                    subtitle = "Pilih hero di tab Hero, lalu pilih skin yang ingin dipasang.",
+                    actionLabel = "Pilih Hero",
+                    onAction = onExploreHeroes,
+                )
+            }
+        } else {
+            item(key = "inst_reset") {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = ShuraColors.DangerBg.copy(alpha = 0.85f),
+                    border = BorderStroke(1.dp, ShuraColors.Danger.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Kembalikan semua skin asli",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = ShuraColors.TextPrimary,
+                            )
+                            Text(
+                                text = "Restore seluruh skin aktif sekaligus.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFFFCCD5),
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        ShuraOutlineButton(
+                            text = "Reset",
+                            accentColor = ShuraColors.Danger,
+                            onClick = onRequestResetGame,
+                            enabled = !busy,
+                            leadingIcon = { RestoreIcon(ShuraColors.Danger, size = 15.dp) },
+                        )
+                    }
+                }
+            }
+
+            items(activeWardrobes, key = { "act_${it.heroKey}" }) { wardrobe ->
+                ActiveHeroCard(
+                    wardrobe = wardrobe,
+                    busy = busy,
+                    onChangeSkin = { onOpenWardrobe(wardrobe) },
+                    onRestoreHero = { onRestoreHero(wardrobe) },
+                )
+            }
+
+            val standalone = installed.filter { it.hero.isBlank() }
+            items(standalone, key = { "solo_${it.id}" }) { script ->
+                SkinItemCard(
+                    script = script,
+                    busy = busy,
+                    onSelectReplace = { onSelectScript(script) },
+                    onRestore = { onRestoreScript(script) },
+                )
+            }
+        }
+
+        if (customImports.isNotEmpty()) {
+            item(key = "custom_header") {
+                Spacer(Modifier.height(4.dp))
+                ShuraSectionTitle(title = "Script Import")
+            }
+            items(customImports, key = { "cust_${it.id}" }) { script ->
+                SkinItemCard(
+                    script = script,
+                    busy = busy,
+                    onSelectReplace = { onSelectScript(script) },
+                    onRestore = { onRestoreScript(script) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveHeroCard(
+    wardrobe: HeroWardrobe,
+    busy: Boolean,
+    onChangeSkin: () -> Unit,
+    onRestoreHero: () -> Unit,
+) {
+    val active = wardrobe.activeScript ?: return
+    val slotLabel = SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)
+    ShuraGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = ShuraColors.Success.copy(alpha = 0.55f),
+        containerBrush = Brush.horizontalGradient(
+            colors = listOf(ShuraColors.SuccessBg.copy(alpha = 0.65f), ShuraColors.SurfaceCard.copy(alpha = 0.96f)),
+        ),
+        onClick = onChangeSkin,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MlbbRoleIcon(role = wardrobe.role, size = 22.dp, tint = wardrobe.role.glow)
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = wardrobe.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ShuraColors.TextPrimary,
+                    )
+                    Text(
+                        text = "$slotLabel → ${active.name}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ShuraColors.Success,
+                    )
+                }
+                ShuraBadge(
+                    text = wardrobe.role.label,
+                    backgroundColor = wardrobe.role.surfaceTint,
+                    contentColor = wardrobe.role.onBadge,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ShuraPrimaryButton(
+                    text = "Ganti Skin",
+                    onClick = onChangeSkin,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                )
+                ShuraOutlineButton(
+                    text = "Restore",
+                    accentColor = ShuraColors.Warning,
+                    onClick = onRestoreHero,
+                    enabled = !busy,
+                    leadingIcon = { RestoreIcon(ShuraColors.Warning, size = 15.dp) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsTab(
+    shizuku: ShizukuBridge.State,
+    api: ShuraApi,
+    storageUsed: Long,
+    apkSize: Long,
+    installedCount: Int,
+    busy: Boolean,
+    logs: List<String>,
+    onLog: (String) -> Unit,
+    onImportZip: () -> Unit,
+    onImportFolder: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onRequestResetGame: () -> Unit,
+    onClearLogs: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 104.dp),
+    ) {
+        item(key = "set_shizuku_title") {
+            ShuraSectionTitle(title = "Status Shizuku")
+        }
+        item(key = "set_shizuku") {
+            ShizukuStatusBanner(
+                state = shizuku,
+                api = api,
+                onLog = onLog,
+                compact = false,
+            )
+        }
+
+        item(key = "set_storage_title") {
+            ShuraSectionTitle(title = "Penyimpanan")
+        }
+        item(key = "set_storage_card") {
+            ShuraGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = ShuraColors.BorderSubtle,
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        StatCell(
+                            label = "Cache",
+                            value = formatBytes(storageUsed),
+                            accent = ShuraColors.AccentGold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatCell(
+                            label = "Aplikasi",
+                            value = if (apkSize > 0) formatBytes(apkSize) else "-",
+                            accent = ShuraColors.AccentSky,
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatCell(
+                            label = "Terpasang",
+                            value = "$installedCount",
+                            accent = ShuraColors.Success,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        ShuraOutlineButton(
+                            text = "Bersihkan Cache",
+                            accentColor = ShuraColors.AccentSky,
+                            onClick = onRequestClearCache,
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f),
+                            leadingIcon = { TrashIcon(ShuraColors.AccentSky, size = 15.dp) },
+                        )
+                        ShuraOutlineButton(
+                            text = "Reset Game",
+                            accentColor = ShuraColors.Danger,
+                            onClick = onRequestResetGame,
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f),
+                            leadingIcon = { RestoreIcon(ShuraColors.Danger, size = 15.dp) },
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "set_import") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ShuraOutlineButton(
+                    text = "Import ZIP",
+                    accentColor = ShuraColors.BrandPinkGlow,
+                    onClick = onImportZip,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = { ZipIcon(ShuraColors.BrandPinkGlow, size = 15.dp) },
+                )
+                ShuraOutlineButton(
+                    text = "Import Folder",
+                    accentColor = MlbbRole.SUPPORT.primary,
+                    onClick = onImportFolder,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = { FolderIcon(MlbbRole.SUPPORT.glow, size = 15.dp) },
+                )
+            }
+        }
+
+        item(key = "set_logs_title") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Riwayat Aktivitas",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ShuraColors.TextPrimary,
+                )
+                if (logs.isNotEmpty()) {
+                    TextButton(onClick = onClearLogs) {
+                        Text(
+                            text = "Bersihkan",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ShuraColors.TextMuted,
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "set_logs_card") {
+            ShuraGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = ShuraColors.BorderSubtle,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (logs.isEmpty()) {
+                        Text(
+                            text = "Belum ada aktivitas.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ShuraColors.TextMuted,
+                        )
+                    } else {
+                        logs.take(40).forEachIndexed { idx, line ->
+                            Text(
+                                text = line,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (idx == 0) ShuraColors.TextPrimary else ShuraColors.TextSecondary,
+                            )
+                            if (idx < minOf(logs.size, 40) - 1) {
+                                HorizontalDivider(color = Color(0xFF253052))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCell(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(13.dp),
+        color = ShuraColors.SurfaceInput.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = ShuraColors.TextMuted)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyStateCard(
+    title: String,
+    subtitle: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    ShuraGlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = ShuraColors.BorderSubtle,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ShuraBrandLogo(size = 38.dp)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = ShuraColors.TextPrimary,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = ShuraColors.TextSecondary,
+            )
+            if (actionLabel != null && onAction != null) {
+                Spacer(Modifier.height(4.dp))
+                ShuraPrimaryButton(text = actionLabel, onClick = onAction)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShuraBottomDock(
+    activeTab: AppTab,
+    installedCount: Int,
+    onSelect: (AppTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = ShuraColors.SurfaceDock,
+        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
+        shadowElevation = 12.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppTab.entries.forEach { tab ->
+                val isSelected = tab == activeTab
+                val accent = when (tab) {
+                    AppTab.HERO -> ShuraColors.BrandPinkGlow
+                    AppTab.SKINS -> ShuraColors.AccentSky
+                    AppTab.INSTALLED -> ShuraColors.Success
+                    AppTab.SETTINGS -> ShuraColors.AccentGold
+                }
+                val itemShape = RoundedCornerShape(16.dp)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 50.dp)
+                        .clip(itemShape)
+                        .background(if (isSelected) accent.copy(alpha = 0.16f) else Color.Transparent)
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = tab.label
+                        }
+                        .clickable(role = Role.Tab) { onSelect(tab) }
+                        .padding(vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        val tint = if (isSelected) accent else ShuraColors.TextMuted
+                        Box {
+                            when (tab) {
+                                AppTab.HERO -> NavHeroIcon(color = tint, size = 21.dp)
+                                AppTab.SKINS -> NavSkinsIcon(color = tint, size = 21.dp)
+                                AppTab.INSTALLED -> NavInstalledIcon(color = tint, size = 21.dp)
+                                AppTab.SETTINGS -> NavSettingsIcon(color = tint, size = 21.dp)
+                            }
+                            if (tab == AppTab.INSTALLED && installedCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(ShuraColors.Success),
+                                )
+                            }
+                        }
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tint,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShuraConfirmDialog(
+    title: String,
+    body: String,
+    confirmLabel: String,
+    accent: Color,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ShuraColors.SurfaceSheet,
+        titleContentColor = ShuraColors.TextPrimary,
+        textContentColor = ShuraColors.TextSecondary,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
+        text = { Text(text = body, style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            ShuraOutlineButton(
+                text = confirmLabel,
+                accentColor = accent,
+                onClick = onConfirm,
+            )
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "Batal",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ShuraColors.TextSecondary,
+                )
+            }
+        },
+    )
+}

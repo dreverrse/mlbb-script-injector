@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,45 +46,46 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dreverrse.shurascript.HeroReplaceSlot
+import com.dreverrse.shurascript.ScriptSafety
+import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.SkinScript
 import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
-import com.dreverrse.shurascript.ui.bridge.HermesSkinBridge
-import com.dreverrse.shurascript.ui.bridge.ReplaceSlot
-import com.dreverrse.shurascript.ui.theme.ElementalResolver
-import com.dreverrse.shurascript.ui.theme.TeyvatColors
+import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
+import com.dreverrse.shurascript.ui.theme.MlbbCatalogMeta
+import com.dreverrse.shurascript.ui.theme.MlbbRole
+import com.dreverrse.shurascript.ui.theme.ShuraColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
- * Colorful Genshin Character Archive tile representing ONE hero (and all of their skins neatly).
- * Tapping opens the Hero Wardrobe Replace Sheet — never executes install immediately.
+ * Clean, colorful MLBB hero card for the 2-column Hero grid.
+ * Artwork takes center stage; tapping opens the Hero Replace Sheet (no immediate install).
  */
 @Composable
-fun HeroWardrobeGridCard(
+fun HeroGridCard(
     wardrobe: HeroWardrobe,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val element = wardrobe.element
-    val rarity = wardrobe.highestRarity
-    val artwork = rememberSkinArtwork(wardrobe.showcaseScript.id, wardrobe.hero)
+    val role = wardrobe.role
+    val artwork = rememberSkinArtwork(wardrobe.showcaseScript.id, wardrobe.rawHero)
 
-    TeyvatCard(
+    ShuraGlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .height(206.dp),
-        accentColor = if (wardrobe.hasInstalled) TeyvatColors.StatusSuccess else element.primary,
-        cornerRadius = 18.dp,
+            .height(210.dp),
+        borderColor = if (wardrobe.hasInstalled) ShuraColors.Success.copy(alpha = 0.7f) else role.primary.copy(alpha = 0.42f),
+        cornerRadius = 20.dp,
         containerBrush = Brush.verticalGradient(
-            colors = listOf(
-                element.surfaceTint,
-                TeyvatColors.SurfaceCard,
-            ),
+            colors = listOf(role.surfaceTint, ShuraColors.SurfaceCard),
         ),
         onClick = onClick,
     ) {
         if (artwork != null) {
             Image(
                 bitmap = artwork,
-                contentDescription = wardrobe.hero,
+                contentDescription = wardrobe.displayName,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -93,10 +95,10 @@ fun HeroWardrobeGridCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0x450C1224),
-                                Color(0x330E162B),
-                                Color(0xB80E152B),
-                                Color(0xF50B1122),
+                                Color(0x380B0F20),
+                                Color(0x220C1022),
+                                Color(0xAA0C1022),
+                                Color(0xF20A0E1E),
                             ),
                         ),
                     ),
@@ -107,20 +109,16 @@ fun HeroWardrobeGridCard(
                     .fillMaxSize()
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(
-                                element.primary.copy(alpha = 0.55f),
-                                element.surfaceTint,
-                                TeyvatColors.SkyAbyss,
-                            ),
+                            colors = listOf(role.primary.copy(alpha = 0.5f), role.surfaceTint, ShuraColors.CanvasTop),
                         ),
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = wardrobe.hero.firstOrNull()?.uppercaseChar()?.toString() ?: "H",
-                    fontSize = 44.sp,
+                    text = wardrobe.displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "H",
+                    fontSize = 42.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White.copy(alpha = 0.35f),
+                    color = Color.White.copy(alpha = 0.3f),
                 )
             }
         }
@@ -128,10 +126,9 @@ fun HeroWardrobeGridCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(10.dp),
+                .padding(11.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Top badges: Element crest + Skin count / Active seal
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,49 +138,46 @@ fun HeroWardrobeGridCard(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(Color(0xCC0D1428))
-                        .border(1.2.dp, element.glow, CircleShape),
+                        .background(Color(0xCC0D1224))
+                        .border(1.1.dp, role.glow.copy(alpha = 0.85f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ElementVisionIcon(element = element, size = 15.dp, tint = element.glow)
+                    MlbbRoleIcon(role = role, size = 15.dp, tint = role.glow)
                 }
 
                 if (wardrobe.hasInstalled) {
-                    StatusPill(
+                    ShuraBadge(
                         text = "Aktif",
-                        backgroundColor = TeyvatColors.StatusSuccessContainer.copy(alpha = 0.94f),
-                        contentColor = TeyvatColors.StatusSuccess,
-                        leadingIcon = { CheckSealIcon(TeyvatColors.StatusSuccess, size = 11.dp) },
+                        backgroundColor = ShuraColors.SuccessBg.copy(alpha = 0.94f),
+                        contentColor = ShuraColors.Success,
+                        leadingIcon = { CheckIcon(ShuraColors.Success, size = 10.dp) },
                     )
-                } else {
-                    StatusPill(
-                        text = "${wardrobe.skinCount} Skin",
-                        backgroundColor = Color(0xCC121A34),
-                        contentColor = TeyvatColors.GoldRadiant,
-                        borderColor = TeyvatColors.GoldHairlineStrong,
+                } else if (wardrobe.skinCount > 1) {
+                    ShuraBadge(
+                        text = "${wardrobe.skinCount} skin",
+                        backgroundColor = Color(0xBB10162B),
+                        contentColor = ShuraColors.TextPrimary,
                     )
                 }
             }
 
-            // Bottom hero identity & current replacement status
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                RarityStarsRow(rarity = rarity, starSize = 10.dp)
                 Text(
-                    text = wardrobe.hero,
+                    text = wardrobe.displayName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TeyvatColors.ParchmentIvory,
+                    color = ShuraColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val active = wardrobe.activeScript
                 Text(
                     text = if (active != null) {
-                        "Basic → ${active.name}"
+                        "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${active.name}"
                     } else {
-                        "Basic · ${wardrobe.showcaseScript.name}"
+                        wardrobe.showcaseScript.name
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (active != null) TeyvatColors.StatusSuccess else element.glow,
+                    color = if (active != null) ShuraColors.Success else role.glow,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -193,53 +187,68 @@ fun HeroWardrobeGridCard(
 }
 
 /**
- * Interactive Genshin Dressing-Room / Replace Skin Sheet for a single Hero.
- * Lets the user inspect source slot + pick target skin (or Basic/Original) before confirming.
+ * Clean per-hero skin replacement sheet driven live by ShuraApi.replaceSlots + ScriptSafety.
+ * Never mentions developer/internal terms; requires explicit tap on the confirm button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HeroWardrobeSheet(
+fun HeroReplaceSheet(
     wardrobe: HeroWardrobe,
+    api: ShuraApi,
     initialScriptId: String?,
     busy: Boolean,
     onDismiss: () -> Unit,
-    onConfirmReplace: (ReplaceSlot, SkinScript) -> Unit,
+    onConfirmReplace: (HeroReplaceSlot, SkinScript) -> Unit,
     onConfirmRestoreHero: () -> Unit,
     onRequestDeleteScript: (SkinScript) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val slots = remember(wardrobe) { HermesSkinBridge.sourceSlotsFor(wardrobe) }
-    var selectedSlot by remember(wardrobe.hero) {
-        mutableStateOf(slots.firstOrNull { it.supportedByBackend } ?: slots.first())
-    }
-    // null represents selecting "Basic / Original" (Restore)
-    var selectedTargetId by remember(wardrobe.hero, initialScriptId) {
+    var slots by remember(wardrobe.heroKey) { mutableStateOf<List<HeroReplaceSlot>>(emptyList()) }
+    var selectedSlot by remember(wardrobe.heroKey) { mutableStateOf<HeroReplaceSlot?>(null) }
+    var slotInfoNote by remember(wardrobe.heroKey) { mutableStateOf<String?>(null) }
+
+    // null means "Skin Asli" (Restore hero to default)
+    var selectedTargetId by remember(wardrobe.heroKey, initialScriptId) {
         val defaultPick = initialScriptId?.takeIf { id -> wardrobe.scripts.any { it.id == id } }
             ?: wardrobe.activeScript?.id
             ?: wardrobe.showcaseScript.id
         mutableStateOf<String?>(defaultPick)
     }
-    var slotNotice by remember { mutableStateOf<String?>(null) }
 
     val selectedScript = wardrobe.scripts.firstOrNull { it.id == selectedTargetId }
     val previewScript = selectedScript ?: wardrobe.showcaseScript
-    val previewArtwork = rememberSkinArtwork(previewScript.id, wardrobe.hero)
-    val previewRarity = ElementalResolver.rarityFor(previewScript)
-    val element = wardrobe.element
+    val previewArtwork = rememberSkinArtwork(previewScript.id, wardrobe.rawHero)
+    val role = wardrobe.role
+
+    var safetyReport by remember(selectedScript?.id) { mutableStateOf<ScriptSafety.Report?>(null) }
+
+    LaunchedEffect(wardrobe.heroKey) {
+        val loadedSlots = withContext(Dispatchers.IO) { SkinWardrobeStore.slotsFor(api, wardrobe) }
+        slots = loadedSlots
+        selectedSlot = loadedSlots.firstOrNull { it.supported } ?: loadedSlots.firstOrNull()
+    }
+
+    LaunchedEffect(selectedScript?.id, selectedScript?.ready) {
+        safetyReport = if (selectedScript != null) {
+            withContext(Dispatchers.IO) { SkinWardrobeStore.safetyFor(api, selectedScript) }
+        } else {
+            null
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = TeyvatColors.SurfaceSheet,
-        contentColor = TeyvatColors.TextPrimary,
+        containerColor = ShuraColors.SurfaceSheet,
+        contentColor = ShuraColors.TextPrimary,
         dragHandle = {
             Box(
                 modifier = Modifier
                     .padding(vertical = 12.dp)
-                    .width(44.dp)
+                    .width(42.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(TeyvatColors.GoldLustrous.copy(alpha = 0.7f)),
+                    .background(Color(0xFF47557D)),
             )
         },
     ) {
@@ -250,28 +259,24 @@ fun HeroWardrobeSheet(
                 .padding(horizontal = 18.dp)
                 .padding(bottom = 18.dp),
         ) {
-            // Scrollable wardrobe inspection area
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Live Visual Replace Preview Header
-                TeyvatCard(
+                // Full-bleed skin artwork preview header
+                ShuraGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(186.dp),
-                    accentColor = if (selectedScript == null) TeyvatColors.StatusWarning else previewRarity.endColor,
+                        .height(188.dp),
+                    borderColor = role.primary.copy(alpha = 0.55f),
                     cornerRadius = 20.dp,
-                    containerBrush = Brush.linearGradient(
-                        colors = listOf(element.surfaceTint, Color(0xFF1A2346), previewRarity.badgeBg),
-                    ),
                 ) {
                     if (previewArtwork != null) {
                         Image(
                             bitmap = previewArtwork,
-                            contentDescription = "${wardrobe.hero} ${previewScript.name}",
+                            contentDescription = "${wardrobe.displayName} ${previewScript.name}",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -281,9 +286,9 @@ fun HeroWardrobeSheet(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x380C1224),
-                                            Color(0x660E162B),
-                                            Color(0xF20B1122),
+                                            Color(0x280C1022),
+                                            Color(0x550C1022),
+                                            Color(0xF00B0F20),
                                         ),
                                     ),
                                 ),
@@ -301,53 +306,41 @@ fun HeroWardrobeSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            StatusPill(
-                                text = "${element.label} · ${wardrobe.skinCount} Skin",
-                                backgroundColor = element.surfaceTint.copy(alpha = 0.90f),
-                                contentColor = element.onBadge,
-                                borderColor = element.border,
-                                leadingIcon = {
-                                    ElementVisionIcon(element = element, size = 12.dp, tint = element.glow)
-                                },
+                            ShuraBadge(
+                                text = role.label,
+                                backgroundColor = Color(0xCC12172C),
+                                contentColor = role.onBadge,
+                                borderColor = role.primary.copy(alpha = 0.55f),
+                                leadingIcon = { MlbbRoleIcon(role = role, size = 13.dp, tint = role.glow) },
                             )
                             if (wardrobe.hasInstalled) {
-                                StatusPill(
+                                ShuraBadge(
                                     text = "Aktif: ${wardrobe.activeScript?.name}",
-                                    backgroundColor = TeyvatColors.StatusSuccessContainer.copy(alpha = 0.94f),
-                                    contentColor = TeyvatColors.StatusSuccess,
-                                    leadingIcon = { CheckSealIcon(TeyvatColors.StatusSuccess, size = 11.dp) },
-                                )
-                            } else {
-                                StatusPill(
-                                    text = "Saat ini: Basic",
-                                    backgroundColor = Color(0xCC1B2446),
-                                    contentColor = TeyvatColors.ParchmentIvory,
+                                    backgroundColor = ShuraColors.SuccessBg.copy(alpha = 0.94f),
+                                    contentColor = ShuraColors.Success,
+                                    leadingIcon = { CheckIcon(ShuraColors.Success, size = 11.dp) },
                                 )
                             }
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (selectedScript != null) {
-                                RarityStarsRow(rarity = previewRarity, starSize = 12.dp, showLabel = true)
-                            }
                             Text(
-                                text = wardrobe.hero,
+                                text = wardrobe.displayName,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = TeyvatColors.ParchmentIvory,
+                                color = ShuraColors.TextPrimary,
                             )
-                            // Clear "Source -> Target" replace ribbon
+                            val fromLabel = wardrobe.activeScript?.name
+                                ?: (selectedSlot?.label ?: "Basic")
+                            val toLabel = selectedScript?.name ?: "Skin Asli"
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = Color(0xCC121A34),
-                                border = BorderStroke(1.dp, TeyvatColors.GoldHairlineStrong),
+                                color = Color(0xCC11172B),
+                                border = BorderStroke(1.dp, role.primary.copy(alpha = 0.45f)),
                             ) {
-                                val fromLabel = wardrobe.activeScript?.let { "${it.name} (Aktif)" }
-                                    ?: selectedSlot.label
-                                val toLabel = selectedScript?.name ?: "Basic / Original"
                                 Text(
-                                    text = "Replace: $fromLabel  →  $toLabel",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = TeyvatColors.GoldRadiant,
+                                    text = "$fromLabel  →  $toLabel",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = role.glow,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -357,122 +350,123 @@ fun HeroWardrobeSheet(
                     }
                 }
 
-                // Step 1: Source skin slot (interconnected with Hermes backend contract)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TeyvatSectionHeader(
-                        title = "1. Skin Asal yang Di-replace",
-                        trailing = "Hermes Bridge",
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(slots, key = { it.id }) { slot ->
-                            val isChosen = selectedSlot.id == slot.id
-                            val shape = RoundedCornerShape(14.dp)
-                            val borderColor = when {
-                                isChosen -> TeyvatColors.GoldRadiant
-                                slot.supportedByBackend -> TeyvatColors.GoldHairline
-                                else -> Color(0xFF3A4568)
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .clip(shape)
-                                    .background(
-                                        when {
-                                            isChosen -> TeyvatColors.GoldRadiant.copy(alpha = 0.22f)
-                                            slot.supportedByBackend -> TeyvatColors.SurfaceCardElevated
-                                            else -> TeyvatColors.SurfaceInput.copy(alpha = 0.72f)
-                                        },
-                                    )
-                                    .border(1.dp, borderColor, shape)
-                                    .clickable {
-                                        if (slot.supportedByBackend) {
-                                            selectedSlot = slot
-                                            slotNotice = null
-                                        } else {
-                                            slotNotice = "Slot ${slot.label} sudah terdaftar di kontrak Hermes (docs/FRONTEND_TO_BACKEND.md) dan otomatis aktif begitu backend menambahkan remap slot ID."
-                                        }
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                if (slot.supportedByBackend) {
-                                    CelestiaStarIcon(
-                                        color = if (isChosen) TeyvatColors.GoldRadiant else TeyvatColors.TextMuted,
-                                        size = 12.dp,
-                                    )
-                                } else {
-                                    KeyLockIcon(color = TeyvatColors.TextMuted, size = 12.dp)
-                                }
-                                Text(
-                                    text = slot.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (slot.supportedByBackend) TeyvatColors.ParchmentIvory else TeyvatColors.TextMuted,
-                                )
-                            }
-                        }
-                    }
-                    Text(
-                        text = slotNotice ?: selectedSlot.subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (slotNotice != null) TeyvatColors.StatusWarning else TeyvatColors.TextMuted,
-                    )
+                // Live safety verdict for the chosen skin
+                safetyReport?.let { report ->
+                    SafetyVerdictRow(report = report)
                 }
 
-                // Step 2: Pick target skin for this hero
+                // Step 1: Base skin slot selector (live from api.replaceSlots)
+                if (slots.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ShuraSectionTitle(title = "Skin Asal")
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(slots, key = { it.id }) { slot ->
+                                val isChosen = selectedSlot?.id == slot.id
+                                val shape = RoundedCornerShape(12.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .clip(shape)
+                                        .background(
+                                            when {
+                                                isChosen -> role.primary.copy(alpha = 0.24f)
+                                                slot.supported -> ShuraColors.SurfaceElevated
+                                                else -> ShuraColors.SurfaceInput.copy(alpha = 0.72f)
+                                            },
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = when {
+                                                isChosen -> role.glow
+                                                slot.supported -> ShuraColors.BorderSubtle
+                                                else -> Color(0xFF2B3556)
+                                            },
+                                            shape = shape,
+                                        )
+                                        .clickable {
+                                            if (slot.supported) {
+                                                selectedSlot = slot
+                                                slotInfoNote = null
+                                            } else {
+                                                slotInfoNote = "Slot ${slot.label} belum tersedia untuk skin ini."
+                                            }
+                                        }
+                                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    if (!slot.supported) {
+                                        LockIcon(color = ShuraColors.TextMuted, size = 12.dp)
+                                    }
+                                    Text(
+                                        text = slot.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (slot.supported) ShuraColors.TextPrimary else ShuraColors.TextMuted,
+                                    )
+                                }
+                            }
+                        }
+                        if (slotInfoNote != null) {
+                            Text(
+                                text = slotInfoNote!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ShuraColors.Warning,
+                            )
+                        }
+                    }
+                }
+
+                // Step 2: Skins belonging to this hero
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TeyvatSectionHeader(
-                        title = "2. Pilih Skin ${wardrobe.hero}",
-                        trailing = "${wardrobe.skinCount} Tersedia",
+                    ShuraSectionTitle(
+                        title = "Pilih Skin ${wardrobe.displayName}",
+                        trailing = "${wardrobe.skinCount} skin",
                     )
 
-                    // Option 0: Original / Basic (Restore)
-                    HeroBasicOptionRow(
-                        hero = wardrobe.hero,
+                    BasicSkinOptionRow(
+                        heroName = wardrobe.displayName,
                         selected = selectedScript == null,
-                        currentlyBasic = !wardrobe.hasInstalled,
+                        currentlyDefault = !wardrobe.hasInstalled,
                         onClick = { selectedTargetId = null },
                     )
 
-                    // Every skin for THIS hero neatly listed
                     wardrobe.scripts.forEach { skin ->
-                        HeroSkinOptionRow(
+                        HeroSkinRow(
                             script = skin,
-                            element = element,
+                            role = role,
                             selected = selectedTargetId == skin.id,
                             onClick = { selectedTargetId = skin.id },
                         )
                     }
                 }
-
-                Spacer(Modifier.height(4.dp))
             }
 
             HorizontalDivider(
-                color = TeyvatColors.GoldHairline,
+                color = Color(0xFF283254),
                 modifier = Modifier.padding(vertical = 10.dp),
             )
 
-            // Sticky Confirm Footer — user explicitly confirms before any backend call runs
+            // Confirm footer
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val activeOnHero = wardrobe.activeScript
-                val swapWarning = selectedScript != null &&
+                val isBlocked = safetyReport?.risk == ScriptSafety.Risk.HIGH
+                val isSwap = selectedScript != null &&
                     activeOnHero != null &&
                     activeOnHero.id != selectedScript.id
 
-                if (swapWarning) {
+                if (isSwap) {
                     Text(
-                        text = "Auto-swap rapi: backend akan me-restore ${activeOnHero?.name} dulu sebelum memasang ${selectedScript?.name}.",
+                        text = "${activeOnHero?.name} akan otomatis dikembalikan dulu sebelum memasang ${selectedScript?.name}.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TeyvatColors.StatusSuccess,
+                        color = ShuraColors.Success,
                     )
                 }
 
                 if (selectedScript == null) {
-                    GenshinGoldButton(
+                    ShuraPrimaryButton(
                         text = if (wardrobe.hasInstalled) {
-                            "Kembalikan ${wardrobe.hero} ke Basic"
+                            "Kembalikan ${wardrobe.displayName} ke Asli"
                         } else {
-                            "${wardrobe.hero} Sudah Memakai Basic"
+                            "Sedang Memakai Skin Asli"
                         },
                         onClick = {
                             onDismiss()
@@ -481,36 +475,30 @@ fun HeroWardrobeSheet(
                         enabled = !busy && wardrobe.hasInstalled,
                         modifier = Modifier.fillMaxWidth(),
                         leadingIcon = {
-                            RestoreCycleIcon(
-                                color = if (!busy && wardrobe.hasInstalled) {
-                                    TeyvatColors.ParchmentDarkText
-                                } else {
-                                    TeyvatColors.TextMuted
-                                },
+                            RestoreIcon(
+                                color = if (!busy && wardrobe.hasInstalled) Color.White else ShuraColors.TextMuted,
                                 size = 16.dp,
                             )
                         },
                     )
                 } else {
+                    val slotToUse = selectedSlot?.takeIf { it.supported }
                     val ctaLabel = when {
-                        selectedScript.installed -> "Pasang Ulang ${wardrobe.hero} · ${selectedScript.name}"
-                        activeOnHero != null -> "Ganti ${wardrobe.hero}: ${activeOnHero.name} → ${selectedScript.name}"
-                        else -> "Replace ${wardrobe.hero} Basic → ${selectedScript.name}"
+                        isBlocked -> "Skin Diblokir (Tidak Aman)"
+                        selectedScript.installed -> "Pasang Ulang ${selectedScript.name}"
+                        activeOnHero != null -> "Ganti ke ${selectedScript.name}"
+                        else -> "Pasang ${wardrobe.displayName} · ${selectedScript.name}"
                     }
-                    GenshinGoldButton(
+                    ShuraPrimaryButton(
                         text = ctaLabel,
                         onClick = {
-                            onDismiss()
-                            onConfirmReplace(selectedSlot, selectedScript)
+                            if (slotToUse != null) {
+                                onDismiss()
+                                onConfirmReplace(slotToUse, selectedScript)
+                            }
                         },
-                        enabled = !busy,
+                        enabled = !busy && !isBlocked && slotToUse != null,
                         modifier = Modifier.fillMaxWidth(),
-                        leadingIcon = {
-                            SparkleBurstIcon(
-                                color = if (!busy) TeyvatColors.ParchmentDarkText else TeyvatColors.TextMuted,
-                                size = 16.dp,
-                            )
-                        },
                     )
 
                     Row(
@@ -518,32 +506,28 @@ fun HeroWardrobeSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (wardrobe.hasInstalled) {
-                            GenshinOutlineButton(
-                                text = "Kembalikan Basic",
-                                accentColor = TeyvatColors.StatusWarning,
+                            ShuraOutlineButton(
+                                text = "Kembalikan Asli",
+                                accentColor = ShuraColors.Warning,
                                 onClick = {
                                     onDismiss()
                                     onConfirmRestoreHero()
                                 },
                                 enabled = !busy,
                                 modifier = Modifier.weight(1f),
-                                leadingIcon = {
-                                    RestoreCycleIcon(TeyvatColors.StatusWarning, size = 15.dp)
-                                },
+                                leadingIcon = { RestoreIcon(ShuraColors.Warning, size = 15.dp) },
                             )
                         }
-                        GenshinOutlineButton(
-                            text = "Hapus Cache Skin",
-                            accentColor = TeyvatColors.StatusDanger,
+                        ShuraOutlineButton(
+                            text = "Hapus Cache",
+                            accentColor = ShuraColors.Danger,
                             onClick = {
                                 onDismiss()
                                 onRequestDeleteScript(selectedScript)
                             },
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
-                            leadingIcon = {
-                                TrashClearIcon(TeyvatColors.StatusDanger, size = 15.dp)
-                            },
+                            leadingIcon = { TrashIcon(ShuraColors.Danger, size = 15.dp) },
                         )
                     }
                 }
@@ -553,80 +537,73 @@ fun HeroWardrobeSheet(
 }
 
 @Composable
-private fun HeroBasicOptionRow(
-    hero: String,
+private fun BasicSkinOptionRow(
+    heroName: String,
     selected: Boolean,
-    currentlyBasic: Boolean,
+    currentlyDefault: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
     Surface(
         onClick = onClick,
-        shape = shape,
-        color = if (selected) Color(0xFF28345C) else TeyvatColors.SurfaceCard.copy(alpha = 0.85f),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) Color(0xFF253054) else ShuraColors.SurfaceCard.copy(alpha = 0.85f),
         border = BorderStroke(
             width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) TeyvatColors.GoldRadiant else Color(0xFF2D3A60),
+            color = if (selected) ShuraColors.AccentSky else Color(0xFF283354),
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 62.dp, height = 46.dp)
+                    .size(width = 64.dp, height = 46.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF1A2542))
-                    .border(1.dp, TeyvatColors.GoldHairline, RoundedCornerShape(10.dp)),
+                    .background(Color(0xFF1A2240)),
                 contentAlignment = Alignment.Center,
             ) {
-                RestoreCycleIcon(color = TeyvatColors.GoldRadiant, size = 20.dp)
+                RestoreIcon(color = ShuraColors.AccentSky, size = 19.dp)
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$hero · Original / Basic",
+                    text = "$heroName · Skin Asli",
                     style = MaterialTheme.typography.titleSmall,
-                    color = TeyvatColors.ParchmentIvory,
+                    color = ShuraColors.TextPrimary,
                 )
                 Text(
-                    text = if (currentlyBasic) {
-                        "Sedang dipakai (tanpa modifikasi)"
-                    } else {
-                        "Restore kembali ke skin bawaan MLBB"
-                    },
+                    text = if (currentlyDefault) "Sedang dipakai" else "Restore ke tampilan bawaan MLBB",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TeyvatColors.TextSecondary,
+                    color = ShuraColors.TextSecondary,
                 )
             }
-            SelectionStarIndicator(selected = selected, accent = TeyvatColors.GoldRadiant)
+            RadioCheckDot(selected = selected, accent = ShuraColors.AccentSky)
         }
     }
 }
 
 @Composable
-private fun HeroSkinOptionRow(
+private fun HeroSkinRow(
     script: SkinScript,
-    element: com.dreverrse.shurascript.ui.theme.GenshinElement,
+    role: MlbbRole,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val rarity = ElementalResolver.rarityFor(script)
+    val tier = MlbbCatalogMeta.tierFor(script)
     val artwork = rememberSkinArtwork(script.id, script.hero)
-    val shape = RoundedCornerShape(14.dp)
 
     Surface(
         onClick = onClick,
-        shape = shape,
-        color = if (selected) element.surfaceTint.copy(alpha = 0.92f) else TeyvatColors.SurfaceCard.copy(alpha = 0.88f),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) role.surfaceTint.copy(alpha = 0.90f) else ShuraColors.SurfaceCard.copy(alpha = 0.88f),
         border = BorderStroke(
-            width = if (selected) 1.6.dp else 1.dp,
+            width = if (selected) 1.5.dp else 1.dp,
             color = when {
-                selected -> rarity.endColor
-                script.installed -> TeyvatColors.StatusSuccess.copy(alpha = 0.65f)
-                else -> element.border.copy(alpha = 0.4f)
+                selected -> role.glow
+                script.installed -> ShuraColors.Success.copy(alpha = 0.65f)
+                else -> Color(0xFF283354)
             },
         ),
         modifier = Modifier.fillMaxWidth(),
@@ -637,10 +614,9 @@ private fun HeroSkinOptionRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 68.dp, height = 50.dp)
+                    .size(width = 68.dp, height = 48.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(element.surfaceTint)
-                    .border(1.dp, rarity.endColor.copy(alpha = 0.6f), RoundedCornerShape(10.dp)),
+                    .background(role.surfaceTint),
                 contentAlignment = Alignment.Center,
             ) {
                 if (artwork != null) {
@@ -651,7 +627,7 @@ private fun HeroSkinOptionRow(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    ElementVisionIcon(element = element, size = 22.dp, tint = element.glow)
+                    MlbbRoleIcon(role = role, size = 20.dp, tint = role.glow)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -663,70 +639,63 @@ private fun HeroSkinOptionRow(
                     Text(
                         text = script.name,
                         style = MaterialTheme.typography.titleSmall,
-                        color = TeyvatColors.ParchmentIvory,
+                        color = ShuraColors.TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    RarityStarsRow(rarity = rarity, starSize = 10.dp)
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
                     if (script.installed) {
-                        StatusPill(
-                            text = "Terpasang",
-                            backgroundColor = TeyvatColors.StatusSuccessContainer,
-                            contentColor = TeyvatColors.StatusSuccess,
+                        ShuraBadge(
+                            text = "Aktif",
+                            backgroundColor = ShuraColors.SuccessBg,
+                            contentColor = ShuraColors.Success,
                         )
                     }
-                    Text(
-                        text = buildString {
-                            if (script.sizeBytes > 0) append(formatBytes(script.sizeBytes))
-                            else append("Lokal")
-                            append(" · ${script.fileCount} file")
-                            if (script.ready) append(" · Siap")
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TeyvatColors.TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
                 }
+                Text(
+                    text = buildString {
+                        append(tier.label)
+                        if (script.sizeBytes > 0) append(" · ${formatBytes(script.sizeBytes)}")
+                        if (script.ready) append(" · Siap")
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShuraColors.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (script.password.isNotBlank()) {
                     Text(
                         text = "Password: ${script.password}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TeyvatColors.StatusWarning,
+                        color = ShuraColors.Warning,
                     )
                 }
             }
             Spacer(Modifier.width(8.dp))
-            SelectionStarIndicator(
+            RadioCheckDot(
                 selected = selected,
-                accent = if (script.installed) TeyvatColors.StatusSuccess else rarity.endColor,
+                accent = if (script.installed) ShuraColors.Success else role.glow,
             )
         }
     }
 }
 
 @Composable
-private fun SelectionStarIndicator(selected: Boolean, accent: Color) {
+private fun RadioCheckDot(selected: Boolean, accent: Color) {
     Box(
         modifier = Modifier
-            .size(26.dp)
+            .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) accent.copy(alpha = 0.22f) else Color.Transparent)
+            .background(if (selected) accent else Color.Transparent)
             .border(
-                width = 1.4.dp,
-                color = if (selected) accent else TeyvatColors.TextMuted.copy(alpha = 0.45f),
+                width = 1.5.dp,
+                color = if (selected) accent else ShuraColors.TextMuted.copy(alpha = 0.5f),
                 shape = CircleShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            CelestiaStarIcon(color = accent, size = 14.dp)
+            CheckIcon(color = Color(0xFF0D1120), size = 13.dp)
         }
     }
 }
