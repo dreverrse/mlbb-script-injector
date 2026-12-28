@@ -5,6 +5,14 @@
 -keep class com.dreverrse.shurascript.IFileService$Stub { *; }
 -keep class dev.rikka.shizuku.** { *; }
 
+# The agy UI may not call every ShuraApi method yet; keep the backend contract surface intact
+# through R8 so replaceSlots/replace/restoreHero/activeReplacements stay callable.
+-keep class com.dreverrse.shurascript.ShuraApi { *; }
+-keep class com.dreverrse.shurascript.Shura { *; }
+-keep class com.dreverrse.shurascript.HeroReplaceSlot { *; }
+-keep class com.dreverrse.shurascript.SkinScript { *; }
+-keep class com.dreverrse.shurascript.SkinSlots { *; }
+
 # org.json is part of the platform; nothing to keep, but kotlinx metadata warnings stay quiet.
 -dontwarn org.json.**
 -dontwarn kotlinx.**

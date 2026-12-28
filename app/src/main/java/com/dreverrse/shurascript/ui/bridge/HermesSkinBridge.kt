@@ -104,43 +104,37 @@ object HermesSkinBridge {
     }
 
     /**
-     * Returns selectable source skin slots for [hero].
-     * Currently "basic" is live on Hermes's backend; extra slots are surfaced as planned contract
-     * targets so Hermes's backend team can enable them seamlessly via `ShuraApi.replaceSlots`.
+     * Returns selectable source skin slots for [wardrobe], derived from the backend slot
+     * metadata ([SkinScript.defaultSourceSlot] / [SkinScript.supportedSourceSlots]) so the UI
+     * enables exactly what the backend can deploy.
      */
     fun sourceSlotsFor(wardrobe: HeroWardrobe): List<ReplaceSlot> {
-        val activeName = wardrobe.activeScript?.name
-        return listOf(
-            ReplaceSlot(
-                id = DEFAULT_SLOT_ID,
-                label = "Basic / Default",
-                subtitle = if (activeName != null) {
-                    "Saat ini diganti $activeName — akan otomatis di-swap rapi"
-                } else {
-                    "Siap di-replace langsung lewat backend Shura"
-                },
-                supportedByBackend = true,
-            ),
-            ReplaceSlot(
-                id = "elite",
-                label = "Elite",
-                subtitle = "Menunggu remap slot ID dari backend Hermes",
-                supportedByBackend = false,
-            ),
-            ReplaceSlot(
-                id = "special",
-                label = "Special / Starlight",
-                subtitle = "Menunggu remap slot ID dari backend Hermes",
-                supportedByBackend = false,
-            ),
+        val supported = wardrobe.scripts.flatMap { it.supportedSourceSlots }.distinct()
+        val labels = mapOf(
+            "basic" to "Basic / Default",
+            "elite" to "Elite",
+            "special" to "Special / Starlight",
+            "starlight" to "Starlight",
         )
+        return listOf("basic", "elite", "special", "starlight").map { id ->
+            val live = id in supported
+            ReplaceSlot(
+                id = id,
+                label = labels.getValue(id),
+                subtitle = if (live) {
+                    "Siap di-replace langsung lewat backend Shura"
+                } else {
+                    "Menunggu remap slot ID dari backend Hermes"
+                },
+                supportedByBackend = live,
+            )
+        }
     }
 
     /**
      * Executes a clean per-hero skin replacement via Hermes's [ShuraApi]:
-     * 1. If another script is already installed on the same hero, restores it first so MLBB backups
-     *    stay clean and never overlap.
-     * 2. Installs the chosen [target] script.
+     * delegates to [ShuraApi.replace], which restores any other script on the same hero first,
+     * then deploys [target] onto [sourceSlot]. Returns false for an unsupported slot.
      *
      * Must be called off the main thread (Dispatchers.IO).
      */
@@ -155,44 +149,16 @@ object HermesSkinBridge {
             onLog("[Hermes Contract] Slot '${sourceSlot.label}' untuk ${wardrobe.hero} belum aktif di backend.")
             return false
         }
-
-        val othersOnHero = wardrobe.installedScripts.filter { it.id != target.id }
-        if (othersOnHero.isNotEmpty()) {
-            onLog("[Replace ${wardrobe.hero}] Merapikan skin lama sebelum pasang ${target.name}…")
-            for (old in othersOnHero) {
-                onLog("[Swap] Restore ${wardrobe.hero} · ${old.name} terlebih dahulu")
-                val restored = api.restore(old, onLog)
-                if (!restored) {
-                    onLog("[Replace ${wardrobe.hero}] Gagal restore skin lama ${old.name}, dibatalkan demi keamanan backup.")
-                    return false
-                }
-            }
-        }
-
-        onLog("[Replace ${wardrobe.hero}] ${sourceSlot.label} → ${target.name}")
-        return api.install(target, onLog)
+        return api.replace(sourceSlot.id, target, onLog)
     }
 
     /**
      * Restores all active skin scripts belonging to [wardrobe.hero] back to original MLBB Basic/Default.
-     * Must be called off the main thread (Dispatchers.IO).
+     * Delegates to [ShuraApi.restoreHero]; must be called off the main thread (Dispatchers.IO).
      */
     fun restoreHero(
         api: ShuraApi,
         wardrobe: HeroWardrobe,
         onLog: (String) -> Unit,
-    ): Boolean {
-        if (wardrobe.installedScripts.isEmpty()) {
-            onLog("[Restore ${wardrobe.hero}] Hero sudah memakai skin asli (Basic).")
-            return true
-        }
-        onLog("[Restore ${wardrobe.hero}] Mengembalikan ${wardrobe.installedScripts.size} skin aktif ke asli…")
-        var allOk = true
-        for (active in wardrobe.installedScripts) {
-            if (!api.restore(active, onLog)) {
-                allOk = false
-            }
-        }
-        return allOk
-    }
+    ): Boolean = api.restoreHero(wardrobe.hero, onLog)
 }
