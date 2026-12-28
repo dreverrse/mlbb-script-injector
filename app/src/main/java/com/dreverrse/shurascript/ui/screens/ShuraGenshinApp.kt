@@ -74,6 +74,8 @@ import com.dreverrse.shurascript.ShizukuBridge
 import com.dreverrse.shurascript.Shura
 import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.SkinScript
+import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
+import com.dreverrse.shurascript.ui.bridge.HermesSkinBridge
 import com.dreverrse.shurascript.ui.components.ArchiveBookIcon
 import com.dreverrse.shurascript.ui.components.CelestiaStarIcon
 import com.dreverrse.shurascript.ui.components.CelestialProgressBanner
@@ -89,6 +91,8 @@ import com.dreverrse.shurascript.ui.components.FolderTreeIcon
 import com.dreverrse.shurascript.ui.components.GenshinGoldButton
 import com.dreverrse.shurascript.ui.components.GenshinOutlineButton
 import com.dreverrse.shurascript.ui.components.GenshinScriptCard
+import com.dreverrse.shurascript.ui.components.HeroWardrobeGridCard
+import com.dreverrse.shurascript.ui.components.HeroWardrobeSheet
 import com.dreverrse.shurascript.ui.components.PrimogemIcon
 import com.dreverrse.shurascript.ui.components.RestoreCycleIcon
 import com.dreverrse.shurascript.ui.components.ScriptDetailSheet
@@ -96,6 +100,7 @@ import com.dreverrse.shurascript.ui.components.SearchLensIcon
 import com.dreverrse.shurascript.ui.components.ShizukuResonanceBanner
 import com.dreverrse.shurascript.ui.components.ShrineAltarIcon
 import com.dreverrse.shurascript.ui.components.SparkleBurstIcon
+import com.dreverrse.shurascript.ui.components.StatusPill
 import com.dreverrse.shurascript.ui.components.TeyvatCard
 import com.dreverrse.shurascript.ui.components.TeyvatSectionHeader
 import com.dreverrse.shurascript.ui.components.TrashClearIcon
@@ -111,7 +116,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class TeyvatTab(val label: String) {
-    PILIHAN("Pilihan"),
+    HERO("Hero"),
     KATALOG("Katalog"),
     TERPASANG("Terpasang"),
     ALTAR("Altar"),
@@ -133,6 +138,11 @@ private data class LibrarySnapshot(
     val apkBytes: Long,
 )
 
+private data class WardrobeSelection(
+    val heroKey: String,
+    val initialScriptId: String? = null,
+)
+
 private fun scriptLabel(s: SkinScript): String =
     if (s.hero.isBlank()) s.name else "${s.hero} · ${s.name}"
 
@@ -151,7 +161,7 @@ fun ShuraGenshinApp() {
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var activeTab by remember { mutableStateOf(TeyvatTab.PILIHAN) }
+    var activeTab by remember { mutableStateOf(TeyvatTab.HERO) }
     var shelf by remember { mutableStateOf(emptyList<SkinScript>()) }
     var catalog by remember { mutableStateOf(emptyList<SkinScript>()) }
     var heroes by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
@@ -169,6 +179,9 @@ fun ShuraGenshinApp() {
     var liveStatus by remember { mutableStateOf("") }
     val logs = remember { mutableStateListOf<String>() }
 
+    // Neat Hero Wardrobe sheet selection (no immediate execution until user confirms inside sheet!)
+    var activeWardrobeSelection by remember { mutableStateOf<WardrobeSelection?>(null) }
+    // Fallback detail sheet for custom imports without a hero name
     var detailScript by remember { mutableStateOf<SkinScript?>(null) }
     var confirmResetGame by remember { mutableStateOf(false) }
     var confirmClearCache by remember { mutableStateOf(false) }
@@ -283,8 +296,24 @@ fun ShuraGenshinApp() {
         }
     }
 
+    val wardrobes = remember(catalog, heroes, shelf) {
+        HermesSkinBridge.buildWardrobes(catalog = catalog, heroOrder = heroes, shelf = shelf)
+    }
+    val wardrobeByHeroKey = remember(wardrobes) {
+        wardrobes.associateBy { it.hero.lowercase() }
+    }
+    val activeHeroWardrobes = remember(wardrobes) { wardrobes.filter { it.hasInstalled } }
     val installedScripts = remember(catalog) { catalog.filter { it.installed } }
     val customScripts = remember(catalog) { catalog.filter { !it.builtin } }
+
+    fun openScriptInWardrobe(script: SkinScript) {
+        val key = script.hero.trim().lowercase()
+        if (key.isNotEmpty() && wardrobeByHeroKey.containsKey(key)) {
+            activeWardrobeSelection = WardrobeSelection(heroKey = key, initialScriptId = script.id)
+        } else {
+            detailScript = script
+        }
+    }
 
     ShuraGenshinTheme {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -327,7 +356,8 @@ fun ShuraGenshinApp() {
                         label = "tab_content",
                     ) { tab ->
                         when (tab) {
-                            TeyvatTab.PILIHAN -> PilihanTabScreen(
+                            TeyvatTab.HERO -> HeroWardrobeTabScreen(
+                                wardrobes = wardrobes,
                                 shelf = shelf,
                                 loaded = initialLoaded,
                                 query = searchQuery,
@@ -335,9 +365,10 @@ fun ShuraGenshinApp() {
                                 selectedElement = selectedElement,
                                 onElementChange = { selectedElement = it },
                                 busy = busy,
-                                onInstall = { s -> runAction("Install ${scriptLabel(s)}") { api.install(s, ::pushLog) } },
-                                onRestore = { s -> runAction("Restore ${scriptLabel(s)}") { api.restore(s, ::pushLog) } },
-                                onSelectDetail = { detailScript = it },
+                                onOpenWardrobe = { w ->
+                                    activeWardrobeSelection = WardrobeSelection(heroKey = w.hero.lowercase())
+                                },
+                                onSelectFeatured = { s -> openScriptInWardrobe(s) },
                             )
 
                             TeyvatTab.KATALOG -> KatalogTabScreen(
@@ -351,24 +382,32 @@ fun ShuraGenshinApp() {
                                 rarityFilter = rarityFilter,
                                 onRarityChange = { rarityFilter = it },
                                 busy = busy,
-                                onInstall = { s -> runAction("Install ${scriptLabel(s)}") { api.install(s, ::pushLog) } },
+                                onPickReplace = { s -> openScriptInWardrobe(s) },
                                 onRestore = { s -> runAction("Restore ${scriptLabel(s)}") { api.restore(s, ::pushLog) } },
-                                onSelectDetail = { detailScript = it },
+                                onSelectDetail = { s -> openScriptInWardrobe(s) },
                             )
 
                             TeyvatTab.TERPASANG -> TerpasangTabScreen(
+                                activeWardrobes = activeHeroWardrobes,
                                 installed = installedScripts,
                                 customImports = customScripts,
                                 busy = busy,
-                                onInstall = { s -> runAction("Install ${scriptLabel(s)}") { api.install(s, ::pushLog) } },
-                                onRestore = { s -> runAction("Restore ${scriptLabel(s)}") { api.restore(s, ::pushLog) } },
-                                onSelectDetail = { detailScript = it },
+                                onOpenWardrobe = { w ->
+                                    activeWardrobeSelection = WardrobeSelection(heroKey = w.hero.lowercase())
+                                },
+                                onRestoreHero = { w ->
+                                    runAction("Kembalikan ${w.hero} ke Basic") {
+                                        HermesSkinBridge.restoreHero(api, w, ::pushLog)
+                                    }
+                                },
+                                onPickScript = { s -> openScriptInWardrobe(s) },
+                                onRestoreScript = { s -> runAction("Restore ${scriptLabel(s)}") { api.restore(s, ::pushLog) } },
                                 onImportZip = {
                                     zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                                 },
                                 onImportFolder = { folderPicker.launch(null) },
                                 onRequestResetGame = { confirmResetGame = true },
-                                onBrowseCatalog = { activeTab = TeyvatTab.PILIHAN },
+                                onBrowseHeroes = { activeTab = TeyvatTab.HERO },
                             )
 
                             TeyvatTab.ALTAR -> AltarTabScreen(
@@ -378,6 +417,7 @@ fun ShuraGenshinApp() {
                                 apkSize = apkSize,
                                 installedCount = installedScripts.size,
                                 totalScripts = catalog.size,
+                                heroCount = wardrobes.size,
                                 busy = busy,
                                 logs = logs,
                                 onLog = ::pushLog,
@@ -422,7 +462,41 @@ fun ShuraGenshinApp() {
             )
         }
 
-        // Script Detail Inspection Bottom Sheet
+        // Per-Hero Replace Wardrobe Sheet (explicit confirmation — never runs on accidental tap!)
+        activeWardrobeSelection?.let { sel ->
+            val freshWardrobe = wardrobeByHeroKey[sel.heroKey]
+            if (freshWardrobe != null) {
+                HeroWardrobeSheet(
+                    wardrobe = freshWardrobe,
+                    initialScriptId = sel.initialScriptId,
+                    busy = busy,
+                    onDismiss = { activeWardrobeSelection = null },
+                    onConfirmReplace = { slot, target ->
+                        runAction("Replace ${freshWardrobe.hero} → ${target.name}") {
+                            HermesSkinBridge.replaceHeroSkin(
+                                api = api,
+                                wardrobe = freshWardrobe,
+                                sourceSlot = slot,
+                                target = target,
+                                onLog = ::pushLog,
+                            )
+                        }
+                    },
+                    onConfirmRestoreHero = {
+                        runAction("Kembalikan ${freshWardrobe.hero} ke Basic") {
+                            HermesSkinBridge.restoreHero(api, freshWardrobe, ::pushLog)
+                        }
+                    },
+                    onRequestDeleteScript = { target ->
+                        pendingDeleteScript = target
+                    },
+                )
+            } else {
+                activeWardrobeSelection = null
+            }
+        }
+
+        // Fallback Script Detail Sheet for custom imports without a hero field
         detailScript?.let { script ->
             val fresh = catalog.firstOrNull { it.id == script.id }
                 ?: shelf.firstOrNull { it.id == script.id }
@@ -479,7 +553,7 @@ fun ShuraGenshinApp() {
         pendingDeleteScript?.let { target ->
             TeyvatConfirmDialog(
                 title = "Hapus Data Script?",
-                body = "Menghapus berkas lokal dan backup untuk ${target.hero.ifBlank { target.name }} · ${target.name}. Script katalog tetap bisa diunduh ulang kapan saja.",
+                body = "Menghapus berkas lokal dan backup untuk ${scriptLabel(target)}. Script katalog tetap bisa diunduh ulang kapan saja.",
                 confirmLabel = "Hapus",
                 confirmAccent = TeyvatColors.StatusDanger,
                 onDismiss = { pendingDeleteScript = null },
@@ -618,8 +692,13 @@ private fun TeyvatSearchField(
     )
 }
 
+/**
+ * Tab 1: Neat 2-column Genshin Character Archive organized strictly by Hero.
+ * Tap any Hero card to open their dedicated Replace Skin Wardrobe sheet.
+ */
 @Composable
-private fun PilihanTabScreen(
+private fun HeroWardrobeTabScreen(
+    wardrobes: List<HeroWardrobe>,
     shelf: List<SkinScript>,
     loaded: Boolean,
     query: String,
@@ -627,9 +706,8 @@ private fun PilihanTabScreen(
     selectedElement: GenshinElement?,
     onElementChange: (GenshinElement?) -> Unit,
     busy: Boolean,
-    onInstall: (SkinScript) -> Unit,
-    onRestore: (SkinScript) -> Unit,
-    onSelectDetail: (SkinScript) -> Unit,
+    onOpenWardrobe: (HeroWardrobe) -> Unit,
+    onSelectFeatured: (SkinScript) -> Unit,
 ) {
     val featured = remember(shelf) {
         shelf
@@ -637,84 +715,96 @@ private fun PilihanTabScreen(
             .take(8)
     }
 
-    val filtered = remember(shelf, query, selectedElement) {
-        shelf.filter { s ->
+    val filtered = remember(wardrobes, query, selectedElement) {
+        wardrobes.filter { w ->
             val matchQuery = query.isBlank() ||
-                s.hero.contains(query, ignoreCase = true) ||
-                s.name.contains(query, ignoreCase = true)
-            val matchElem = selectedElement == null ||
-                ElementalResolver.elementFor(s.hero, s.id) == selectedElement
+                w.hero.contains(query, ignoreCase = true) ||
+                w.scripts.any { it.name.contains(query, ignoreCase = true) }
+            val matchElem = selectedElement == null || w.element == selectedElement
             matchQuery && matchElem
         }
     }
+    val pairedRows = remember(filtered) { filtered.chunked(2) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 104.dp),
     ) {
-        item(key = "pilihan_search") {
+        item(key = "hero_search") {
             TeyvatSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
-                placeholder = "Cari hero atau skin pilihan…",
+                placeholder = "Cari hero (Chou, Gusion…) atau skin (Kof, Legend)…",
             )
         }
 
         if (query.isBlank() && selectedElement == null && featured.isNotEmpty()) {
-            item(key = "pilihan_wish_header") {
+            item(key = "hero_wish_header") {
                 TeyvatSectionHeader(
-                    title = "Banner Pilihan Bintang 5",
-                    trailing = "${featured.size} Sorotan",
+                    title = "Sorotan Wish Bintang 5",
+                    trailing = "${featured.size} Hero",
                 )
             }
-            item(key = "pilihan_wish_carousel") {
+            item(key = "hero_wish_carousel") {
                 FeaturedWishBannerCarousel(
                     featured = featured,
                     busy = busy,
-                    onInstall = onInstall,
-                    onSelect = onSelectDetail,
+                    onInstall = onSelectFeatured,
+                    onSelect = onSelectFeatured,
                 )
             }
         }
 
-        item(key = "pilihan_elements") {
+        item(key = "hero_elements") {
             ElementFilterStrip(
                 selectedElement = selectedElement,
                 onSelect = onElementChange,
             )
         }
 
-        item(key = "pilihan_list_header") {
+        item(key = "hero_grid_header") {
             TeyvatSectionHeader(
-                title = selectedElement?.let { "Hero Elemen ${it.label}" } ?: "Pilihan Terbaik per Hero",
+                title = selectedElement?.let { "Wardrobe Elemen ${it.label}" } ?: "Wardrobe per Hero",
                 trailing = "${filtered.size} Hero",
             )
         }
 
         if (!loaded) {
-            item(key = "pilihan_loading") {
+            item(key = "hero_loading") {
                 EmptyConstellationState(
-                    title = "Memanggil Konstelasi Hero…",
-                    subtitle = "Membaca katalog skin Shura Script.",
+                    title = "Menyusun Wardrobe Hero…",
+                    subtitle = "Mengelompokkan 155 skin rapi sesuai masing-masing hero.",
                 )
             }
         } else if (filtered.isEmpty()) {
-            item(key = "pilihan_empty") {
+            item(key = "hero_empty") {
                 EmptyConstellationState(
-                    title = "Tidak Ada Hero yang Cocok",
+                    title = "Hero Tidak Ditemukan",
                     subtitle = "Coba ubah kata pencarian atau pilih Semua Elemen.",
                 )
             }
         } else {
-            items(filtered, key = { it.id }) { script ->
-                GenshinScriptCard(
-                    script = script,
-                    busy = busy,
-                    onInstall = { onInstall(script) },
-                    onRestore = { onRestore(script) },
-                    onOpenDetail = { onSelectDetail(script) },
-                )
+            items(pairedRows, key = { row -> row.joinToString("_") { it.hero } }) { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    HeroWardrobeGridCard(
+                        wardrobe = row[0],
+                        onClick = { onOpenWardrobe(row[0]) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (row.size > 1) {
+                        HeroWardrobeGridCard(
+                            wardrobe = row[1],
+                            onClick = { onOpenWardrobe(row[1]) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
             }
         }
     }
@@ -732,7 +822,7 @@ private fun KatalogTabScreen(
     rarityFilter: CatalogRarityFilter,
     onRarityChange: (CatalogRarityFilter) -> Unit,
     busy: Boolean,
-    onInstall: (SkinScript) -> Unit,
+    onPickReplace: (SkinScript) -> Unit,
     onRestore: (SkinScript) -> Unit,
     onSelectDetail: (SkinScript) -> Unit,
 ) {
@@ -857,7 +947,7 @@ private fun KatalogTabScreen(
                 GenshinScriptCard(
                     script = script,
                     busy = busy,
-                    onInstall = { onInstall(script) },
+                    onInstall = { onPickReplace(script) },
                     onRestore = { onRestore(script) },
                     onOpenDetail = { onSelectDetail(script) },
                 )
@@ -915,23 +1005,25 @@ private fun HeroFilterChip(
 
 @Composable
 private fun TerpasangTabScreen(
+    activeWardrobes: List<HeroWardrobe>,
     installed: List<SkinScript>,
     customImports: List<SkinScript>,
     busy: Boolean,
-    onInstall: (SkinScript) -> Unit,
-    onRestore: (SkinScript) -> Unit,
-    onSelectDetail: (SkinScript) -> Unit,
+    onOpenWardrobe: (HeroWardrobe) -> Unit,
+    onRestoreHero: (HeroWardrobe) -> Unit,
+    onPickScript: (SkinScript) -> Unit,
+    onRestoreScript: (SkinScript) -> Unit,
     onImportZip: () -> Unit,
     onImportFolder: () -> Unit,
     onRequestResetGame: () -> Unit,
-    onBrowseCatalog: () -> Unit,
+    onBrowseHeroes: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 104.dp),
     ) {
-        // Quick Import & Reset deck
+        // Quick Import deck
         item(key = "terpasang_actions") {
             TeyvatCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -987,7 +1079,7 @@ private fun TerpasangTabScreen(
 
         item(key = "terpasang_installed_header") {
             TeyvatSectionHeader(
-                title = "Skin Aktif di MLBB",
+                title = "Replace Aktif per Hero",
                 trailing = "${installed.size} Terpasang",
             )
         }
@@ -996,9 +1088,9 @@ private fun TerpasangTabScreen(
             item(key = "terpasang_empty") {
                 EmptyConstellationState(
                     title = "Belum Ada Skin Terpasang",
-                    subtitle = "Pilih skin favoritmu di tab Pilihan atau Katalog, lalu ketuk Install.",
-                    actionLabel = "Jelajahi Pilihan",
-                    onAction = onBrowseCatalog,
+                    subtitle = "Buka tab Hero, pilih heromu (misal Chou), lalu pilih skin penggantinya dengan rapi.",
+                    actionLabel = "Buka Wardrobe Hero",
+                    onAction = onBrowseHeroes,
                 )
             }
         } else {
@@ -1036,13 +1128,24 @@ private fun TerpasangTabScreen(
                     }
                 }
             }
-            items(installed, key = { "inst_${it.id}" }) { script ->
+
+            items(activeWardrobes, key = { "active_w_${it.hero}" }) { wardrobe ->
+                ActiveHeroReplacementCard(
+                    wardrobe = wardrobe,
+                    busy = busy,
+                    onChangeSkin = { onOpenWardrobe(wardrobe) },
+                    onRestoreHero = { onRestoreHero(wardrobe) },
+                )
+            }
+
+            val standaloneInstalled = installed.filter { it.hero.isBlank() }
+            items(standaloneInstalled, key = { "inst_${it.id}" }) { script ->
                 GenshinScriptCard(
                     script = script,
                     busy = busy,
-                    onInstall = { onInstall(script) },
-                    onRestore = { onRestore(script) },
-                    onOpenDetail = { onSelectDetail(script) },
+                    onInstall = { onPickScript(script) },
+                    onRestore = { onRestoreScript(script) },
+                    onOpenDetail = { onPickScript(script) },
                 )
             }
         }
@@ -1059,9 +1162,75 @@ private fun TerpasangTabScreen(
                 GenshinScriptCard(
                     script = script,
                     busy = busy,
-                    onInstall = { onInstall(script) },
-                    onRestore = { onRestore(script) },
-                    onOpenDetail = { onSelectDetail(script) },
+                    onInstall = { onPickScript(script) },
+                    onRestore = { onRestoreScript(script) },
+                    onOpenDetail = { onPickScript(script) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveHeroReplacementCard(
+    wardrobe: HeroWardrobe,
+    busy: Boolean,
+    onChangeSkin: () -> Unit,
+    onRestoreHero: () -> Unit,
+) {
+    val active = wardrobe.activeScript ?: return
+    TeyvatCard(
+        modifier = Modifier.fillMaxWidth(),
+        accentColor = TeyvatColors.StatusSuccess,
+        containerBrush = Brush.horizontalGradient(
+            colors = listOf(
+                TeyvatColors.StatusSuccessContainer.copy(alpha = 0.72f),
+                TeyvatColors.SurfaceCard.copy(alpha = 0.96f),
+            ),
+        ),
+        onClick = onChangeSkin,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ElementVisionIcon(element = wardrobe.element, size = 22.dp, tint = wardrobe.element.glow)
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = wardrobe.hero,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TeyvatColors.ParchmentIvory,
+                    )
+                    Text(
+                        text = "Basic  →  ${active.name}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TeyvatColors.StatusSuccess,
+                    )
+                }
+                StatusPill(
+                    text = "${wardrobe.skinCount} pilihan",
+                    backgroundColor = Color(0xFF1A2648),
+                    contentColor = TeyvatColors.GoldRadiant,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GenshinGoldButton(
+                    text = "Ganti Skin ${wardrobe.hero}",
+                    onClick = onChangeSkin,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                )
+                GenshinOutlineButton(
+                    text = "Restore Basic",
+                    accentColor = TeyvatColors.StatusWarning,
+                    onClick = onRestoreHero,
+                    enabled = !busy,
+                    leadingIcon = { RestoreCycleIcon(TeyvatColors.StatusWarning, size = 15.dp) },
                 )
             }
         }
@@ -1076,6 +1245,7 @@ private fun AltarTabScreen(
     apkSize: Long,
     installedCount: Int,
     totalScripts: Int,
+    heroCount: Int,
     busy: Boolean,
     logs: List<String>,
     onLog: (String) -> Unit,
@@ -1100,6 +1270,49 @@ private fun AltarTabScreen(
                 onLog = onLog,
                 compact = false,
             )
+        }
+
+        item(key = "altar_hermes_header") {
+            TeyvatSectionHeader(
+                title = "Koneksi Backend Hermes",
+                trailing = HermesSkinBridge.CONTRACT_VERSION,
+            )
+        }
+        item(key = "altar_hermes_card") {
+            TeyvatCard(
+                modifier = Modifier.fillMaxWidth(),
+                accentColor = TeyvatColors.NebulaCyan,
+                containerBrush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF162B4D), Color(0xFF1E2246)),
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Mode Replace per Hero",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TeyvatColors.ParchmentIvory,
+                        )
+                        StatusPill(
+                            text = "Terhubung ShuraApi",
+                            backgroundColor = TeyvatColors.StatusSuccessContainer,
+                            contentColor = TeyvatColors.StatusSuccess,
+                        )
+                    }
+                    Text(
+                        text = "$heroCount wardrobe hero aktif · Auto-swap restore sebelum replace aktif · Slot Basic siap pakai. Kontrak perluasan slot (Elite/Special/Starlight) terdokumentasi di docs/FRONTEND_TO_BACKEND.md.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TeyvatColors.TextSecondary,
+                    )
+                }
+            }
         }
 
         item(key = "altar_storage_header") {
@@ -1227,7 +1440,7 @@ private fun AltarTabScreen(
                 ) {
                     if (logs.isEmpty()) {
                         Text(
-                            text = "Belum ada catatan aktivitas. Setiap proses unduh, verifikasi SHA-256, dan pasang skin akan tercatat di sini.",
+                            text = "Belum ada catatan aktivitas. Setiap proses unduh, verifikasi SHA-256, dan replace skin akan tercatat di sini.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TeyvatColors.TextMuted,
                         )
@@ -1357,7 +1570,7 @@ private fun TeyvatFloatingDock(
             TeyvatTab.entries.forEach { tab ->
                 val isSelected = tab == activeTab
                 val activeAccent = when (tab) {
-                    TeyvatTab.PILIHAN -> TeyvatColors.GoldRadiant
+                    TeyvatTab.HERO -> TeyvatColors.GoldRadiant
                     TeyvatTab.KATALOG -> TeyvatColors.NebulaCyan
                     TeyvatTab.TERPASANG -> TeyvatColors.StatusSuccess
                     TeyvatTab.ALTAR -> GenshinElement.ELECTRO.glow
@@ -1400,7 +1613,7 @@ private fun TeyvatFloatingDock(
                         val iconTint = if (isSelected) activeAccent else TeyvatColors.TextMuted
                         Box {
                             when (tab) {
-                                TeyvatTab.PILIHAN -> CompassWishIcon(color = iconTint, size = 21.dp)
+                                TeyvatTab.HERO -> CompassWishIcon(color = iconTint, size = 21.dp)
                                 TeyvatTab.KATALOG -> ArchiveBookIcon(color = iconTint, size = 21.dp)
                                 TeyvatTab.TERPASANG -> EquippedShieldIcon(color = iconTint, size = 21.dp)
                                 TeyvatTab.ALTAR -> ShrineAltarIcon(color = iconTint, size = 21.dp)

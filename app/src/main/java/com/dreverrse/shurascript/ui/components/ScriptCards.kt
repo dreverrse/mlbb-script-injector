@@ -253,7 +253,7 @@ private fun FeaturedWishCard(
                     )
                 } else {
                     GenshinGoldButton(
-                        text = if (script.ready) "Pasang" else "Unduh & Pasang",
+                        text = "Pilih Skin",
                         onClick = onInstall,
                         enabled = !busy,
                     )
@@ -571,13 +571,13 @@ fun GenshinScriptCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 GenshinElementButton(
-                    text = if (script.installed) "Pasang Ulang" else "Install",
+                    text = if (script.installed) "Atur / Ganti" else "Pilih Replace",
                     element = element,
                     onClick = onInstall,
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
                     leadingIcon = {
-                        DownloadCrystalIcon(
+                        SparkleBurstIcon(
                             color = if (!busy) Color(0xFF0A1020) else TeyvatColors.TextMuted,
                             size = 15.dp,
                         )
