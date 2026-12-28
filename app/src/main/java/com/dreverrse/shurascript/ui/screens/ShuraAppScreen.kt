@@ -346,7 +346,10 @@ fun ShuraAppScreen() {
                     Spacer(Modifier.height(10.dp))
                     ShuraTopHeader(
                         shizukuBound = shizuku.bound,
-                        onOpenSettings = { activeTab = AppTab.SETTINGS },
+                        settingsActive = activeTab == AppTab.SETTINGS,
+                        onToggleSettings = {
+                            activeTab = if (activeTab == AppTab.SETTINGS) AppTab.HERO else AppTab.SETTINGS
+                        },
                     )
 
                     Spacer(Modifier.height(10.dp))
@@ -577,12 +580,13 @@ fun ShuraAppScreen() {
 
 /**
  * Pure minimal top bar: standalone Shura logo ONLY (no text, no container background)
- * paired with a subtle reference-style line-art settings icon on the right.
+ * paired with the Settings gear toggle on the top-right.
  */
 @Composable
 private fun ShuraTopHeader(
     shizukuBound: Boolean,
-    onOpenSettings: () -> Unit,
+    settingsActive: Boolean,
+    onToggleSettings: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -595,18 +599,24 @@ private fun ShuraTopHeader(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .clickable(onClick = onOpenSettings),
+                .background(if (settingsActive) ShuraColors.PitchBlack else Color.Transparent)
+                .clickable(onClick = onToggleSettings),
             contentAlignment = Alignment.Center,
         ) {
-            NavSettingsIcon(color = ShuraColors.PitchBlack, size = 22.dp)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 7.dp, end = 7.dp)
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(if (shizukuBound) ShuraColors.LavenderDeep else ShuraColors.Danger),
+            NavSettingsIcon(
+                color = if (settingsActive) Color.White else ShuraColors.PitchBlack,
+                size = 22.dp,
             )
+            if (!settingsActive) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 7.dp, end = 7.dp)
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(if (shizukuBound) ShuraColors.LavenderDeep else ShuraColors.Danger),
+                )
+            }
         }
     }
 }
@@ -1557,7 +1567,8 @@ private fun ShuraBottomDock(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppTab.entries.forEach { tab ->
+            val dockTabs = remember { listOf(AppTab.HERO, AppTab.SKINS, AppTab.INSTALLED) }
+            dockTabs.forEach { tab ->
                 val isSelected = tab == activeTab
                 val itemShape = CircleShape
                 Box(
@@ -1584,7 +1595,7 @@ private fun ShuraBottomDock(
                                 AppTab.HERO -> NavHeroIcon(color = tint, size = 21.dp)
                                 AppTab.SKINS -> NavSkinsIcon(color = tint, size = 21.dp)
                                 AppTab.INSTALLED -> NavInstalledIcon(color = tint, size = 21.dp)
-                                AppTab.SETTINGS -> NavSettingsIcon(color = tint, size = 21.dp)
+                                AppTab.SETTINGS -> Unit
                             }
                             if (tab == AppTab.INSTALLED && installedCount > 0) {
                                 Box(

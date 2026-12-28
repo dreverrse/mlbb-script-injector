@@ -602,10 +602,11 @@ fun HeroReplaceSheet(
                 if (selectedScript == null) {
                     ShuraChevronPillButton(
                         text = if (wardrobe.hasInstalled) {
-                            "Kembalikan ${wardrobe.displayName} ke Asli"
+                            "Geser · Kembalikan Asli"
                         } else {
                             "Sedang Memakai Skin Asli"
                         },
+                        releaseHint = "Lepas untuk restore asli",
                         onClick = {
                             onDismiss()
                             onConfirmRestoreHero()
@@ -618,12 +619,13 @@ fun HeroReplaceSheet(
                     val selectedDisplay = MlbbCatalogMeta.displaySkinName(selectedScript)
                     val ctaLabel = when {
                         isBlocked -> "Skin Diblokir (Tidak Aman)"
-                        selectedScript.installed -> "Pasang Ulang $selectedDisplay"
-                        activeOnHero != null -> "Ganti ke $selectedDisplay"
-                        else -> "Pasang $selectedDisplay"
+                        selectedScript.installed -> "Geser · Pasang Ulang"
+                        activeOnHero != null -> "Geser · Ganti ke $selectedDisplay"
+                        else -> "Geser · Pasang $selectedDisplay"
                     }
                     ShuraChevronPillButton(
                         text = ctaLabel,
+                        releaseHint = "Lepas untuk memasang skin",
                         onClick = {
                             if (slotToUse != null) {
                                 onDismiss()

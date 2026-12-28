@@ -675,7 +675,8 @@ fun CustomScriptDetailSheet(
             }
 
             ShuraChevronPillButton(
-                text = if (script.installed) "Pasang Ulang" else "Pasang ke MLBB",
+                text = if (script.installed) "Geser · Pasang Ulang" else "Geser · Pasang ke MLBB",
+                releaseHint = "Lepas untuk memasang script",
                 onClick = {
                     onDismiss()
                     onInstall()

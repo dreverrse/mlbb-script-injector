@@ -1,6 +1,9 @@
 package com.dreverrse.shurascript.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,10 +21,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,17 +40,35 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import com.dreverrse.shurascript.ShizukuBridge
 import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.ui.theme.MlbbRole
@@ -228,8 +252,8 @@ fun ShuraPrimaryButton(
 }
 
 /**
- * Signature pitch-black capsule CTA with white circular ">>>" badge on the left,
- * styled after the bottom action pill in the reference detail screen.
+ * Interactive slide-to-confirm pitch-black capsule with a draggable white ">>>" thumb.
+ * Users drag the thumb to the right past the threshold to trigger install/replace/restore.
  */
 @Composable
 fun ShuraChevronPillButton(
@@ -237,12 +261,45 @@ fun ShuraChevronPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    releaseHint: String = "Lepas untuk memasang",
 ) {
     val shape = CircleShape
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val latestOnClick by rememberUpdatedState(onClick)
+
+    val trackHeight = 56.dp
+    val thumbSize = 44.dp
+    val trackPadding = 6.dp
+    val thumbSizePx = with(density) { thumbSize.toPx() }
+    val trackPaddingPx = with(density) { trackPadding.toPx() }
+
+    var trackWidthPx by remember { mutableFloatStateOf(0f) }
+    val maxDragPx = (trackWidthPx - thumbSizePx - trackPaddingPx * 2f).coerceAtLeast(1f)
+    val grabZonePx = thumbSizePx + trackPaddingPx * 2f + with(density) { 48.dp.toPx() }
+    val offsetX = remember { Animatable(0f) }
+    var rawDragPx by remember { mutableFloatStateOf(0f) }
+    var activeDrag by remember { mutableStateOf(false) }
+    var crossedThreshold by remember { mutableStateOf(false) }
+    var triggered by remember { mutableStateOf(false) }
+
+    LaunchedEffect(text, enabled) {
+        triggered = false
+        activeDrag = false
+        crossedThreshold = false
+        rawDragPx = 0f
+        offsetX.snapTo(0f)
+    }
+
+    val progress = (offsetX.value / maxDragPx).coerceIn(0f, 1f)
+    val isReadyToRelease = progress >= 0.78f
     val bg = if (enabled) ShuraColors.PitchBlack else Color(0xFFD5D7E2)
     val contentColor = if (enabled) Color.White else ShuraColors.TextMuted
-    Row(
+
+    Box(
         modifier = modifier
+            .height(trackHeight)
             .shadow(
                 elevation = if (enabled) 14.dp else 0.dp,
                 shape = shape,
@@ -251,31 +308,137 @@ fun ShuraChevronPillButton(
             )
             .clip(shape)
             .background(bg)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(start = 6.dp, end = 22.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .onSizeChanged { trackWidthPx = it.width.toFloat() }
+            .pointerInput(enabled, maxDragPx) {
+                if (!enabled) return@pointerInput
+                detectHorizontalDragGestures(
+                    onDragStart = { startPos ->
+                        triggered = false
+                        crossedThreshold = false
+                        rawDragPx = offsetX.value
+                        activeDrag = startPos.x <= rawDragPx + grabZonePx
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        if (!activeDrag || triggered) return@detectHorizontalDragGestures
+                        change.consume()
+                        rawDragPx = (rawDragPx + dragAmount).coerceIn(0f, maxDragPx)
+                        val nowCrossed = rawDragPx >= maxDragPx * 0.78f
+                        if (nowCrossed && !crossedThreshold) {
+                            crossedThreshold = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        } else if (!nowCrossed && crossedThreshold) {
+                            crossedThreshold = false
+                        }
+                        val target = rawDragPx
+                        scope.launch { offsetX.snapTo(target) }
+                    },
+                    onDragEnd = {
+                        if (!activeDrag || triggered) {
+                            activeDrag = false
+                            return@detectHorizontalDragGestures
+                        }
+                        activeDrag = false
+                        if (rawDragPx >= maxDragPx * 0.78f) {
+                            triggered = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            scope.launch {
+                                offsetX.animateTo(
+                                    targetValue = maxDragPx,
+                                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                                )
+                                latestOnClick()
+                                rawDragPx = 0f
+                                offsetX.snapTo(0f)
+                                triggered = false
+                                crossedThreshold = false
+                            }
+                        } else {
+                            crossedThreshold = false
+                            rawDragPx = 0f
+                            scope.launch {
+                                offsetX.animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessMedium,
+                                    ),
+                                )
+                            }
+                        }
+                    },
+                    onDragCancel = {
+                        activeDrag = false
+                        crossedThreshold = false
+                        rawDragPx = 0f
+                        scope.launch {
+                            offsetX.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMedium,
+                                ),
+                            )
+                        }
+                    },
+                )
+            },
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(if (enabled) Color.White else Color(0xFFEAEBF2)),
-            contentAlignment = Alignment.Center,
-        ) {
-            TripleChevronIcon(
-                color = if (enabled) ShuraColors.PitchBlack else ShuraColors.TextMuted,
-                size = 20.dp,
+        // Lavender-violet progressive trail expanding behind the dragged thumb
+        if (enabled && progress > 0.01f) {
+            val fillWidthDp = with(density) {
+                (offsetX.value + thumbSizePx + trackPaddingPx * 2f).toDp()
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(fillWidthDp)
+                    .clip(shape)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                ShuraColors.LavenderDeep,
+                                ShuraColors.LavenderMid,
+                            ),
+                        ),
+                    ),
             )
         }
-        Spacer(Modifier.width(14.dp))
+
+        // Slide prompt label (smoothly transitions to release confirmation when past threshold)
         Text(
-            text = text,
+            text = if (enabled && isReadyToRelease) releaseHint else text,
             style = MaterialTheme.typography.labelLarge,
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 58.dp, end = 20.dp)
+                .alpha(if (isReadyToRelease) 1f else (1f - progress * 0.55f).coerceIn(0.35f, 1f)),
         )
+
+        // Draggable white circular thumb ("✓" when armed, ">>>" while sliding)
+        Box(
+            modifier = Modifier
+                .padding(trackPadding)
+                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                .size(thumbSize)
+                .shadow(4.dp, CircleShape, ambientColor = Color(0x280B0B0F), spotColor = Color(0x300B0B0F))
+                .clip(CircleShape)
+                .background(if (enabled) Color.White else Color(0xFFEAEBF2)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (enabled && isReadyToRelease) {
+                CheckIcon(color = ShuraColors.LavenderDeep, size = 20.dp)
+            } else {
+                TripleChevronIcon(
+                    color = if (enabled) ShuraColors.PitchBlack else ShuraColors.TextMuted,
+                    size = 20.dp,
+                )
+            }
+        }
     }
 }
 
