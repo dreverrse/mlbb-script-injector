@@ -1,6 +1,7 @@
 package com.dreverrse.shurascript.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,14 +10,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dreverrse.shurascript.R
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 
 private fun Modifier.iconSemantics(label: String?): Modifier =
@@ -81,8 +86,8 @@ fun ShuraBrandLogo(
 }
 
 /**
- * Exact latest MLBB 5-lane role emblems (Jungler, EXP Lane, Mid Lane, Gold Lane, Roam)
- * styled after the official blue-to-white MLBB lane selection symbols.
+ * Crisp MLBB 5-lane role emblems (Jungler, EXP Lane, Mid Lane, Gold Lane, Roam)
+ * rendered from high-resolution transparent monochrome drawables tinted to the role color.
  */
 @Composable
 fun MlbbRoleIcon(
@@ -92,129 +97,20 @@ fun MlbbRoleIcon(
     tint: Color = role.glow,
     contentDescription: String? = null,
 ) {
-    Canvas(modifier = modifier.size(size).iconSemantics(contentDescription)) {
-        val w = this.size.width
-        val h = this.size.height
-        val sw = this.size.minDimension * 0.115f
-
-        when (role) {
-            MlbbRole.JUNGLER -> {
-                // Iconic MLBB Jungler feral beast-head / claw silhouette facing left
-                val beast = Path().apply {
-                    moveTo(w * 0.42f, h * 0.12f)
-                    lineTo(w * 0.84f, h * 0.12f)
-                    lineTo(w * 0.78f, h * 0.36f)
-                    lineTo(w * 0.88f, h * 0.56f)
-                    lineTo(w * 0.78f, h * 0.80f)
-                    lineTo(w * 0.58f, h * 0.80f)
-                    quadraticTo(w * 0.66f, h * 0.62f, w * 0.52f, h * 0.54f)
-                    quadraticTo(w * 0.36f, h * 0.54f, w * 0.30f, h * 0.70f)
-                    lineTo(w * 0.42f, h * 0.86f)
-                    lineTo(w * 0.22f, h * 0.84f)
-                    quadraticTo(w * 0.10f, h * 0.64f, w * 0.18f, h * 0.46f)
-                    lineTo(w * 0.12f, h * 0.38f)
-                    lineTo(w * 0.28f, h * 0.26f)
-                    close()
-                }
-                drawPath(beast, color = tint)
-            }
-
-            MlbbRole.EXP_LANE -> {
-                // Iconic MLBB rounded geometric "E" EXP lane emblem
-                val outerC = Path().apply {
-                    moveTo(w * 0.84f, h * 0.16f)
-                    lineTo(w * 0.44f, h * 0.16f)
-                    cubicTo(w * 0.16f, h * 0.16f, w * 0.14f, h * 0.84f, w * 0.44f, h * 0.84f)
-                    lineTo(w * 0.84f, h * 0.84f)
-                }
-                drawPath(
-                    outerC,
-                    color = tint,
-                    style = Stroke(width = sw * 1.45f, cap = StrokeCap.Butt, join = StrokeJoin.Round),
-                )
-                // Inner horizontal E bar
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.38f, h * 0.50f),
-                    end = Offset(w * 0.84f, h * 0.50f),
-                    strokeWidth = sw * 1.45f,
-                    cap = StrokeCap.Butt,
-                )
-            }
-
-            MlbbRole.MID_LANE -> {
-                // Iconic MLBB Mid Lane diagonal slash flanked by top-left & bottom-right corners
-                // Top-left L-bracket
-                val topLeft = Path().apply {
-                    moveTo(w * 0.16f, h * 0.48f)
-                    lineTo(w * 0.16f, h * 0.16f)
-                    lineTo(w * 0.48f, h * 0.16f)
-                }
-                drawPath(topLeft, color = tint.copy(alpha = 0.72f), style = Stroke(width = sw * 1.15f, cap = StrokeCap.Square, join = StrokeJoin.Miter))
-
-                // Bottom-right L-bracket
-                val botRight = Path().apply {
-                    moveTo(w * 0.84f, h * 0.52f)
-                    lineTo(w * 0.84f, h * 0.84f)
-                    lineTo(w * 0.52f, h * 0.84f)
-                }
-                drawPath(botRight, color = tint.copy(alpha = 0.72f), style = Stroke(width = sw * 1.15f, cap = StrokeCap.Square, join = StrokeJoin.Miter))
-
-                // Bold center diagonal mid-lane ribbon
-                val slash = Path().apply {
-                    moveTo(w * 0.74f, h * 0.14f)
-                    lineTo(w * 0.88f, h * 0.14f)
-                    lineTo(w * 0.26f, h * 0.86f)
-                    lineTo(w * 0.12f, h * 0.86f)
-                    close()
-                }
-                drawPath(slash, color = tint)
-            }
-
-            MlbbRole.GOLD_LANE -> {
-                // Iconic MLBB stylized "$" Gold Lane emblem
-                val sCurve = Path().apply {
-                    moveTo(w * 0.78f, h * 0.30f)
-                    cubicTo(w * 0.74f, h * 0.14f, w * 0.24f, h * 0.14f, w * 0.24f, h * 0.34f)
-                    cubicTo(w * 0.24f, h * 0.52f, w * 0.78f, h * 0.48f, w * 0.78f, h * 0.68f)
-                    cubicTo(w * 0.78f, h * 0.86f, w * 0.26f, h * 0.86f, w * 0.22f, h * 0.70f)
-                }
-                drawPath(sCurve, color = tint, style = Stroke(width = sw * 1.35f, cap = StrokeCap.Round))
-                // Top & bottom vertical coin ticks
-                drawLine(tint, Offset(w * 0.50f, h * 0.08f), Offset(w * 0.50f, h * 0.22f), strokeWidth = sw * 1.2f, cap = StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.50f, h * 0.78f), Offset(w * 0.50f, h * 0.92f), strokeWidth = sw * 1.2f, cap = StrokeCap.Round)
-            }
-
-            MlbbRole.ROAM -> {
-                // Iconic MLBB Roam split geometric box-arrow emblem (5th icon)
-                val upper = Path().apply {
-                    moveTo(w * 0.14f, h * 0.68f)
-                    lineTo(w * 0.14f, h * 0.32f)
-                    lineTo(w * 0.32f, h * 0.14f)
-                    lineTo(w * 0.84f, h * 0.14f)
-                    lineTo(w * 0.68f, h * 0.30f)
-                    lineTo(w * 0.38f, h * 0.30f)
-                    lineTo(w * 0.30f, h * 0.38f)
-                    lineTo(w * 0.30f, h * 0.52f)
-                    lineTo(w * 0.56f, h * 0.52f)
-                    lineTo(w * 0.40f, h * 0.68f)
-                    close()
-                }
-                val lower = Path().apply {
-                    moveTo(w * 0.86f, h * 0.34f)
-                    lineTo(w * 0.86f, h * 0.72f)
-                    lineTo(w * 0.72f, h * 0.86f)
-                    lineTo(w * 0.22f, h * 0.86f)
-                    lineTo(w * 0.38f, h * 0.70f)
-                    lineTo(w * 0.68f, h * 0.70f)
-                    lineTo(w * 0.68f, h * 0.52f)
-                    close()
-                }
-                drawPath(upper, color = tint)
-                drawPath(lower, color = tint)
-            }
-        }
+    val resId = when (role) {
+        MlbbRole.JUNGLER -> R.drawable.ic_role_jungler
+        MlbbRole.EXP_LANE -> R.drawable.ic_role_exp
+        MlbbRole.MID_LANE -> R.drawable.ic_role_mid
+        MlbbRole.GOLD_LANE -> R.drawable.ic_role_gold
+        MlbbRole.ROAM -> R.drawable.ic_role_roam
     }
+    Image(
+        painter = painterResource(id = resId),
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Fit,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier.size(size),
+    )
 }
 
 @Composable
