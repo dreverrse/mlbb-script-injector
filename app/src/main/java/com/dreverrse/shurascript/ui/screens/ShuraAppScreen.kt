@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -68,11 +69,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dreverrse.shurascript.ShizukuBridge
 import com.dreverrse.shurascript.Shura
-import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.SkinScript
 import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
 import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
@@ -108,6 +107,11 @@ import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
 import com.dreverrse.shurascript.ui.theme.ShuraTheme
 import com.dreverrse.shurascript.ui.theme.SkinTier
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.haze
+import dev.chrisbanes.haze.hazeChild
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -157,6 +161,7 @@ fun ShuraAppScreen() {
     val scope = rememberCoroutineScope()
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val mainHazeState = remember { HazeState() }
 
     var activeTab by remember { mutableStateOf(AppTab.HERO) }
     var shelf by remember { mutableStateOf(emptyList<SkinScript>()) }
@@ -324,109 +329,119 @@ fun ShuraAppScreen() {
 
     ShuraTheme {
         Box(modifier = Modifier.fillMaxSize()) {
-            ShuraAuroraBackground()
-
-            Column(
+            // Haze source layer: background + scrolling content blurred in real time behind bottom navigation
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp),
+                    .haze(state = mainHazeState),
             ) {
-                Spacer(Modifier.height(10.dp))
-                ShuraTopHeader()
+                ShuraAuroraBackground()
 
-                Spacer(Modifier.height(12.dp))
-
-                ShuraProgressBanner(
-                    visible = busy,
-                    latestMessage = liveStatus,
-                )
-
-                if (activeTab != AppTab.SETTINGS && !shizuku.bound) {
-                    ShizukuStatusBanner(
-                        state = shizuku,
-                        api = api,
-                        onLog = ::pushLog,
-                        compact = true,
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp),
+                ) {
                     Spacer(Modifier.height(10.dp))
-                }
+                    ShuraTopHeader(
+                        shizukuBound = shizuku.bound,
+                        onOpenSettings = { activeTab = AppTab.SETTINGS },
+                    )
 
-                Box(modifier = Modifier.weight(1f)) {
-                    AnimatedContent(
-                        targetState = activeTab,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "main_tabs",
-                    ) { tab ->
-                        when (tab) {
-                            AppTab.HERO -> HeroListTab(
-                                wardrobes = wardrobes,
-                                shelf = shelf,
-                                loaded = loaded,
-                                query = searchQuery,
-                                onQueryChange = { searchQuery = it },
-                                selectedRole = selectedRole,
-                                onRoleChange = { selectedRole = it },
-                                onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
-                                onSelectSpotlight = { s -> openScript(s) },
-                            )
+                    Spacer(Modifier.height(10.dp))
 
-                            AppTab.SKINS -> AllSkinsTab(
-                                catalog = catalog,
-                                heroes = heroes,
-                                loaded = loaded,
-                                query = searchQuery,
-                                onQueryChange = { searchQuery = it },
-                                selectedRole = selectedRole,
-                                onRoleChange = { selectedRole = it },
-                                selectedHero = selectedHeroFilter,
-                                onHeroChange = { selectedHeroFilter = it },
-                                tierFilter = tierFilter,
-                                onTierChange = { tierFilter = it },
-                                busy = busy,
-                                onSelectScript = { s -> openScript(s) },
-                                onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
-                            )
+                    ShuraProgressBanner(
+                        visible = busy,
+                        latestMessage = liveStatus,
+                    )
 
-                            AppTab.INSTALLED -> InstalledTab(
-                                activeWardrobes = activeWardrobes,
-                                installed = installedScripts,
-                                customImports = customScripts,
-                                busy = busy,
-                                onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
-                                onRestoreHero = { w ->
-                                    runTask("Kembalikan ${w.displayName} ke Asli") {
-                                        SkinWardrobeStore.restoreHero(api, w, ::pushLog)
-                                    }
-                                },
-                                onSelectScript = { s -> openScript(s) },
-                                onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
-                                onImportZip = {
-                                    zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
-                                },
-                                onImportFolder = { folderPicker.launch(null) },
-                                onRequestResetGame = { confirmResetGame = true },
-                                onExploreHeroes = { activeTab = AppTab.HERO },
-                            )
+                    if (activeTab != AppTab.SETTINGS && !shizuku.bound) {
+                        ShizukuStatusBanner(
+                            state = shizuku,
+                            api = api,
+                            onLog = ::pushLog,
+                            compact = true,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
 
-                            AppTab.SETTINGS -> SettingsTab(
-                                shizuku = shizuku,
-                                api = api,
-                                assetsReady = mlbbAssetsReady,
-                                storageUsed = storageUsed,
-                                apkSize = apkSize,
-                                installedCount = installedScripts.size,
-                                busy = busy,
-                                logs = logs,
-                                onLog = ::pushLog,
-                                onImportZip = {
-                                    zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
-                                },
-                                onImportFolder = { folderPicker.launch(null) },
-                                onRequestClearCache = { confirmClearCache = true },
-                                onRequestResetGame = { confirmResetGame = true },
-                                onClearLogs = { logs.clear() },
-                            )
+                    Box(modifier = Modifier.weight(1f)) {
+                        AnimatedContent(
+                            targetState = activeTab,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "main_tabs",
+                        ) { tab ->
+                            when (tab) {
+                                AppTab.HERO -> HeroListTab(
+                                    wardrobes = wardrobes,
+                                    shelf = shelf,
+                                    loaded = loaded,
+                                    query = searchQuery,
+                                    onQueryChange = { searchQuery = it },
+                                    selectedRole = selectedRole,
+                                    onRoleChange = { selectedRole = it },
+                                    onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
+                                    onSelectSpotlight = { s -> openScript(s) },
+                                )
+
+                                AppTab.SKINS -> AllSkinsTab(
+                                    catalog = catalog,
+                                    heroes = heroes,
+                                    loaded = loaded,
+                                    query = searchQuery,
+                                    onQueryChange = { searchQuery = it },
+                                    selectedRole = selectedRole,
+                                    onRoleChange = { selectedRole = it },
+                                    selectedHero = selectedHeroFilter,
+                                    onHeroChange = { selectedHeroFilter = it },
+                                    tierFilter = tierFilter,
+                                    onTierChange = { tierFilter = it },
+                                    busy = busy,
+                                    onSelectScript = { s -> openScript(s) },
+                                    onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
+                                )
+
+                                AppTab.INSTALLED -> InstalledTab(
+                                    activeWardrobes = activeWardrobes,
+                                    installed = installedScripts,
+                                    customImports = customScripts,
+                                    busy = busy,
+                                    onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
+                                    onRestoreHero = { w ->
+                                        runTask("Kembalikan ${w.displayName} ke Asli") {
+                                            SkinWardrobeStore.restoreHero(api, w, ::pushLog)
+                                        }
+                                    },
+                                    onSelectScript = { s -> openScript(s) },
+                                    onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
+                                    onImportZip = {
+                                        zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                                    },
+                                    onImportFolder = { folderPicker.launch(null) },
+                                    onRequestResetGame = { confirmResetGame = true },
+                                    onExploreHeroes = { activeTab = AppTab.HERO },
+                                )
+
+                                AppTab.SETTINGS -> SettingsTab(
+                                    shizuku = shizuku,
+                                    api = api,
+                                    assetsReady = mlbbAssetsReady,
+                                    storageUsed = storageUsed,
+                                    apkSize = apkSize,
+                                    installedCount = installedScripts.size,
+                                    busy = busy,
+                                    logs = logs,
+                                    onLog = ::pushLog,
+                                    onImportZip = {
+                                        zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                                    },
+                                    onImportFolder = { folderPicker.launch(null) },
+                                    onRequestClearCache = { confirmClearCache = true },
+                                    onRequestResetGame = { confirmResetGame = true },
+                                    onClearLogs = { logs.clear() },
+                                )
+                            }
                         }
                     }
                 }
@@ -437,19 +452,21 @@ fun ShuraAppScreen() {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = 86.dp, start = 16.dp, end = 16.dp),
+                    .padding(bottom = 92.dp, start = 16.dp, end = 16.dp),
             ) { data ->
                 Snackbar(
                     snackbarData = data,
-                    containerColor = ShuraColors.SurfaceElevated,
-                    contentColor = ShuraColors.TextPrimary,
-                    shape = RoundedCornerShape(14.dp),
+                    containerColor = ShuraColors.PitchBlack,
+                    contentColor = Color.White,
+                    shape = CircleShape,
                 )
             }
 
+            // Real-time frosted glass blurred floating bottom navigation dock
             ShuraBottomDock(
                 activeTab = activeTab,
                 installedCount = installedScripts.size,
+                hazeState = mainHazeState,
                 onSelect = { activeTab = it },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -518,7 +535,7 @@ fun ShuraAppScreen() {
                 title = "Bersihkan Cache?",
                 body = "File unduhan sementara (${formatBytes(storageUsed)}) akan dihapus untuk menghemat ruang. Skin yang sudah terpasang tetap aktif.",
                 confirmLabel = "Bersihkan",
-                accent = ShuraColors.AccentSky,
+                accent = ShuraColors.LavenderDeep,
                 onDismiss = { confirmClearCache = false },
                 onConfirm = {
                     confirmClearCache = false
@@ -559,34 +576,38 @@ fun ShuraAppScreen() {
 }
 
 /**
- * Clean minimal header: Shura Script logo + title only.
+ * Pure minimal top bar: standalone Shura logo ONLY (no text, no container background)
+ * paired with a subtle reference-style line-art settings icon on the right.
  */
 @Composable
-private fun ShuraTopHeader() {
+private fun ShuraTopHeader(
+    shizukuBound: Boolean,
+    onOpenSettings: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        ShuraBrandLogo(size = 38.dp)
+
         Box(
             modifier = Modifier
-                .size(42.dp)
-                .clip(RoundedCornerShape(13.dp))
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(Color(0xFF1F1B3A), Color(0xFF141932)),
-                    ),
-                )
-                .border(1.2.dp, ShuraColors.BrandMagenta.copy(alpha = 0.65f), RoundedCornerShape(13.dp)),
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onOpenSettings),
             contentAlignment = Alignment.Center,
         ) {
-            ShuraBrandLogo(size = 30.dp)
+            NavSettingsIcon(color = ShuraColors.PitchBlack, size = 22.dp)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 7.dp, end = 7.dp)
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(if (shizukuBound) ShuraColors.LavenderDeep else ShuraColors.Danger),
+            )
         }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = "Shura Script",
-            style = MaterialTheme.typography.titleLarge,
-            color = ShuraColors.TextPrimary,
-        )
     }
 }
 
@@ -608,7 +629,7 @@ private fun ShuraSearchBar(
                 color = ShuraColors.TextMuted,
             )
         },
-        leadingIcon = { SearchIcon(color = ShuraColors.TextMuted, size = 18.dp) },
+        leadingIcon = { SearchIcon(color = ShuraColors.TextSecondary, size = 19.dp) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
@@ -616,15 +637,15 @@ private fun ShuraSearchBar(
                 }
             }
         },
-        shape = RoundedCornerShape(15.dp),
+        shape = CircleShape,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = ShuraColors.SurfaceInput.copy(alpha = 0.92f),
-            unfocusedContainerColor = ShuraColors.SurfaceInput.copy(alpha = 0.80f),
-            focusedBorderColor = ShuraColors.BrandPinkGlow,
-            unfocusedBorderColor = ShuraColors.BorderSubtle,
+            focusedContainerColor = ShuraColors.SurfaceInput,
+            unfocusedContainerColor = ShuraColors.SurfaceInput,
+            focusedBorderColor = ShuraColors.LavenderMid,
+            unfocusedBorderColor = Color.Transparent,
             focusedTextColor = ShuraColors.TextPrimary,
             unfocusedTextColor = ShuraColors.TextPrimary,
-            cursorColor = ShuraColors.BrandPinkGlow,
+            cursorColor = ShuraColors.LavenderDeep,
         ),
         modifier = modifier.fillMaxWidth(),
     )
@@ -672,9 +693,17 @@ private fun HeroListTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
     ) {
+        item(key = "hero_headline") {
+            Text(
+                text = "EXPLORE HERO & SKIN",
+                style = MaterialTheme.typography.headlineMedium,
+                color = ShuraColors.TextPrimary,
+            )
+        }
+
         item(key = "hero_search") {
             ShuraSearchBar(
                 query = query,
@@ -717,7 +746,6 @@ private fun HeroListTab(
                 )
             }
         } else if (selectedRole == null && query.isBlank()) {
-            // Grouped by MLBB Role Categories (Assassin, Fighter, Mage, Marksman, Tank, Support)
             groupedByRole.forEach { (role, list) ->
                 item(key = "role_hdr_${role.name}") {
                     RoleCategoryHeader(
@@ -731,7 +759,7 @@ private fun HeroListTab(
                 items(previewRows, key = { pair -> "role_${role.name}_" + pair.joinToString("_") { it.heroKey } }) { pair ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         HeroGridCard(
                             wardrobe = pair[0],
@@ -766,7 +794,7 @@ private fun HeroListTab(
             items(rows, key = { pair -> pair.joinToString("_") { it.heroKey } }) { pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     HeroGridCard(
                         wardrobe = pair[0],
@@ -803,13 +831,12 @@ private fun RoleCategoryHeader(
     ) {
         Box(
             modifier = Modifier
-                .size(30.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .background(role.surfaceTint)
-                .border(1.dp, role.primary.copy(alpha = 0.6f), RoundedCornerShape(9.dp)),
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(ShuraColors.PitchBlack),
             contentAlignment = Alignment.Center,
         ) {
-            MlbbRoleIcon(role = role, size = 16.dp, tint = role.glow)
+            MlbbRoleIcon(role = role, size = 16.dp, tint = Color.White)
         }
         Spacer(Modifier.width(10.dp))
         Text(
@@ -820,8 +847,8 @@ private fun RoleCategoryHeader(
         Spacer(Modifier.width(8.dp))
         ShuraBadge(
             text = "$heroCount",
-            backgroundColor = role.surfaceTint,
-            contentColor = role.glow,
+            backgroundColor = ShuraColors.SurfaceElevated,
+            contentColor = ShuraColors.TextSecondary,
         )
         Spacer(Modifier.weight(1f))
         if (showViewAll) {
@@ -832,7 +859,7 @@ private fun RoleCategoryHeader(
                 Text(
                     text = "Lihat semua",
                     style = MaterialTheme.typography.labelMedium,
-                    color = role.glow,
+                    color = ShuraColors.LavenderDeep,
                 )
             }
         }
@@ -891,7 +918,7 @@ private fun AllSkinsTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(bottom = 104.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
     ) {
         item(key = "skin_search") {
             ShuraSearchBar(
@@ -918,20 +945,10 @@ private fun AllSkinsTab(
             ) {
                 SkinTierFilter.entries.forEach { f ->
                     val active = tierFilter == f
-                    val accent = when (f) {
-                        SkinTierFilter.ALL -> ShuraColors.BrandPinkGlow
-                        SkinTierFilter.LEGEND -> SkinTier.LEGEND.startColor
-                        SkinTierFilter.EPIC -> SkinTier.EPIC.endColor
-                        SkinTierFilter.ACTIVE -> ShuraColors.Success
-                    }
                     Surface(
                         onClick = { onTierChange(f) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (active) accent else ShuraColors.SurfaceCard,
-                        border = BorderStroke(
-                            1.dp,
-                            if (active) Color.White.copy(alpha = 0.35f) else accent.copy(alpha = 0.35f),
-                        ),
+                        shape = CircleShape,
+                        color = if (active) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated,
                         modifier = Modifier.weight(1f),
                     ) {
                         Box(
@@ -941,11 +958,7 @@ private fun AllSkinsTab(
                             Text(
                                 text = f.label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = when {
-                                    !active -> ShuraColors.TextPrimary
-                                    f == SkinTierFilter.ALL -> Color.White
-                                    else -> Color(0xFF0E1220)
-                                },
+                                color = if (active) Color.White else ShuraColors.TextSecondary,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -1008,19 +1021,12 @@ private fun HeroQuickChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = role?.primary ?: ShuraColors.BrandPinkGlow
-    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
-            .clip(shape)
-            .background(if (selected) accent else ShuraColors.SurfaceCard)
-            .border(
-                width = 1.dp,
-                color = if (selected) Color.White.copy(alpha = 0.35f) else accent.copy(alpha = 0.35f),
-                shape = shape,
-            )
+            .clip(CircleShape)
+            .background(if (selected) ShuraColors.LavenderDeep else ShuraColors.SurfaceElevated)
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 8.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -1028,17 +1034,13 @@ private fun HeroQuickChip(
             MlbbRoleIcon(
                 role = role,
                 size = 13.dp,
-                tint = if (selected) Color(0xFF0E1220) else role.glow,
+                tint = if (selected) Color.White else ShuraColors.PitchBlack.copy(alpha = 0.72f),
             )
         }
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = when {
-                !selected -> ShuraColors.TextPrimary
-                role == null -> Color.White
-                else -> Color(0xFF0E1220)
-            },
+            color = if (selected) Color.White else ShuraColors.TextSecondary,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
         )
     }
@@ -1062,15 +1064,16 @@ private fun InstalledTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 104.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
     ) {
         item(key = "inst_import") {
             ShuraGlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                borderColor = ShuraColors.AccentSky.copy(alpha = 0.38f),
+                borderColor = ShuraColors.BorderSubtle,
+                cornerRadius = 24.dp,
             ) {
                 Column(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
@@ -1096,11 +1099,11 @@ private fun InstalledTab(
                         )
                         ShuraOutlineButton(
                             text = "Import Folder",
-                            accentColor = ShuraColors.AccentSky,
+                            accentColor = ShuraColors.LavenderDeep,
                             onClick = onImportFolder,
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
-                            leadingIcon = { FolderIcon(ShuraColors.AccentSky, size = 16.dp) },
+                            leadingIcon = { FolderIcon(ShuraColors.LavenderDeep, size = 16.dp) },
                         )
                     }
                 }
@@ -1126,13 +1129,13 @@ private fun InstalledTab(
         } else {
             item(key = "inst_reset") {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = ShuraColors.DangerBg.copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, ShuraColors.Danger.copy(alpha = 0.45f)),
+                    shape = RoundedCornerShape(20.dp),
+                    color = ShuraColors.DangerBg,
+                    border = BorderStroke(1.dp, ShuraColors.Danger.copy(alpha = 0.28f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -1144,7 +1147,7 @@ private fun InstalledTab(
                             Text(
                                 text = "Restore seluruh skin aktif sekaligus.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFFFCCD5),
+                                color = ShuraColors.TextSecondary,
                             )
                         }
                         Spacer(Modifier.width(8.dp))
@@ -1207,9 +1210,10 @@ private fun ActiveHeroCard(
     val slotLabel = SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)
     ShuraGlassCard(
         modifier = Modifier.fillMaxWidth(),
-        borderColor = ShuraColors.Success.copy(alpha = 0.55f),
+        borderColor = ShuraColors.Success.copy(alpha = 0.35f),
+        cornerRadius = 22.dp,
         containerBrush = Brush.horizontalGradient(
-            colors = listOf(ShuraColors.SuccessBg.copy(alpha = 0.65f), ShuraColors.SurfaceCard.copy(alpha = 0.96f)),
+            colors = listOf(ShuraColors.SuccessBg, ShuraColors.SurfaceCard),
         ),
         onClick = onChangeSkin,
     ) {
@@ -1218,7 +1222,15 @@ private fun ActiveHeroCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MlbbRoleIcon(role = wardrobe.role, size = 22.dp, tint = wardrobe.role.glow)
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(ShuraColors.PitchBlack),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MlbbRoleIcon(role = wardrobe.role, size = 18.dp, tint = Color.White)
+                }
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -1234,8 +1246,8 @@ private fun ActiveHeroCard(
                 }
                 ShuraBadge(
                     text = wardrobe.role.label,
-                    backgroundColor = wardrobe.role.surfaceTint,
-                    contentColor = wardrobe.role.onBadge,
+                    backgroundColor = ShuraColors.SurfaceElevated,
+                    contentColor = ShuraColors.TextSecondary,
                 )
             }
             Row(
@@ -1263,7 +1275,7 @@ private fun ActiveHeroCard(
 @Composable
 private fun SettingsTab(
     shizuku: ShizukuBridge.State,
-    api: ShuraApi,
+    api: com.dreverrse.shurascript.ShuraApi,
     assetsReady: Boolean?,
     storageUsed: Long,
     apkSize: Long,
@@ -1280,7 +1292,7 @@ private fun SettingsTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 104.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
     ) {
         item(key = "set_shizuku_title") {
             ShuraSectionTitle(title = "Status Shizuku")
@@ -1304,7 +1316,7 @@ private fun SettingsTab(
                 borderColor = ShuraColors.BorderSubtle,
             ) {
                 Column(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
@@ -1314,13 +1326,13 @@ private fun SettingsTab(
                         StatCell(
                             label = "Cache",
                             value = formatBytes(storageUsed),
-                            accent = ShuraColors.AccentGold,
+                            accent = ShuraColors.PitchBlack,
                             modifier = Modifier.weight(1f),
                         )
                         StatCell(
                             label = "Aplikasi",
                             value = if (apkSize > 0) formatBytes(apkSize) else "-",
-                            accent = ShuraColors.AccentSky,
+                            accent = ShuraColors.LavenderDeep,
                             modifier = Modifier.weight(1f),
                         )
                         StatCell(
@@ -1336,11 +1348,11 @@ private fun SettingsTab(
                     ) {
                         ShuraOutlineButton(
                             text = "Bersihkan Cache",
-                            accentColor = ShuraColors.AccentSky,
+                            accentColor = ShuraColors.LavenderDeep,
                             onClick = onRequestClearCache,
                             enabled = !busy,
                             modifier = Modifier.weight(1f),
-                            leadingIcon = { TrashIcon(ShuraColors.AccentSky, size = 15.dp) },
+                            leadingIcon = { TrashIcon(ShuraColors.LavenderDeep, size = 15.dp) },
                         )
                         ShuraOutlineButton(
                             text = "Reset Game",
@@ -1362,19 +1374,19 @@ private fun SettingsTab(
             ) {
                 ShuraOutlineButton(
                     text = "Import ZIP",
-                    accentColor = ShuraColors.BrandPinkGlow,
+                    accentColor = ShuraColors.PitchBlack,
                     onClick = onImportZip,
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
-                    leadingIcon = { ZipIcon(ShuraColors.BrandPinkGlow, size = 15.dp) },
+                    leadingIcon = { ZipIcon(ShuraColors.PitchBlack, size = 15.dp) },
                 )
                 ShuraOutlineButton(
                     text = "Import Folder",
-                    accentColor = MlbbRole.ROAM.primary,
+                    accentColor = ShuraColors.LavenderDeep,
                     onClick = onImportFolder,
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
-                    leadingIcon = { FolderIcon(MlbbRole.ROAM.glow, size = 15.dp) },
+                    leadingIcon = { FolderIcon(ShuraColors.LavenderDeep, size = 15.dp) },
                 )
             }
         }
@@ -1427,7 +1439,7 @@ private fun SettingsTab(
                                 color = if (idx == 0) ShuraColors.TextPrimary else ShuraColors.TextSecondary,
                             )
                             if (idx < minOf(logs.size, 40) - 1) {
-                                HorizontalDivider(color = Color(0xFF253052))
+                                HorizontalDivider(color = ShuraColors.BorderSubtle)
                             }
                         }
                     }
@@ -1446,9 +1458,8 @@ private fun StatCell(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(13.dp),
-        color = ShuraColors.SurfaceInput.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
+        shape = RoundedCornerShape(16.dp),
+        color = ShuraColors.SurfaceElevated,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
@@ -1461,7 +1472,6 @@ private fun StatCell(
                 style = MaterialTheme.typography.titleSmall,
                 color = accent,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -1504,42 +1514,58 @@ private fun EmptyStateCard(
     }
 }
 
+/**
+ * Floating real-time blurred frosted glass navigation dock.
+ * Scrolling hero/skin artwork blurs smoothly behind the dock via Haze,
+ * while the active tab stands out in a crisp pitch-black pill.
+ */
 @Composable
 private fun ShuraBottomDock(
     activeTab: AppTab,
     installedCount: Int,
+    hazeState: HazeState,
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = ShuraColors.SurfaceDock,
-        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
-        shadowElevation = 12.dp,
+    val dockShape = RoundedCornerShape(30.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 18.dp,
+                shape = dockShape,
+                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.14f),
+                spotColor = Color(0x240B0B0F),
+            )
+            .clip(dockShape)
+            .hazeChild(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = ShuraColors.CanvasTop,
+                    tint = HazeTint(Color.White.copy(alpha = 0.64f)),
+                    blurRadius = 26.dp,
+                    noiseFactor = 0.06f,
+                    fallbackTint = HazeTint(Color.White.copy(alpha = 0.92f)),
+                ),
+            )
+            .border(1.1.dp, Color.White.copy(alpha = 0.85f), dockShape),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 7.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppTab.entries.forEach { tab ->
                 val isSelected = tab == activeTab
-                val accent = when (tab) {
-                    AppTab.HERO -> ShuraColors.BrandPinkGlow
-                    AppTab.SKINS -> ShuraColors.AccentSky
-                    AppTab.INSTALLED -> ShuraColors.Success
-                    AppTab.SETTINGS -> ShuraColors.AccentGold
-                }
-                val itemShape = RoundedCornerShape(16.dp)
+                val itemShape = CircleShape
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 50.dp)
                         .clip(itemShape)
-                        .background(if (isSelected) accent.copy(alpha = 0.16f) else Color.Transparent)
+                        .background(if (isSelected) ShuraColors.PitchBlack else Color.Transparent)
                         .semantics {
                             selected = isSelected
                             contentDescription = tab.label
@@ -1552,7 +1578,7 @@ private fun ShuraBottomDock(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        val tint = if (isSelected) accent else ShuraColors.TextMuted
+                        val tint = if (isSelected) Color.White else ShuraColors.TextSecondary
                         Box {
                             when (tab) {
                                 AppTab.HERO -> NavHeroIcon(color = tint, size = 21.dp)
@@ -1564,9 +1590,9 @@ private fun ShuraBottomDock(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .size(8.dp)
+                                        .size(7.dp)
                                         .clip(CircleShape)
-                                        .background(ShuraColors.Success),
+                                        .background(if (isSelected) ShuraColors.LavenderLight else ShuraColors.LavenderDeep),
                                 )
                             }
                         }
@@ -1595,10 +1621,10 @@ private fun ShuraConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = ShuraColors.SurfaceSheet,
+        containerColor = ShuraColors.SurfaceCard,
         titleContentColor = ShuraColors.TextPrimary,
         textContentColor = ShuraColors.TextSecondary,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(26.dp),
         title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
         text = { Text(text = body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {

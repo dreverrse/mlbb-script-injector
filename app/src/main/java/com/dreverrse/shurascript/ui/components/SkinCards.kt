@@ -36,8 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -54,12 +54,14 @@ import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
 import com.dreverrse.shurascript.ui.theme.MlbbCatalogMeta
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Horizontal featured skin banner carousel with full-bleed MLBB splash art.
- * Tapping opens that hero's Replace Sheet (never installs immediately on tap).
+ * Horizontal featured hero-skin spotlight carousel modeled after the reference's
+ * large lavender-framed card with frosted glass pills and crisp white circular arrow CTA.
  */
 @Composable
 fun HeroSpotlightCarousel(
@@ -70,7 +72,7 @@ fun HeroSpotlightCarousel(
     if (featured.isEmpty()) return
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
         items(featured, key = { "spot_${it.id}" }) { script ->
@@ -90,41 +92,65 @@ private fun SpotlightSkinBanner(
     val role = MlbbCatalogMeta.roleFor(script.hero, script.id)
     val tier = MlbbCatalogMeta.tierFor(script)
     val heroTitle = MlbbCatalogMeta.displayHeroName(script.hero)
+    val skinTitle = MlbbCatalogMeta.displaySkinName(script)
     val artwork = rememberSkinArtwork(script.id, script.hero)
+    val cardHaze = remember { HazeState() }
+    val cardShape = RoundedCornerShape(30.dp)
 
-    ShuraGlassCard(
+    Box(
         modifier = Modifier
-            .width(296.dp)
-            .height(176.dp),
-        borderColor = role.primary.copy(alpha = 0.55f),
-        cornerRadius = 20.dp,
-        containerBrush = Brush.linearGradient(
-            colors = listOf(role.surfaceTint, ShuraColors.SurfaceCard, tier.badgeBg),
-        ),
-        onClick = onClick,
-    ) {
-        if (artwork != null) {
-            Image(
-                bitmap = artwork,
-                contentDescription = "$heroTitle ${script.name}",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+            .width(304.dp)
+            .height(216.dp)
+            .shadow(
+                elevation = 12.dp,
+                shape = cardShape,
+                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.20f),
+                spotColor = ShuraColors.LavenderDeep.copy(alpha = 0.24f),
             )
+            .clip(cardShape)
+            .clickable(onClick = onClick),
+    ) {
+        // Backdrop layer blurred by frosted pills via Haze
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .haze(state = cardHaze)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            ShuraColors.LavenderLight,
+                            ShuraColors.LavenderMid,
+                            ShuraColors.LavenderDeep,
+                        ),
+                    ),
+                ),
+        ) {
+            if (artwork != null) {
+                Image(
+                    bitmap = artwork,
+                    contentDescription = "$heroTitle $skinTitle",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            // Soft lavender-tinted bottom scrim for crisp white typography
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0x280C1022),
-                                Color(0x550D1226),
-                                Color(0xEB0C1022),
+                                ShuraColors.LavenderLight.copy(alpha = 0.14f),
+                                Color(0x14171230),
+                                Color(0x8A1D1542),
+                                Color(0xD4140F30),
                             ),
                         ),
                     ),
             )
         }
 
+        // Foreground controls & real-time frosted glass pills
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -136,64 +162,119 @@ private fun SpotlightSkinBanner(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                ShuraBadge(
-                    text = role.label,
-                    backgroundColor = Color(0xCC12172C),
-                    contentColor = role.onBadge,
-                    borderColor = role.primary.copy(alpha = 0.55f),
-                    leadingIcon = {
-                        MlbbRoleIcon(role = role, size = 13.dp, tint = role.glow)
-                    },
-                )
-                if (script.installed) {
-                    ShuraBadge(
-                        text = "Terpasang",
-                        backgroundColor = ShuraColors.SuccessBg,
-                        contentColor = ShuraColors.Success,
-                        leadingIcon = { CheckIcon(ShuraColors.Success, size = 11.dp) },
-                    )
-                } else {
-                    ShuraBadge(
-                        text = tier.label,
-                        backgroundColor = Color(0xCC12172C),
-                        contentColor = tier.textColor,
-                        borderColor = tier.startColor.copy(alpha = 0.5f),
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Crisp white circular role badge (mirrors the white circle badge in reference)
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color.White),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        MlbbRoleIcon(role = role, size = 18.dp, tint = ShuraColors.PitchBlack)
+                    }
+
+                    // Frosted blurred pill showing role + tier
+                    ShuraFrostedPill(
+                        hazeState = cardHaze,
+                        tintColor = Color(0x40FFFFFF),
+                        fallbackColor = Color(0x99282052),
+                        borderColor = Color(0x70FFFFFF),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        ) {
+                            Text(
+                                text = role.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = tier.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 9.sp,
+                                color = Color.White.copy(alpha = 0.85f),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+
+                // Top-right frosted circular indicator
+                ShuraFrostedPill(
+                    hazeState = cardHaze,
+                    modifier = Modifier.size(36.dp),
+                    tintColor = if (script.installed) ShuraColors.Success.copy(alpha = 0.45f) else Color(0x3DFFFFFF),
+                    fallbackColor = if (script.installed) ShuraColors.Success.copy(alpha = 0.85f) else Color(0x88241C4A),
+                    borderColor = Color(0x75FFFFFF),
+                ) {
+                    if (script.installed) {
+                        CheckIcon(color = Color.White, size = 15.dp)
+                    } else {
+                        ExpandPreviewIcon(color = Color.White, size = 15.dp)
+                    }
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = heroTitle,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = ShuraColors.TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = MlbbCatalogMeta.displaySkinName(script),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = role.glow,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = role.primary,
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = heroTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        text = if (script.installed) "Atur" else "Pilih",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFF0E1220),
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    )
+                    // Bottom-left frosted glass pill (mirrors "Current Price / 8.40 ETH" pill)
+                    ShuraFrostedPill(
+                        hazeState = cardHaze,
+                        tintColor = Color(0x48FFFFFF),
+                        fallbackColor = Color(0xAA261E50),
+                        borderColor = Color(0x80FFFFFF),
+                        modifier = Modifier.weight(1f, fill = false),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                text = if (script.installed) "Skin Aktif" else "Skin Pilihan",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 9.sp,
+                                color = Color.White.copy(alpha = 0.82f),
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = skinTitle,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.width(10.dp))
+
+                    // Iconic crisp white circular arrow CTA button (matches bottom-right "→")
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .shadow(6.dp, CircleShape, ambientColor = Color(0x280B0B0F), spotColor = Color(0x280B0B0F))
+                            .clip(CircleShape)
+                            .background(Color.White),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ArrowRightIcon(color = ShuraColors.PitchBlack, size = 19.dp)
+                    }
                 }
             }
         }
@@ -201,7 +282,8 @@ private fun SpotlightSkinBanner(
 }
 
 /**
- * Horizontal MLBB Role filter bar with authentic MLBB Role icons.
+ * Minimalist pill role filter strip matching the reference:
+ * Active = Pitch Black pill with white icon & text; Inactive = Soft Light Grey pill.
  */
 @Composable
 fun MlbbRoleFilterStrip(
@@ -217,7 +299,6 @@ fun MlbbRoleFilterStrip(
             val active = selectedRole == null
             RoleChipItem(
                 label = "Semua",
-                accent = ShuraColors.BrandPinkGlow,
                 selected = active,
                 onClick = { onSelect(null) },
                 icon = {
@@ -232,14 +313,13 @@ fun MlbbRoleFilterStrip(
             val active = selectedRole == role
             RoleChipItem(
                 label = role.label,
-                accent = role.primary,
                 selected = active,
                 onClick = { onSelect(if (active) null else role) },
                 icon = {
                     MlbbRoleIcon(
                         role = role,
                         size = 15.dp,
-                        tint = if (active) Color(0xFF0E1220) else role.glow,
+                        tint = if (active) Color.White else ShuraColors.PitchBlack.copy(alpha = 0.78f),
                     )
                 },
             )
@@ -250,31 +330,20 @@ fun MlbbRoleFilterStrip(
 @Composable
 private fun RoleChipItem(
     label: String,
-    accent: Color,
     selected: Boolean,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
-    val bg = if (selected) accent else ShuraColors.SurfaceCard.copy(alpha = 0.92f)
-    val textColor = when {
-        !selected -> ShuraColors.TextPrimary
-        accent == ShuraColors.BrandPinkGlow -> Color.White
-        else -> Color(0xFF0E1220)
-    }
+    val bg = if (selected) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated
+    val textColor = if (selected) Color.White else ShuraColors.TextSecondary
     Row(
         modifier = Modifier
-            .clip(shape)
+            .clip(CircleShape)
             .background(bg)
-            .border(
-                width = 1.dp,
-                color = if (selected) Color.White.copy(alpha = 0.35f) else accent.copy(alpha = 0.35f),
-                shape = shape,
-            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 15.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         icon()
         Text(
@@ -287,7 +356,7 @@ private fun RoleChipItem(
 }
 
 /**
- * Clean MLBB Hero/Skin portrait thumbnail with role badge.
+ * Clean MLBB Hero/Skin portrait thumbnail with crisp light-mode framing & role badge.
  */
 @Composable
 fun HeroPortraitFrame(
@@ -299,7 +368,7 @@ fun HeroPortraitFrame(
     modifier: Modifier = Modifier,
 ) {
     val initial = hero.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "S"
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(16.dp)
     Box(modifier = modifier.size(size)) {
         Box(
             modifier = Modifier
@@ -308,10 +377,10 @@ fun HeroPortraitFrame(
                 .clip(shape)
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(role.primary.copy(alpha = 0.85f), role.surfaceTint),
+                        colors = listOf(ShuraColors.LavenderLight, ShuraColors.LavenderMid),
                     ),
                 )
-                .border(1.2.dp, role.primary.copy(alpha = 0.65f), shape),
+                .border(1.dp, ShuraColors.BorderSubtle, shape),
             contentAlignment = Alignment.Center,
         ) {
             if (artwork != null) {
@@ -333,34 +402,34 @@ fun HeroPortraitFrame(
 
         Box(
             modifier = Modifier
-                .size(21.dp)
+                .size(22.dp)
                 .align(Alignment.BottomEnd)
                 .clip(CircleShape)
-                .background(ShuraColors.CanvasTop)
-                .border(1.dp, role.glow, CircleShape),
+                .background(ShuraColors.PitchBlack)
+                .border(1.5.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            MlbbRoleIcon(role = role, size = 12.dp, tint = role.glow)
+            MlbbRoleIcon(role = role, size = 12.dp, tint = Color.White)
         }
 
         if (installed) {
             Box(
                 modifier = Modifier
-                    .size(18.dp)
+                    .size(19.dp)
                     .align(Alignment.TopStart)
                     .clip(CircleShape)
                     .background(ShuraColors.Success)
-                    .border(1.5.dp, ShuraColors.CanvasTop, CircleShape),
+                    .border(1.5.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                CheckIcon(color = Color(0xFF06231C), size = 10.dp)
+                CheckIcon(color = Color.White, size = 10.dp)
             }
         }
     }
 }
 
 /**
- * Clean, art-forward skin row card for the All Skins / Local Imports views.
+ * Clean pure-white skin row card for the All Skins / Local Imports views.
  */
 @Composable
 fun SkinItemCard(
@@ -376,37 +445,11 @@ fun SkinItemCard(
 
     ShuraGlassCard(
         modifier = modifier.fillMaxWidth(),
-        borderColor = if (script.installed) ShuraColors.Success.copy(alpha = 0.6f) else role.primary.copy(alpha = 0.32f),
-        cornerRadius = 18.dp,
-        containerBrush = Brush.horizontalGradient(
-            colors = listOf(role.surfaceTint.copy(alpha = 0.72f), ShuraColors.SurfaceCard.copy(alpha = 0.96f)),
-        ),
+        borderColor = if (script.installed) ShuraColors.Success.copy(alpha = 0.45f) else ShuraColors.BorderSubtle,
+        cornerRadius = 22.dp,
+        shadowElevation = 4.dp,
         onClick = onSelectReplace,
     ) {
-        if (artwork != null) {
-            Image(
-                bitmap = artwork,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .alpha(0.14f),
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                role.surfaceTint.copy(alpha = 0.80f),
-                                ShuraColors.SurfaceCard.copy(alpha = 0.78f),
-                                Color(0x6612172C),
-                            ),
-                        ),
-                    ),
-            )
-        }
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -448,7 +491,7 @@ fun SkinItemCard(
                 Text(
                     text = MlbbCatalogMeta.displaySkinName(script),
                     style = MaterialTheme.typography.titleSmall,
-                    color = role.glow,
+                    color = ShuraColors.LavenderDeep,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -463,7 +506,7 @@ fun SkinItemCard(
                         else if (script.ready) append(" · Siap offline")
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = ShuraColors.TextSecondary,
+                    color = ShuraColors.TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -490,19 +533,26 @@ fun SkinItemCard(
                     enabled = !busy,
                 )
             } else {
-                ShuraRoleButton(
-                    text = "Pilih",
-                    role = role,
-                    onClick = onSelectReplace,
-                    enabled = !busy,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(if (!busy) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated)
+                        .then(if (!busy) Modifier.clickable(onClick = onSelectReplace) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ArrowRightIcon(
+                        color = if (!busy) Color.White else ShuraColors.TextMuted,
+                        size = 17.dp,
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Detail & action sheet for custom imported scripts without a catalog hero grouping.
+ * Clean light detail & action sheet for custom imported scripts.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -537,7 +587,7 @@ fun CustomScriptDetailSheet(
                     .width(42.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(Color(0xFF47557D)),
+                    .background(Color(0xFFD0D3DF)),
             )
         },
     ) {
@@ -549,12 +599,16 @@ fun CustomScriptDetailSheet(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ShuraGlassCard(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(172.dp),
-                borderColor = role.primary.copy(alpha = 0.55f),
-                cornerRadius = 20.dp,
+                    .height(176.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(ShuraColors.LavenderLight, ShuraColors.LavenderMid),
+                        ),
+                    ),
             ) {
                 if (artwork != null) {
                     Image(
@@ -568,7 +622,7 @@ fun CustomScriptDetailSheet(
                             .fillMaxSize()
                             .background(
                                 Brush.verticalGradient(
-                                    colors = listOf(Color(0x330C1022), Color(0xEE0C1022)),
+                                    colors = listOf(Color(0x1815102C), Color(0xCC140F2B)),
                                 ),
                             ),
                     )
@@ -582,12 +636,12 @@ fun CustomScriptDetailSheet(
                     Text(
                         text = titleHero,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = ShuraColors.TextPrimary,
+                        color = Color.White,
                     )
                     Text(
                         text = MlbbCatalogMeta.displaySkinName(script),
                         style = MaterialTheme.typography.titleMedium,
-                        color = role.glow,
+                        color = Color.White.copy(alpha = 0.88f),
                     )
                 }
             }
@@ -603,24 +657,24 @@ fun CustomScriptDetailSheet(
                 MetricBox(
                     label = "Ukuran",
                     value = if (script.sizeBytes > 0) formatBytes(script.sizeBytes) else "Lokal",
-                    accent = ShuraColors.AccentGold,
+                    accent = ShuraColors.PitchBlack,
                     modifier = Modifier.weight(1f),
                 )
                 MetricBox(
                     label = "Berkas",
                     value = "${script.fileCount} file",
-                    accent = ShuraColors.AccentSky,
+                    accent = ShuraColors.LavenderDeep,
                     modifier = Modifier.weight(1f),
                 )
                 MetricBox(
                     label = "Tipe",
                     value = MlbbCatalogMeta.scriptTypeLabel(script.scriptType),
-                    accent = role.glow,
+                    accent = role.primary,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            ShuraPrimaryButton(
+            ShuraChevronPillButton(
                 text = if (script.installed) "Pasang Ulang" else "Pasang ke MLBB",
                 onClick = {
                     onDismiss()
@@ -672,7 +726,7 @@ fun CustomScriptDetailSheet(
 }
 
 /**
- * Compact, honest safety indicator driven by ScriptSafety.
+ * Compact light-mode safety verdict card driven by ScriptSafety.
  */
 @Composable
 fun SafetyVerdictRow(
@@ -687,12 +741,12 @@ fun SafetyVerdictRow(
     }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = bg.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f)),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -715,12 +769,11 @@ private fun MetricBox(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(13.dp),
-        color = ShuraColors.SurfaceElevated.copy(alpha = 0.8f),
-        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
+        shape = RoundedCornerShape(16.dp),
+        color = ShuraColors.SurfaceElevated,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(text = label, style = MaterialTheme.typography.labelSmall, color = ShuraColors.TextMuted)

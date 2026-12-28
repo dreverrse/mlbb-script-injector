@@ -152,21 +152,86 @@ fun ExpandPreviewIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 16
 }
 
 @Composable
+fun ArrowRightIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = this.size.minDimension * 0.105f
+        drawLine(color, Offset(w * 0.22f, h * 0.50f), Offset(w * 0.78f, h * 0.50f), strokeWidth = sw, cap = StrokeCap.Round)
+        val head = Path().apply {
+            moveTo(w * 0.54f, h * 0.26f)
+            lineTo(w * 0.78f, h * 0.50f)
+            lineTo(w * 0.54f, h * 0.74f)
+        }
+        drawPath(head, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+fun ArrowLeftIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = this.size.minDimension * 0.105f
+        drawLine(color, Offset(w * 0.78f, h * 0.50f), Offset(w * 0.22f, h * 0.50f), strokeWidth = sw, cap = StrokeCap.Round)
+        val head = Path().apply {
+            moveTo(w * 0.46f, h * 0.26f)
+            lineTo(w * 0.22f, h * 0.50f)
+            lineTo(w * 0.46f, h * 0.74f)
+        }
+        drawPath(head, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+fun TripleChevronIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = this.size.minDimension * 0.105f
+        val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        listOf(0.20f, 0.44f, 0.68f).forEach { x ->
+            val p = Path().apply {
+                moveTo(w * x, h * 0.30f)
+                lineTo(w * (x + 0.14f), h * 0.50f)
+                lineTo(w * x, h * 0.70f)
+            }
+            drawPath(p, color = color, style = st)
+        }
+    }
+}
+
+/**
+ * Minimalist Compass / Explore navigation icon.
+ */
+@Composable
 fun NavHeroIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
         val sw = this.size.minDimension * 0.085f
-        val r = CornerRadius(w * 0.10f, w * 0.10f)
-        val s = w * 0.32f
-        val st = Stroke(width = sw)
-        drawRoundRect(color, Offset(w * 0.14f, h * 0.14f), Size(s, s), r, style = st)
-        drawRoundRect(color, Offset(w * 0.54f, h * 0.14f), Size(s, s), r, style = st)
-        drawRoundRect(color, Offset(w * 0.14f, h * 0.54f), Size(s, s), r, style = st)
-        drawRoundRect(color, Offset(w * 0.54f, h * 0.54f), Size(s, s), r, style = st)
+        val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawCircle(
+            color = color,
+            radius = w * 0.38f,
+            center = Offset(w * 0.50f, h * 0.50f),
+            style = st,
+        )
+        val needle = Path().apply {
+            moveTo(w * 0.65f, h * 0.35f)
+            lineTo(w * 0.55f, h * 0.55f)
+            lineTo(w * 0.35f, h * 0.65f)
+            lineTo(w * 0.45f, h * 0.45f)
+            close()
+        }
+        drawPath(needle, color = color, style = st)
+        drawCircle(color = color, radius = w * 0.045f, center = Offset(w * 0.50f, h * 0.50f))
     }
 }
 
+/**
+ * Minimalist Faceted Diamond / Skins navigation icon.
+ */
 @Composable
 fun NavSkinsIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     Canvas(modifier = modifier.size(size)) {
@@ -174,66 +239,79 @@ fun NavSkinsIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) 
         val h = this.size.height
         val sw = this.size.minDimension * 0.085f
         val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val top = Path().apply {
-            moveTo(w * 0.50f, h * 0.16f)
-            lineTo(w * 0.86f, h * 0.36f)
-            lineTo(w * 0.50f, h * 0.56f)
-            lineTo(w * 0.14f, h * 0.36f)
+        val gem = Path().apply {
+            moveTo(w * 0.50f, h * 0.12f)
+            lineTo(w * 0.84f, h * 0.44f)
+            lineTo(w * 0.50f, h * 0.88f)
+            lineTo(w * 0.16f, h * 0.44f)
             close()
         }
-        drawPath(top, color = color, style = st)
-        val mid = Path().apply {
-            moveTo(w * 0.14f, h * 0.54f)
-            lineTo(w * 0.50f, h * 0.74f)
-            lineTo(w * 0.86f, h * 0.54f)
-        }
-        drawPath(mid, color = color, style = st)
-        val bot = Path().apply {
-            moveTo(w * 0.14f, h * 0.70f)
-            lineTo(w * 0.50f, h * 0.88f)
-            lineTo(w * 0.86f, h * 0.70f)
-        }
-        drawPath(bot, color = color, style = st)
+        drawPath(gem, color = color, style = st)
+        drawLine(color, Offset(w * 0.18f, h * 0.44f), Offset(w * 0.82f, h * 0.44f), strokeWidth = sw * 0.88f, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.50f, h * 0.14f), Offset(w * 0.36f, h * 0.44f), strokeWidth = sw * 0.85f, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.50f, h * 0.14f), Offset(w * 0.64f, h * 0.44f), strokeWidth = sw * 0.85f, cap = StrokeCap.Round)
     }
 }
 
+/**
+ * Minimalist Bookmark-Check navigation icon for Installed skins.
+ */
 @Composable
 fun NavInstalledIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
         val sw = this.size.minDimension * 0.085f
-        val shield = Path().apply {
-            moveTo(w * 0.50f, h * 0.12f)
-            lineTo(w * 0.82f, h * 0.25f)
-            lineTo(w * 0.82f, h * 0.52f)
-            cubicTo(w * 0.82f, h * 0.74f, w * 0.64f, h * 0.84f, w * 0.50f, h * 0.90f)
-            cubicTo(w * 0.36f, h * 0.84f, w * 0.18f, h * 0.74f, w * 0.18f, h * 0.52f)
-            lineTo(w * 0.18f, h * 0.25f)
+        val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val bookmark = Path().apply {
+            moveTo(w * 0.24f, h * 0.22f)
+            quadraticTo(w * 0.24f, h * 0.14f, w * 0.32f, h * 0.14f)
+            lineTo(w * 0.68f, h * 0.14f)
+            quadraticTo(w * 0.76f, h * 0.14f, w * 0.76f, h * 0.22f)
+            lineTo(w * 0.76f, h * 0.84f)
+            lineTo(w * 0.50f, h * 0.68f)
+            lineTo(w * 0.24f, h * 0.84f)
             close()
         }
-        drawPath(shield, color = color, style = Stroke(width = sw, join = StrokeJoin.Round))
+        drawPath(bookmark, color = color, style = st)
         val check = Path().apply {
-            moveTo(w * 0.36f, h * 0.52f)
-            lineTo(w * 0.47f, h * 0.63f)
-            lineTo(w * 0.66f, h * 0.40f)
+            moveTo(w * 0.39f, h * 0.42f)
+            lineTo(w * 0.47f, h * 0.50f)
+            lineTo(w * 0.62f, h * 0.34f)
         }
-        drawPath(check, color = color, style = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(check, color = color, style = st)
     }
 }
 
+/**
+ * Minimalist 6-tooth thin-line Cog / Gear navigation icon matching the reference.
+ */
 @Composable
 fun NavSettingsIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
+        val cx = w * 0.50f
+        val cy = h * 0.50f
         val sw = this.size.minDimension * 0.085f
-        drawLine(color, Offset(w * 0.16f, h * 0.30f), Offset(w * 0.84f, h * 0.30f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(color, Offset(w * 0.16f, h * 0.52f), Offset(w * 0.84f, h * 0.52f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(color, Offset(w * 0.16f, h * 0.74f), Offset(w * 0.84f, h * 0.74f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawCircle(color, radius = w * 0.09f, center = Offset(w * 0.36f, h * 0.30f))
-        drawCircle(color, radius = w * 0.09f, center = Offset(w * 0.64f, h * 0.52f))
-        drawCircle(color, radius = w * 0.09f, center = Offset(w * 0.42f, h * 0.74f))
+        val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+        // Smooth 6-lobed rounded gear silhouette
+        val rOuter = w * 0.39f
+        val rInner = w * 0.29f
+        val gear = Path()
+        val steps = 36
+        for (i in 0..steps) {
+            val angle = (i.toDouble() / steps) * 2.0 * Math.PI
+            val wave = (kotlin.math.cos(6.0 * angle) + 1.0) * 0.5
+            val r = rInner + (rOuter - rInner) * wave.toFloat()
+            val x = cx + r * kotlin.math.cos(angle).toFloat()
+            val y = cy + r * kotlin.math.sin(angle).toFloat()
+            if (i == 0) gear.moveTo(x, y) else gear.lineTo(x, y)
+        }
+        gear.close()
+        drawPath(gear, color = color, style = st)
+        drawCircle(color = color, radius = w * 0.125f, center = Offset(cx, cy), style = st)
     }
 }
 

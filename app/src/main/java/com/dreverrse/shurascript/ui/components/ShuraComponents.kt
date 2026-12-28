@@ -37,9 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,10 @@ import com.dreverrse.shurascript.ShizukuBridge
 import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeChild
 
 fun formatBytes(bytes: Long): String {
     if (bytes <= 0L) return "0 KB"
@@ -60,8 +66,7 @@ fun formatBytes(bytes: Long): String {
 }
 
 /**
- * Rich, luminous multi-color backdrop with smooth ambient aurora washes
- * harmonized with the magenta Shura logo and vibrant MLBB role accents.
+ * Airy, ultra-clean white canvas with whisper-soft periwinkle-lavender ambient light.
  */
 @Composable
 fun ShuraAuroraBackground(modifier: Modifier = Modifier) {
@@ -79,72 +84,63 @@ fun ShuraAuroraBackground(modifier: Modifier = Modifier) {
             ),
         )
 
-        // Upper-right vibrant magenta-violet glow
+        // Subtle upper-right lavender halo
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    ShuraColors.BrandMagenta.copy(alpha = 0.24f),
-                    ShuraColors.AccentViolet.copy(alpha = 0.12f),
+                    ShuraColors.LavenderLight.copy(alpha = 0.14f),
+                    ShuraColors.LavenderMid.copy(alpha = 0.04f),
                     Color.Transparent,
                 ),
-                center = Offset(w * 0.90f, h * 0.08f),
-                radius = w * 0.80f,
-            ),
-            radius = w * 0.80f,
-            center = Offset(w * 0.90f, h * 0.08f),
-        )
-
-        // Mid-left radiant cyan-teal glow
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    ShuraColors.AccentSky.copy(alpha = 0.20f),
-                    MlbbRole.ROAM.primary.copy(alpha = 0.08f),
-                    Color.Transparent,
-                ),
-                center = Offset(w * 0.05f, h * 0.44f),
+                center = Offset(w * 0.92f, h * 0.06f),
                 radius = w * 0.72f,
             ),
             radius = w * 0.72f,
-            center = Offset(w * 0.05f, h * 0.44f),
+            center = Offset(w * 0.92f, h * 0.06f),
         )
 
-        // Lower-right warm amber-gold glow
+        // Whisper-soft lower-left violet tint
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    ShuraColors.AccentGold.copy(alpha = 0.16f),
-                    MlbbRole.EXP_LANE.primary.copy(alpha = 0.07f),
+                    ShuraColors.LavenderDeep.copy(alpha = 0.06f),
                     Color.Transparent,
                 ),
-                center = Offset(w * 0.88f, h * 0.88f),
-                radius = w * 0.68f,
+                center = Offset(w * 0.08f, h * 0.88f),
+                radius = w * 0.65f,
             ),
-            radius = w * 0.68f,
-            center = Offset(w * 0.88f, h * 0.88f),
+            radius = w * 0.65f,
+            center = Offset(w * 0.08f, h * 0.88f),
         )
     }
 }
 
 /**
- * Clean translucent glass card with crisp subtle light-catch border.
+ * Crisp clean light card with soft ambient shadow and hairline border.
  */
 @Composable
 fun ShuraGlassCard(
     modifier: Modifier = Modifier,
     borderColor: Color = ShuraColors.BorderSubtle,
-    containerBrush: Brush = Brush.linearGradient(
+    containerBrush: Brush = Brush.verticalGradient(
         colors = listOf(
-            ShuraColors.SurfaceElevated.copy(alpha = 0.88f),
-            ShuraColors.SurfaceCard.copy(alpha = 0.94f),
+            ShuraColors.SurfaceCard,
+            ShuraColors.SurfaceCard,
         ),
     ),
-    cornerRadius: Dp = 20.dp,
+    cornerRadius: Dp = 24.dp,
+    shadowElevation: Dp = 6.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val base = modifier
+        .shadow(
+            elevation = shadowElevation,
+            shape = shape,
+            ambientColor = Color(0x140B0B0F),
+            spotColor = Color(0x160B0B0F),
+        )
         .clip(shape)
         .background(containerBrush)
         .border(width = 1.dp, color = borderColor, shape = shape)
@@ -153,7 +149,47 @@ fun ShuraGlassCard(
 }
 
 /**
- * Primary vibrant brand CTA button (magenta-rose gradient).
+ * Frosted glass overlay surface that applies real-time Haze backdrop blur when a [hazeState]
+ * is provided, with graceful translucent frost fallback on Android 8-11.
+ */
+@Composable
+fun ShuraFrostedPill(
+    modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
+    shape: Shape = CircleShape,
+    tintColor: Color = Color(0x52FFFFFF),
+    fallbackColor: Color = Color(0xB8211C3B),
+    borderColor: Color = Color(0x7AFFFFFF),
+    blurRadius: Dp = 18.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val blurred = if (hazeState != null) {
+        modifier
+            .clip(shape)
+            .hazeChild(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = ShuraColors.LavenderMid.copy(alpha = 0.35f),
+                    tint = HazeTint(tintColor),
+                    blurRadius = blurRadius,
+                    noiseFactor = 0.05f,
+                    fallbackTint = HazeTint(fallbackColor),
+                ),
+            )
+            .border(1.dp, borderColor, shape)
+    } else {
+        modifier
+            .clip(shape)
+            .background(fallbackColor)
+            .border(1.dp, borderColor, shape)
+    }
+    val clickableMod = if (onClick != null) blurred.clickable(onClick = onClick) else blurred
+    Box(modifier = clickableMod, contentAlignment = Alignment.Center, content = content)
+}
+
+/**
+ * Primary pitch-black pill CTA button matching the minimalist reference.
  */
 @Composable
 fun ShuraPrimaryButton(
@@ -163,56 +199,88 @@ fun ShuraPrimaryButton(
     enabled: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(14.dp)
-    val gradient = if (enabled) {
-        Brush.horizontalGradient(
-            colors = listOf(
-                ShuraColors.BrandMagenta,
-                Color(0xFFFF36A4),
-                Color(0xFFFF6E8D),
-            ),
-        )
-    } else {
-        Brush.horizontalGradient(listOf(Color(0xFF333D5A), Color(0xFF2B344D)))
-    }
+    val shape = RoundedCornerShape(999.dp)
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
+            containerColor = ShuraColors.PitchBlack,
+            disabledContainerColor = Color(0xFFDCDDE6),
             contentColor = Color.White,
             disabledContentColor = ShuraColors.TextMuted,
         ),
-        contentPadding = PaddingValues(0.dp),
-        modifier = modifier
-            .heightIn(min = 46.dp)
-            .clip(shape)
-            .background(gradient),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+        modifier = modifier.heightIn(min = 48.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (leadingIcon != null) {
-                leadingIcon()
-                Spacer(Modifier.width(7.dp))
-            }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (enabled) Color.White else ShuraColors.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        if (leadingIcon != null) {
+            leadingIcon()
+            Spacer(Modifier.width(8.dp))
         }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (enabled) Color.White else ShuraColors.TextMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 /**
- * Vibrant role-tinted CTA button.
+ * Signature pitch-black capsule CTA with white circular ">>>" badge on the left,
+ * styled after the bottom action pill in the reference detail screen.
+ */
+@Composable
+fun ShuraChevronPillButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val shape = CircleShape
+    val bg = if (enabled) ShuraColors.PitchBlack else Color(0xFFD5D7E2)
+    val contentColor = if (enabled) Color.White else ShuraColors.TextMuted
+    Row(
+        modifier = modifier
+            .shadow(
+                elevation = if (enabled) 14.dp else 0.dp,
+                shape = shape,
+                ambientColor = Color(0x300B0B0F),
+                spotColor = Color(0x380B0B0F),
+            )
+            .clip(shape)
+            .background(bg)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(start = 6.dp, end = 22.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(if (enabled) Color.White else Color(0xFFEAEBF2)),
+            contentAlignment = Alignment.Center,
+        ) {
+            TripleChevronIcon(
+                color = if (enabled) ShuraColors.PitchBlack else ShuraColors.TextMuted,
+                size = 20.dp,
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * Lavender-violet gradient pill action button for quick selection.
  */
 @Composable
 fun ShuraRoleButton(
@@ -222,13 +290,13 @@ fun ShuraRoleButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(13.dp)
+    val shape = CircleShape
     val gradient = if (enabled) {
-        Brush.horizontalGradient(listOf(role.primary, role.glow))
+        Brush.horizontalGradient(listOf(ShuraColors.LavenderMid, ShuraColors.LavenderDeep))
     } else {
-        Brush.horizontalGradient(listOf(Color(0xFF333D5A), Color(0xFF2B344D)))
+        Brush.horizontalGradient(listOf(Color(0xFFDCDDE6), Color(0xFFDCDDE6)))
     }
-    val textColor = if (enabled) Color(0xFF0E1220) else ShuraColors.TextMuted
+    val textColor = if (enabled) Color.White else ShuraColors.TextMuted
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -241,7 +309,7 @@ fun ShuraRoleButton(
         ),
         contentPadding = PaddingValues(0.dp),
         modifier = modifier
-            .heightIn(min = 42.dp)
+            .heightIn(min = 38.dp)
             .clip(shape)
             .background(gradient),
     ) {
@@ -251,13 +319,13 @@ fun ShuraRoleButton(
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
 }
 
 /**
- * Clean translucent outline button.
+ * Clean light-pill outline button.
  */
 @Composable
 fun ShuraOutlineButton(
@@ -265,20 +333,20 @@ fun ShuraOutlineButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    accentColor: Color = ShuraColors.TextSecondary,
+    accentColor: Color = ShuraColors.PitchBlack,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(13.dp),
+        shape = RoundedCornerShape(999.dp),
         border = BorderStroke(
             width = 1.dp,
-            color = if (enabled) accentColor.copy(alpha = 0.55f) else Color(0xFF3A4462),
+            color = if (enabled) accentColor.copy(alpha = 0.28f) else Color(0xFFE0E2EC),
         ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = accentColor.copy(alpha = 0.10f),
-            contentColor = if (enabled) ShuraColors.TextPrimary else ShuraColors.TextMuted,
+            containerColor = if (enabled) accentColor.copy(alpha = 0.07f) else ShuraColors.SurfaceElevated,
+            contentColor = if (enabled) accentColor else ShuraColors.TextMuted,
             disabledContentColor = ShuraColors.TextMuted,
         ),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
@@ -298,7 +366,7 @@ fun ShuraOutlineButton(
 }
 
 /**
- * Clean, understated section header without decorative clutter.
+ * Clean minimal section header.
  */
 @Composable
 fun ShuraSectionTitle(
@@ -343,7 +411,7 @@ fun ShuraBadge(
         border = if (borderColor != Color.Transparent) BorderStroke(1.dp, borderColor) else null,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -360,7 +428,7 @@ fun ShuraBadge(
 }
 
 /**
- * Clean Shizuku connection status card.
+ * Clean Shizuku connection status card tailored for the light theme.
  */
 @Composable
 fun ShizukuStatusBanner(
@@ -371,7 +439,6 @@ fun ShizukuStatusBanner(
     compact: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    // When compact and already ready, hide completely to keep the hero browsing area uncluttered.
     if (compact && state.bound) return
 
     val (title, subtitle, accent, containerBg) = when {
@@ -396,7 +463,7 @@ fun ShizukuStatusBanner(
         )
         state.available -> Quad(
             "Izin Shizuku diperlukan",
-            "Berikan izin agar Shura Script dapat memasang skin ke MLBB",
+            "Berikan izin agar aplikasi dapat memasang skin ke MLBB",
             ShuraColors.Warning,
             ShuraColors.WarningBg,
         )
@@ -410,10 +477,11 @@ fun ShizukuStatusBanner(
 
     ShuraGlassCard(
         modifier = modifier.fillMaxWidth(),
-        borderColor = accent.copy(alpha = 0.45f),
-        cornerRadius = 16.dp,
+        borderColor = accent.copy(alpha = 0.25f),
+        cornerRadius = 20.dp,
+        shadowElevation = 3.dp,
         containerBrush = Brush.horizontalGradient(
-            colors = listOf(containerBg.copy(alpha = 0.92f), ShuraColors.SurfaceCard.copy(alpha = 0.95f)),
+            colors = listOf(containerBg, ShuraColors.SurfaceCard),
         ),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -490,9 +558,10 @@ fun ShuraProgressBanner(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = ShuraColors.SurfaceElevated,
-            border = BorderStroke(1.dp, ShuraColors.BrandPinkGlow.copy(alpha = 0.55f)),
+            shape = RoundedCornerShape(18.dp),
+            color = ShuraColors.SurfaceCard,
+            border = BorderStroke(1.dp, ShuraColors.LavenderMid.copy(alpha = 0.45f)),
+            shadowElevation = 4.dp,
         ) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Text(
@@ -506,10 +575,10 @@ fun ShuraProgressBanner(
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(4.dp)
+                        .height(5.dp)
                         .clip(RoundedCornerShape(999.dp)),
-                    color = ShuraColors.BrandPinkGlow,
-                    trackColor = Color(0xFF2E3960),
+                    color = ShuraColors.LavenderDeep,
+                    trackColor = ShuraColors.LavenderSoft,
                 )
             }
         }
