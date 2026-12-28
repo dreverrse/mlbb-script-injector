@@ -23,6 +23,12 @@ android {
         targetSdk = 34
         versionCode = (project.findProperty("vcode") as String?)?.toIntOrNull() ?: 2
         versionName = (project.findProperty("vname") as String?) ?: "2.0.0"
+
+        // Library segments live in a GitHub release (or any static host). Override at build time:
+        // -PlibraryBase=https://host/path/  (must end with a slash).
+        val libraryBase = (project.findProperty("libraryBase") as String?)
+            ?: "https://github.com/dreverrse/mlbb-script-injector/releases/download/library-v3/"
+        buildConfigField("String", "LIBRARY_BASE_URL", "\"$libraryBase\"")
     }
 
     signingConfigs {
@@ -39,8 +45,19 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 strips Shizuku/compose dead code; the library lives out of band so shrinking only
+            // touches our own code and the bundled catalog asset.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             if (hasKeystoreFile) signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
     }
 
@@ -64,7 +81,9 @@ android {
     }
 
     androidResources {
-        noCompress += "zip"
+        // The catalog is plain text and should stay compressed; there are no zips in assets
+        // any more — skin archives are fetched as ranges out of the library segments.
+        noCompress += "library"
     }
 }
 

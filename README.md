@@ -1,8 +1,8 @@
 # Shura Script
 
-Android app for Mobile Legends skin scripts: the app ships with a script library already
-inside it, installs a script's files into the game's assets directory through Shizuku, and
-puts the original files back on demand. Importing your own ZIP/folder still works.
+Android app for Mobile Legends skin scripts: browse the whole script library, install one into
+the game's assets directory through Shizuku, and put the originals back on demand. The APK stays
+**under 50 MB** because only the catalog ships inside it — the archives are fetched on demand.
 
 Target path (one per installed MLBB package / user):
 
@@ -13,53 +13,72 @@ Target path (one per installed MLBB package / user):
 
 1. Pasang **Shizuku** (Play Store / GitHub RikkaApps), aktifkan lewat wireless debugging
    atau ADB: `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`.
-2. Buka app → **Minta izin** → izinkan Shizuku.
-3. Pilih script dari daftar (pakai kolom cari untuk nama hero) → **Install**. Script
-   bawaan diekstrak ke storage privat app saat pertama kali dipakai.
-4. **Import ZIP** / **Import Folder** kalau mau menambah script dari luar. Script boleh
-   berisi path lengkap `Android/data/com.mobile.legends/...`, folder `Art/`/`UI/`/`Audio/`/
-   `Scenes/`, atau file mentah.
-5. **Restore** → file asli dikembalikan (atau file tambahan dihapus).
+2. Buka app → **Izin** → izinkan Shizuku.
+3. Tab **Pilihan** berisi satu script terbaik per hero; tab **Semua** berisi seluruh katalog
+   (155 script, 74 hero). Pilih → **Install**. Kalau script belum ada di HP, app mengunduh
+   bagian arsipnya dulu (rata-rata 10–20 MB), memverifikasi SHA-256, baru menulis ke game.
+4. **Import ZIP** / **Folder** untuk script dari luar. Boleh berisi path lengkap
+   `Android/data/com.mobile.legends/...`, folder `Art/`/`UI/`/`Audio/`/`Scenes/`, atau file mentah.
+5. **Restore** mengembalikan file asli (atau menghapus file tambahan); **Reset game**
+   me-restore semua script yang sedang terpasang.
 6. Restart MLBB setelah install/restore.
 
-Tanpa Shizuku app tetap bisa melihat dan menyimpan script, tapi Install/Restore butuh
+Tanpa Shizuku app tetap bisa melihat katalog dan menyiapkan script, tapi Install/Restore butuh
 service Shizuku yang terhubung.
 
-## Library bawaan
+## Kenapa APK-nya kecil
 
-`app/src/main/assets/library/index.json` mendaftar script yang ikut di dalam APK, satu
-`<id>.zip` per script di folder yang sama. Script tidak diekstrak saat app dipasang — baru
-saat di-Install — jadi storage terpakai sebesar script yang benar-benar dipakai.
+`app/src/main/assets/library/index.json` (~45 KB) mendaftar setiap script beserta satu byte-range
+`segment`/`offset`/`length` + `sha256`. Arsip aslinya dipotong menjadi 56 segmen (~2,0 GB total,
+masing-masing < 48 MB) dan dipublikasikan sebagai asset release. Saat Install, app membaca range
+yang dibutuhkan lewat HTTP `Range`, memverifikasi hash, lalu mengekstrak — jadi yang diunduh hanya
+script yang dipakai.
 
-Karena ukurannya besar (ratusan MB), arsip zip-nya tidak disimpan di git. Arsip itu
-menempel sebagai asset release `library-v2` (`shura-library-v2.tar.gz`) dan workflow
-mengekstraknya ke `app/src/main/assets/` sebelum build. Tanpa asset tersebut build tetap
-jalan, hanya tanpa library bawaan.
+- Base URL segmen di-set saat build lewat `-PlibraryBase=...` dan tertanam di `BuildConfig.LIBRARY_BASE_URL`;
+  workflow memakai release per-run (`github.run_id`) supaya CDN tidak pernah menyajikan segmen basi.
+- Cache segmen dibatasi 160 MB dan dibersihkan otomatis (`OtaLibrary.trimCache`).
+- CI gagal kalau APK > 50 MB atau kalau ada `assets/library/*.zip` di dalam APK.
 
-Regenerate library (butuh hasil crawl droids.id di `~/.hermes/cache/scratch/crawl`):
+Regenerate katalog + segmen (butuh hasil crawl droids.id di `~/.hermes/cache/scratch/crawl`):
 
-    python3 build_library.py <assets-dir> <budget-bytes>
+    python3 scripts/build_segments.py --crawl ~/.hermes/cache/scratch/crawl --out build-lib
+
+lalu upload `build-lib/seg_*` ke release dan jalankan workflow dengan `publish_library` bila perlu.
 
 ## Build
 
 CI: `.github/workflows/android.yml` — Gradle 8.11.1, AGP 8.7.3, JDK 17, compileSdk 34,
-menjalankan `testDebugUnitTest` + `assembleRelease`, menandatangani APK dengan keystore
-dari secrets (`SHURA_KEYSTORE_B64`, `SHURA_KEYSTORE_PASSWORD`, `SHURA_KEY_ALIAS`,
-`SHURA_KEY_PASSWORD`) lalu menerbitkan release GitHub berisi APK.
+`testDebugUnitTest` + `assembleRelease` (+ R8), APK ditandatangani keystore dari secrets
+(`SHURA_KEYSTORE_B64`, `SHURA_KEYSTORE_PASSWORD`, `SHURA_KEY_ALIAS`, `SHURA_KEY_PASSWORD`),
+lalu diterbitkan sebagai release GitHub.
 
 Lokal (butuh JDK 17 + Android SDK 34):
 
-    gradle :app:testDebugUnitTest :app:assembleRelease
+    gradle :app:testDebugUnitTest :app:assembleRelease -PlibraryBase=https://host/path/
 
 ## Struktur
 
-- `ScriptLayout.kt` — aritmetika path murni: cari root konten script, buang prefix,
-  tolak path `..`/absolut.
-- `ScriptStore.kt` — daftar library bawaan + import ZIP/folder, ekstraksi script bawaan
-  saat dipakai, `BuiltinIndex` untuk membaca `index.json`.
-- `Installer.kt` — mapping file ke `assets`, backup file asli, tulis lewat Shizuku,
-  manifest per script untuk restore.
-- `ShizukuBridge.kt` + `FileService.kt` + `IFileService.aidl` — user service Shizuku
-  yang berjalan sebagai uid shell (satu-satunya cara menulis `Android/data` orang lain
-  di Android 11+ tanpa root).
-- `MainActivity.kt` — UI Compose.
+- `ShuraApi.kt` — satu-satunya permukaan untuk UI: `shelf()`, `catalog()`, `install()`,
+  `restore()`, `resetAll()`, `importZip()`, `importFolder()`, status Shizuku.
+- `Shura.kt` — composition root (singleton).
+- `HeroPriority.kt` — pemilihan satu script terbaik per hero (keluarga Collector/Legend/Epic…)
+  + baca katalog dari jaringan bila ada.
+- `ScriptStore.kt` — katalog bawaan, ekstraksi on-demand, import ZIP/folder, `BuiltinIndex`.
+- `OtaLibrary.kt` — unduh range segmen, verifikasi SHA-256, cache + trim.
+- `Installer.kt` — mapping file ke `assets`, backup file asli, tulis lewat Shizuku, manifest
+  per script untuk restore, `resetGame`.
+- `ScriptLayout.kt` — aritmetika path murni (root konten, prefix, tolak `..`/absolut).
+- `ShizukuBridge.kt` + `FileService.kt` + `IFileService.aidl` — user service Shizuku sebagai
+  uid shell (satu-satunya cara menulis `Android/data` app lain di Android 11+ tanpa root).
+- `MainActivity.kt` — UI Compose demo. **UI produk dibangun agy**; kontraknya ada di
+  `docs/BACKEND_CONTRACT.md`, jadi layar ini boleh dihapus/diganti tanpa menyentuh backend.
+
+## Test
+
+    gradle :app:testDebugUnitTest
+
+- `ScriptLayoutTest` — pemetaan path arsip → assets.
+- `BuiltinIndexTest` — parsing katalog v3 (segmen, range, fallback).
+- `HeroPriorityTest` — aturan pilih-terbaik per hero.
+- `CatalogAssetTest` — katalog asli: id unik, range valid, hash ada, ≥ 74 hero,
+  ≥ 150 script, tiap segmen ≤ 48 MB.

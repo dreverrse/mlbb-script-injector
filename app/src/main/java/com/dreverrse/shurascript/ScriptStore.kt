@@ -16,15 +16,16 @@ data class SkinScript(
     val builtin: Boolean = false,
     val hero: String = "",
     val sizeBytes: Long = 0L,
-    /** Content files are on disk; bundled scripts are extracted on first use. */
+    /** Content files are on disk; library scripts are fetched on demand. */
     val ready: Boolean = true,
     val password: String = "",
 )
 
 /**
  * Script library fed by two sources:
- *  - bundled scripts (assets/library/index.json + one zip per script) listed straight from
- *    the index and extracted into private storage the first time they are installed;
+ *  - the bundled catalog (assets/library/index.json): every script's metadata ships inside the
+ *    APK (~45 KB) while the archives themselves live in numbered segments out of band, fetched
+ *    one script at a time the first time it is used;
  *  - user imports (ZIP or folder) copied into filesDir/scripts.
  */
 class ScriptStore(private val ctx: Context) {
@@ -34,17 +35,25 @@ class ScriptStore(private val ctx: Context) {
     @Volatile private var index: BuiltinIndex? = null
 
     fun builtinIndex(): BuiltinIndex = index ?: run {
-        val parsed = runCatching {
+        val bundled = runCatching {
             ctx.assets.open("library/index.json").bufferedReader().use { BuiltinIndex.parse(it.readText()) }
         }.getOrDefault(BuiltinIndex(emptyList()))
-        index = parsed
-        parsed
+        val remote = LibraryCatalog.load(ctx)
+        val merged = BuiltinIndex(bundled.entries + remote.entries.filter { e -> bundled.entry(e.id) == null })
+        index = merged
+        merged
     }
 
-    fun list(): List<SkinScript> {
+    /** The full catalog (every skin the project knows about). */
+    fun list(): List<SkinScript> = list(range = null)
+
+    /** Filtered shelf: one best-pick script per hero. */
+    fun listBest(): List<SkinScript> = list(range = HeroPriority.pickBest(builtinIndex().entries))
+
+    private fun list(range: List<BuiltinEntry>?): List<SkinScript> {
         val byId = LinkedHashMap<String, SkinScript>()
 
-        for (entry in builtinIndex().entries) {
+        for (entry in range ?: builtinIndex().entries) {
             val dir = File(scriptsDir, entry.id)
             val content = File(dir, "content")
             byId[entry.id] = SkinScript(
@@ -77,31 +86,42 @@ class ScriptStore(private val ctx: Context) {
     fun backupDir(id: String) = File(ctx.filesDir, "backups/$id")
     fun installManifest(id: String) = File(installsDir, "$id.json")
 
-    /** Extracts a bundled script into private storage the first time it is used. */
-    fun ensureContent(script: SkinScript): Result<File> = runCatching {
+    /** Unpacks a bundled script into private storage the first time it is used. */
+    fun ensureContent(script: SkinScript, onLog: (String) -> Unit = {}): Result<File> = runCatching {
         val content = contentDir(script)
         if (content.isDirectory && content.walkTopDown().any { it.isFile }) return@runCatching content
         val entry = builtinIndex().entry(script.id) ?: return@runCatching content
         content.mkdirs()
+
+        val archive = if (entry.blob != null) {
+            onLog("Mengunduh ${script.hero.ifBlank { script.name }}…")
+            OtaLibrary.fetch(ctx, entry, onLog) ?: error("gagal mengunduh ${script.name}")
+        } else {
+            ctx.assets.open(entry.zip).use { it.readBytes() }
+        }
+
+        entry.checksum?.let { want ->
+            val got = OtaLibrary.sha256(archive)
+            require(got == want) { "checksum beda (${got.take(8)} != ${want.take(8)})" }
+        }
+
         var count = 0
-        ctx.assets.open(entry.zip).use { raw ->
-            ZipInputStream(raw).use { zip ->
-                var e = zip.nextEntry
-                while (e != null) {
-                    if (!e.isDirectory) {
-                        val rel = ScriptLayout.normalize(e.name)
-                        if (rel != null) {
-                            val out = File(content, rel)
-                            if (out.canonicalPath.startsWith(content.canonicalPath)) {
-                                out.parentFile?.mkdirs()
-                                out.outputStream().use { zip.copyTo(it) }
-                                count++
-                            }
+        ZipInputStream(archive.inputStream()).use { zip ->
+            var e = zip.nextEntry
+            while (e != null) {
+                if (!e.isDirectory) {
+                    val rel = ScriptLayout.normalize(e.name)
+                    if (rel != null) {
+                        val out = File(content, rel)
+                        if (out.canonicalPath.startsWith(content.canonicalPath)) {
+                            out.parentFile?.mkdirs()
+                            out.outputStream().use { zip.copyTo(it) }
+                            count++
                         }
                     }
-                    zip.closeEntry()
-                    e = zip.nextEntry
                 }
+                zip.closeEntry()
+                e = zip.nextEntry
             }
         }
         if (count == 0) error("arsip bawaan kosong: ${script.name}")
@@ -216,6 +236,18 @@ class ScriptStore(private val ctx: Context) {
         backupDir(id).deleteRecursively()
         installManifest(id).delete()
     }
+
+    /** Extracted content and cached segments for everything, in bytes. */
+    fun storageUsed(): Long {
+        var total = 0L
+        scriptsDir.walkTopDown().forEach { if (it.isFile) total += it.length() }
+        File(ctx.filesDir, "library").walkTopDown().forEach { if (it.isFile) total += it.length() }
+        return total
+    }
+
+    fun clearDownloads() {
+        File(ctx.filesDir, "library").deleteRecursively()
+    }
 }
 
 data class BuiltinEntry(
@@ -226,6 +258,18 @@ data class BuiltinEntry(
     val sizeBytes: Long,
     val zip: String,
     val password: String = "",
+    /** Present for segment-backed entries; null for a zip bundled straight into assets. */
+    val blob: SegmentBlob? = null,
+) {
+    val checksum: String? get() = blob?.sha256
+}
+
+/** One script's byte range inside a numbered library segment. */
+data class SegmentBlob(
+    val segment: String,
+    val offset: Long,
+    val length: Long,
+    val sha256: String,
 )
 
 class BuiltinIndex(val entries: List<BuiltinEntry>) {
@@ -245,6 +289,15 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                 val o = arr.getJSONObject(i)
                 val id = o.optString("id")
                 if (id.isBlank()) continue
+                val segment = o.optString("segment")
+                val blob = if (segment.isNotBlank()) {
+                    SegmentBlob(
+                        segment = segment,
+                        offset = o.optLong("offset"),
+                        length = o.optLong("length"),
+                        sha256 = o.optString("sha256"),
+                    )
+                } else null
                 out.add(
                     BuiltinEntry(
                         id = id,
@@ -254,6 +307,7 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                         sizeBytes = o.optLong("size"),
                         zip = o.optString("zip").ifBlank { "library/$id.zip" },
                         password = o.optString("password"),
+                        blob = blob,
                     )
                 )
             }

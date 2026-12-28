@@ -1,383 +1,1937 @@
 {
- "version": 2,
+ "version": 3,
  "source": "droids.id",
+ "segments": [
+  {
+   "name": "seg_00",
+   "size": 28940052
+  },
+  {
+   "name": "seg_01",
+   "size": 44800418
+  },
+  {
+   "name": "seg_02",
+   "size": 44075185
+  },
+  {
+   "name": "seg_03",
+   "size": 40040068
+  },
+  {
+   "name": "seg_04",
+   "size": 44240812
+  },
+  {
+   "name": "seg_05",
+   "size": 26526348
+  },
+  {
+   "name": "seg_06",
+   "size": 45886528
+  },
+  {
+   "name": "seg_07",
+   "size": 40937496
+  },
+  {
+   "name": "seg_08",
+   "size": 44087539
+  },
+  {
+   "name": "seg_09",
+   "size": 40448905
+  },
+  {
+   "name": "seg_10",
+   "size": 22690096
+  },
+  {
+   "name": "seg_11",
+   "size": 44767388
+  },
+  {
+   "name": "seg_12",
+   "size": 37426346
+  },
+  {
+   "name": "seg_13",
+   "size": 40920988
+  },
+  {
+   "name": "seg_14",
+   "size": 34479734
+  },
+  {
+   "name": "seg_15",
+   "size": 40962224
+  },
+  {
+   "name": "seg_16",
+   "size": 44018525
+  },
+  {
+   "name": "seg_17",
+   "size": 34117206
+  },
+  {
+   "name": "seg_18",
+   "size": 44926388
+  },
+  {
+   "name": "seg_19",
+   "size": 39322457
+  },
+  {
+   "name": "seg_20",
+   "size": 37824146
+  },
+  {
+   "name": "seg_21",
+   "size": 44771802
+  },
+  {
+   "name": "seg_22",
+   "size": 43316063
+  },
+  {
+   "name": "seg_23",
+   "size": 43867177
+  },
+  {
+   "name": "seg_24",
+   "size": 42615667
+  },
+  {
+   "name": "seg_25",
+   "size": 33954395
+  },
+  {
+   "name": "seg_26",
+   "size": 39932469
+  },
+  {
+   "name": "seg_27",
+   "size": 44633862
+  },
+  {
+   "name": "seg_28",
+   "size": 42281707
+  },
+  {
+   "name": "seg_29",
+   "size": 30372699
+  },
+  {
+   "name": "seg_30",
+   "size": 35307289
+  },
+  {
+   "name": "seg_31",
+   "size": 40366426
+  },
+  {
+   "name": "seg_32",
+   "size": 44138961
+  },
+  {
+   "name": "seg_33",
+   "size": 40838154
+  },
+  {
+   "name": "seg_34",
+   "size": 42435955
+  },
+  {
+   "name": "seg_35",
+   "size": 33980014
+  },
+  {
+   "name": "seg_36",
+   "size": 35021856
+  },
+  {
+   "name": "seg_37",
+   "size": 39966891
+  },
+  {
+   "name": "seg_38",
+   "size": 26367406
+  },
+  {
+   "name": "seg_39",
+   "size": 35430021
+  },
+  {
+   "name": "seg_40",
+   "size": 39868071
+  },
+  {
+   "name": "seg_41",
+   "size": 44584044
+  },
+  {
+   "name": "seg_42",
+   "size": 40043490
+  },
+  {
+   "name": "seg_43",
+   "size": 42970921
+  },
+  {
+   "name": "seg_44",
+   "size": 45321706
+  },
+  {
+   "name": "seg_45",
+   "size": 45801753
+  },
+  {
+   "name": "seg_46",
+   "size": 37381015
+  },
+  {
+   "name": "seg_47",
+   "size": 31466806
+  },
+  {
+   "name": "seg_48",
+   "size": 45878734
+  },
+  {
+   "name": "seg_49",
+   "size": 43860544
+  },
+  {
+   "name": "seg_50",
+   "size": 42165269
+  },
+  {
+   "name": "seg_51",
+   "size": 36747123
+  },
+  {
+   "name": "seg_52",
+   "size": 45507233
+  },
+  {
+   "name": "seg_53",
+   "size": 15858073
+  },
+  {
+   "name": "seg_54",
+   "size": 34373369
+  },
+  {
+   "name": "seg_55",
+   "size": 14593033
+  }
+ ],
  "scripts": [
   {
-   "id": "b_script_skin_aamon_soul_vessel",
+   "id": "script-skin-aamon-soul-vessel",
    "name": "Soul Vessel",
    "hero": "Aamon",
    "files": 123,
    "size": 11595042,
-   "zip": "library/b_script_skin_aamon_soul_vessel.zip"
+   "segment": "seg_00",
+   "offset": 0,
+   "length": 11595042,
+   "sha256": "3466af468e7505ac650fbab882e3e95990c965233a3e1b2f4be06547acc4e0d2"
   },
   {
-   "id": "b_script_skin_aldous_m1",
+   "id": "script-skin-aldous-collector",
+   "name": "Collector",
+   "hero": "Aldous",
+   "files": 80,
+   "size": 10283482,
+   "segment": "seg_00",
+   "offset": 11595042,
+   "length": 10283482,
+   "sha256": "255958fd099a5fe8ac9b76e1d443f648c7dfe6363280a9756595ca8055c19611"
+  },
+  {
+   "id": "script-skin-aldous-m1",
    "name": "M1",
    "hero": "Aldous",
    "files": 47,
    "size": 7061528,
-   "zip": "library/b_script_skin_aldous_m1.zip"
+   "segment": "seg_00",
+   "offset": 21878524,
+   "length": 7061528,
+   "sha256": "f1a96b404b1bee9207944ef80468e7dc3da9685c13e3470f426525f2aa6a14d1"
   },
   {
-   "id": "b_script_skin_alice_epic_no_password",
+   "id": "script-skin-aldous-mistbender",
+   "name": "Mistbender",
+   "hero": "Aldous",
+   "files": 109,
+   "size": 18529330,
+   "segment": "seg_01",
+   "offset": 0,
+   "length": 18529330,
+   "sha256": "c1c28e7ec454fbefdfa895a4e6dbd1d5f846f706622528253d16ff060e5f5c1f"
+  },
+  {
+   "id": "script-skin-alice-epic-no-password",
    "name": "Epic",
    "hero": "Alice",
    "files": 44,
    "size": 12392512,
-   "zip": "library/b_script_skin_alice_epic_no_password.zip"
+   "segment": "seg_01",
+   "offset": 18529330,
+   "length": 12392512,
+   "sha256": "2224ad0395b9bab47e0104c38ba13667de2cb01ef46b9505c816a72673cdd523"
   },
   {
-   "id": "b_script_skin_alpha_starlight",
+   "id": "script-skin-alpha-abyss",
+   "name": "Abyss",
+   "hero": "Alpha",
+   "files": 78,
+   "size": 13878576,
+   "segment": "seg_01",
+   "offset": 30921842,
+   "length": 13878576,
+   "sha256": "e28c62e9a0acd5b4c602994ed77813a2d1426554c4fd7a0113e5f9382a795956"
+  },
+  {
+   "id": "script-skin-alpha-starlight",
    "name": "Starlight",
    "hero": "Alpha",
    "files": 95,
    "size": 12102086,
-   "zip": "library/b_script_skin_alpha_starlight.zip"
+   "segment": "seg_02",
+   "offset": 0,
+   "length": 12102086,
+   "sha256": "ee325f5d6bfc51fbb45addd1f7cf1b1438c38fbd298b1da658fecb67c1e031d1"
   },
   {
-   "id": "b_script_skin_alucard_lightborn",
+   "id": "script-skin-alucard-legend",
+   "name": "Legend",
+   "hero": "Alucard",
+   "files": 64,
+   "size": 9682433,
+   "segment": "seg_02",
+   "offset": 12102086,
+   "length": 9682433,
+   "sha256": "70e69203d5ba9d082a3a00aea02229f78239f441731f757a7929bc2048ecc8a2"
+  },
+  {
+   "id": "script-skin-alucard-lightborn",
    "name": "Lightborn",
    "hero": "Alucard",
    "files": 31,
    "size": 7369116,
-   "zip": "library/b_script_skin_alucard_lightborn.zip"
+   "segment": "seg_02",
+   "offset": 21784519,
+   "length": 7369116,
+   "sha256": "15e2a8e4a67d252b26b3ff24162244e50d251c25362ae0c113777f8f17324acb"
   },
   {
-   "id": "b_script_skin_angela_the_aspirant",
+   "id": "script-skin-alucard-star-wars",
+   "name": "Star Wars",
+   "hero": "Alucard",
+   "files": 61,
+   "size": 14921550,
+   "segment": "seg_02",
+   "offset": 29153635,
+   "length": 14921550,
+   "sha256": "d18782eb96ee15800de491b691a7d429fc025d95b74cc2e9a50492c0310f9e2c"
+  },
+  {
+   "id": "script-skin-angela-annual-starlight",
+   "name": "Annual Starlight",
+   "hero": "Angela",
+   "files": 86,
+   "size": 12127771,
+   "segment": "seg_03",
+   "offset": 0,
+   "length": 12127771,
+   "sha256": "050f132d41d4f13674c81f0055f8542a0c815cd411c20483ec1f39640ccff2c3"
+  },
+  {
+   "id": "script-skin-angela-kishin-densetsu",
+   "name": "Kishin Densetsu",
+   "hero": "Angela",
+   "files": 85,
+   "size": 16932047,
+   "segment": "seg_03",
+   "offset": 12127771,
+   "length": 16932047,
+   "sha256": "e7b0afeebe26b430a54ce9bd2d84e0bcf0963c5aa2ed9bc7afa4a2e11781c25a"
+  },
+  {
+   "id": "script-skin-angela-the-aspirant",
    "name": "The Aspirant",
    "hero": "Angela",
    "files": 43,
    "size": 10980250,
-   "zip": "library/b_script_skin_angela_the_aspirant.zip"
+   "segment": "seg_03",
+   "offset": 29059818,
+   "length": 10980250,
+   "sha256": "c3dbe6fbe7b34f47f92d0dbc3ed865433a4c873a2e030c81ec57b2495715ba10"
   },
   {
-   "id": "b_script_skin_argus_star_wars_darth_vader",
+   "id": "script-skin-argus-star-wars-darth-vader",
    "name": "Star Wars Darth Vader",
    "hero": "Argus",
    "files": 57,
    "size": 10406407,
-   "zip": "library/b_script_skin_argus_star_wars_darth_vader.zip"
+   "segment": "seg_04",
+   "offset": 0,
+   "length": 10406407,
+   "sha256": "84114dc2a755a8aa48e8e3609887e34b7667ec57e0d3f6fb1e0b5e4b6b4b32f1"
   },
   {
-   "id": "b_script_skin_arlott_starlight",
+   "id": "script-skin-arlott-collector",
+   "name": "Collector",
+   "hero": "Arlott",
+   "files": 90,
+   "size": 24915235,
+   "segment": "seg_04",
+   "offset": 10406407,
+   "length": 24915235,
+   "sha256": "9f5ad5f2f7314f7db5411440c77e118ab85d746ae273eb70f8d028568bb9efe9"
+  },
+  {
+   "id": "script-skin-arlott-starlight",
    "name": "Starlight",
    "hero": "Arlott",
    "files": 69,
    "size": 8919170,
-   "zip": "library/b_script_skin_arlott_starlight.zip"
+   "segment": "seg_04",
+   "offset": 35321642,
+   "length": 8919170,
+   "sha256": "98a53fa2bd9070ef123edd48235256e06b05823e37cda1a934f00dcd1ee84264"
   },
   {
-   "id": "b_kumpulan_script_skin_badang",
+   "id": "script-skin-badang-collector",
+   "name": "Collector",
+   "hero": "Badang",
+   "files": 30,
+   "size": 8446540,
+   "segment": "seg_05",
+   "offset": 0,
+   "length": 8446540,
+   "sha256": "82d739be979669d051d3b163ca1dbb6735564bb0c1d2bab6156a11d7b7caceeb"
+  },
+  {
+   "id": "kumpulan-script-skin-badang",
    "name": "Kumpulan script",
    "hero": "Badang",
    "files": 34,
    "size": 6267133,
-   "zip": "library/b_kumpulan_script_skin_badang.zip"
+   "segment": "seg_05",
+   "offset": 8446540,
+   "length": 6267133,
+   "sha256": "68928bc433749ec3e4fda68111a7d171f058bc4efe098d4a25e9b725648d44fb"
   },
   {
-   "id": "b_script_skin_balmond_epic",
+   "id": "script-skin-balmond-epic",
    "name": "Epic",
    "hero": "Balmond",
    "files": 45,
    "size": 11812675,
-   "zip": "library/b_script_skin_balmond_epic.zip"
+   "segment": "seg_05",
+   "offset": 14713673,
+   "length": 11812675,
+   "sha256": "df0d43ef9e66ec89d26b43a903a000549abe372ffe9ced6528742a5f550ba170"
   },
   {
-   "id": "b_script_skin_beatrix_special",
+   "id": "script-skin-beatrix-prime",
+   "name": "Prime",
+   "hero": "Beatrix",
+   "files": 72,
+   "size": 22942487,
+   "segment": "seg_06",
+   "offset": 0,
+   "length": 22942487,
+   "sha256": "2c4fc0a6dc5527b73394a1e3f6d2855d21020e53a0fa1da9f741e4933e1fe997"
+  },
+  {
+   "id": "script-skin-beatrix-special",
    "name": "Special",
    "hero": "Beatrix",
    "files": 148,
    "size": 12451079,
-   "zip": "library/b_script_skin_beatrix_special.zip"
+   "segment": "seg_06",
+   "offset": 22942487,
+   "length": 12451079,
+   "sha256": "2c7fabf438f37fecfd1b22e25c05570be404a45eec52afb9b3513df950f9bd91"
   },
   {
-   "id": "b_script_skin_benedetta_mpl",
+   "id": "script-skin-benedetta-collector-death-oath-full-efek",
+   "name": "Collector Death Oath",
+   "hero": "Benedetta",
+   "files": 40,
+   "size": 10492962,
+   "segment": "seg_06",
+   "offset": 35393566,
+   "length": 10492962,
+   "sha256": "6ff2b3c634f59c51798eda1d73aa4218327926f632b93254ed13329f92fe9220"
+  },
+  {
+   "id": "script-skin-benedetta-ducati",
+   "name": "Ducati",
+   "hero": "Benedetta",
+   "files": 105,
+   "size": 12133634,
+   "segment": "seg_07",
+   "offset": 0,
+   "length": 12133634,
+   "sha256": "9bc17c02f9cdf44658d9737fe259515d745b3b5569a3a2c8bc9929f0ea3149e2"
+  },
+  {
+   "id": "script-skin-benedetta-mpl",
    "name": "Mpl",
    "hero": "Benedetta",
    "files": 30,
    "size": 5565401,
-   "zip": "library/b_script_skin_benedetta_mpl.zip"
+   "segment": "seg_07",
+   "offset": 12133634,
+   "length": 5565401,
+   "sha256": "9e64daeec3a13408a42a90123a97bb36f73799d1806ff8d20262334e7f5168fd"
   },
   {
-   "id": "b_script_skin_brody_starlight",
+   "id": "script-skin-benedetta-starlight",
+   "name": "Starlight",
+   "hero": "Benedetta",
+   "files": 39,
+   "size": 9152342,
+   "segment": "seg_07",
+   "offset": 17699035,
+   "length": 9152342,
+   "sha256": "b4f6f2b46e43624564a6264cd1284d0c39894183b7219f8135630963399373b6"
+  },
+  {
+   "id": "script-skin-brody-neobeast",
+   "name": "Neobeast",
+   "hero": "Brody",
+   "files": 85,
+   "size": 14086119,
+   "segment": "seg_07",
+   "offset": 26851377,
+   "length": 14086119,
+   "sha256": "4d65594bb93282dba588f1b1758e4fd734be079715b71225640b86af2e66d2eb"
+  },
+  {
+   "id": "script-skin-brody-starlight",
    "name": "Starlight",
    "hero": "Brody",
    "files": 77,
    "size": 11103643,
-   "zip": "library/b_script_skin_brody_starlight.zip"
+   "segment": "seg_08",
+   "offset": 0,
+   "length": 11103643,
+   "sha256": "7f25b1b6652d7f37900898c6dd9eb53b8049e4313890e2b1d5b002dbfd3c10f9"
   },
   {
-   "id": "b_script_skin_bruno_hero",
+   "id": "script-skin-brody-stun",
+   "name": "Stun",
+   "hero": "Brody",
+   "files": 38,
+   "size": 7117033,
+   "segment": "seg_08",
+   "offset": 11103643,
+   "length": 7117033,
+   "sha256": "94ef27539db90d9a308cdf65de1b08ec4ebb866446acf10f757170aab46f5a4a"
+  },
+  {
+   "id": "script-skin-bruno-hero",
    "name": "Hero",
    "hero": "Bruno",
    "files": 44,
    "size": 7017324,
-   "zip": "library/b_script_skin_bruno_hero.zip"
+   "segment": "seg_08",
+   "offset": 18220676,
+   "length": 7017324,
+   "sha256": "216a84ae53bf67a570b192ca36ae999aab29baff5ff8e882e2d8efdbe8ab87c3"
   },
   {
-   "id": "b_script_skin_cecilion_hisoka",
+   "id": "script-skin-cecilion-hisoka",
    "name": "Hisoka",
    "hero": "Cecilion",
    "files": 66,
    "size": 10236914,
-   "zip": "library/b_script_skin_cecilion_hisoka.zip"
+   "segment": "seg_08",
+   "offset": 25238000,
+   "length": 10236914,
+   "sha256": "ac78c3c48207ae03a3b65ef79f0d753f56e0389e969921cdecf28ec066c72c05"
   },
   {
-   "id": "b_script_skin_chou_sanji",
+   "id": "script-skin-chou-dawning-star",
+   "name": "Dawning Star",
+   "hero": "Chou",
+   "files": 31,
+   "size": 8612625,
+   "segment": "seg_08",
+   "offset": 35474914,
+   "length": 8612625,
+   "sha256": "c9613ec65082408db6438ad35a8cf3041edbc1a1c23d816d18285969e572b95c"
+  },
+  {
+   "id": "script-skin-chou-echo",
+   "name": "Echo",
+   "hero": "Chou",
+   "files": 72,
+   "size": 12425713,
+   "segment": "seg_09",
+   "offset": 0,
+   "length": 12425713,
+   "sha256": "06c90f63da22132c06db7a2385a30f070824deb602bd46a6631d87e82e3f119b"
+  },
+  {
+   "id": "script-skin-chou-kof",
+   "name": "Kof",
+   "hero": "Chou",
+   "files": 39,
+   "size": 6807583,
+   "segment": "seg_09",
+   "offset": 12425713,
+   "length": 6807583,
+   "sha256": "d95d4a4ec1ab07328a2080b19cf511b681bf64b13514794f92530c31ae825c5a"
+  },
+  {
+   "id": "script-skin-chou-saint-seiya",
+   "name": "Saint Seiya",
+   "hero": "Chou",
+   "files": 33,
+   "size": 16619355,
+   "segment": "seg_09",
+   "offset": 19233296,
+   "length": 16619355,
+   "sha256": "b0032a12b1d0aa9652ca1d071f2f174457ca55fcab1005f36e2b47b68a3f5b69"
+  },
+  {
+   "id": "script-skin-chou-sanji",
    "name": "Sanji",
    "hero": "Chou",
    "files": 42,
    "size": 4596254,
-   "zip": "library/b_script_skin_chou_sanji.zip"
+   "segment": "seg_09",
+   "offset": 35852651,
+   "length": 4596254,
+   "sha256": "50d670ee701eae97be0faebb31e4ed2aa4356633773dc53165b321f331a2beeb"
   },
   {
-   "id": "b_script_skin_claude_sanrio",
+   "id": "script-skin-chou-stun",
+   "name": "Stun",
+   "hero": "Chou",
+   "files": 36,
+   "size": 8275626,
+   "segment": "seg_10",
+   "offset": 0,
+   "length": 8275626,
+   "sha256": "3e3818ccf2d186fe8c49c96836f40f8cf500f7927a340bc463e1978664b3c5d5"
+  },
+  {
+   "id": "script-skin-claude-m6",
+   "name": "M6",
+   "hero": "Claude",
+   "files": 78,
+   "size": 14414470,
+   "segment": "seg_10",
+   "offset": 8275626,
+   "length": 14414470,
+   "sha256": "39da2624338225f5ebe477f2edfeb9bcbc3776b322ba922708761a20ee20affd"
+  },
+  {
+   "id": "script-skin-claude-prime-m6",
+   "name": "Prime M6",
+   "hero": "Claude",
+   "files": 146,
+   "size": 44767388,
+   "segment": "seg_11",
+   "offset": 0,
+   "length": 44767388,
+   "sha256": "be8d0827f5fcaba969ab5a9ee9e6f44c7294445785b8ecb0870c0ed44b9dd37f"
+  },
+  {
+   "id": "script-skin-claude-sanrio",
    "name": "Sanrio",
    "hero": "Claude",
    "files": 75,
    "size": 11396005,
-   "zip": "library/b_script_skin_claude_sanrio.zip"
+   "segment": "seg_12",
+   "offset": 0,
+   "length": 11396005,
+   "sha256": "99dab366d536540e4e13c086e33f377d7fe186c68467191b468912378105975a"
   },
   {
-   "id": "b_script_skin_clint_collector_crimson_blast",
+   "id": "script-skin-claude-valentine",
+   "name": "Valentine",
+   "hero": "Claude",
+   "files": 68,
+   "size": 15113043,
+   "segment": "seg_12",
+   "offset": 11396005,
+   "length": 15113043,
+   "sha256": "522c40306c607e2d7a3f2b2cf9d7c8717c4cafbca4469189a6560f6b8e821b58"
+  },
+  {
+   "id": "script-skin-clint-collector-crimson-blast",
    "name": "Collector Crimson Blast",
    "hero": "Clint",
    "files": 42,
    "size": 10917298,
-   "zip": "library/b_script_skin_clint_collector_crimson_blast.zip"
+   "segment": "seg_12",
+   "offset": 26509048,
+   "length": 10917298,
+   "sha256": "9820dc462ac8fb24c86a3f9f18cee04c4286fa02d54938c38fa7b56ee15b8e99"
   },
   {
-   "id": "b_script_skin_cyclops_spongebob",
+   "id": "script-skin-cyclops-spongebob",
    "name": "Spongebob",
    "hero": "Cyclops",
    "files": 90,
    "size": 29459326,
-   "zip": "library/b_script_skin_cyclops_spongebob.zip"
+   "segment": "seg_13",
+   "offset": 0,
+   "length": 29459326,
+   "sha256": "fe8082c3ae3e908fd8f67b7aa5f3b65d011a579959c3ce1205e0734f69573614"
   },
   {
-   "id": "b_script_skin_dyrroth_kof",
+   "id": "script-skin-dyrroth-collector",
+   "name": "Collector",
+   "hero": "Dyrroth",
+   "files": 33,
+   "size": 11461662,
+   "segment": "seg_13",
+   "offset": 29459326,
+   "length": 11461662,
+   "sha256": "3ff1eafda3b87de80f8676546c229d548f78ccffbc0a09463d129140c7c04576"
+  },
+  {
+   "id": "script-skin-dyrroth-kof",
    "name": "Kof",
    "hero": "Dyrroth",
    "files": 39,
    "size": 6130496,
-   "zip": "library/b_script_skin_dyrroth_kof.zip",
-   "password": "\u2013"
+   "segment": "seg_14",
+   "offset": 0,
+   "length": 6130496,
+   "sha256": "629343700599f1b6a5b80f7a8f46d8d3c14e4f6dade26668a2a7d7d569d7cd4b"
   },
   {
-   "id": "b_script_skin_edith_clouds",
+   "id": "script-skin-dyrroth-v-e-n-o-m",
+   "name": "V E N O M",
+   "hero": "Dyrroth",
+   "files": 40,
+   "size": 10093592,
+   "segment": "seg_14",
+   "offset": 6130496,
+   "length": 10093592,
+   "sha256": "6f77b296edf90febe1d795ff05be7e75000d5d386ae64df4f9a69854889e0bf1"
+  },
+  {
+   "id": "script-skin-edith-clouds",
    "name": "Clouds",
    "hero": "Edith",
    "files": 106,
    "size": 18255646,
-   "zip": "library/b_script_skin_edith_clouds.zip"
+   "segment": "seg_14",
+   "offset": 16224088,
+   "length": 18255646,
+   "sha256": "ec931b8c89c7b6a45d70ec89ae7feee86ea51fd5ee3dda71084f612bbc1296e2"
   },
   {
-   "id": "b_script_skin_fanny_epic",
+   "id": "script-skin-edith-starlight",
+   "name": "Starlight",
+   "hero": "Edith",
+   "files": 106,
+   "size": 21074510,
+   "segment": "seg_15",
+   "offset": 0,
+   "length": 21074510,
+   "sha256": "5c7d172fa02ee0ab247f69cb363c59ed6edb856468a9b25757ec4530a4fa9577"
+  },
+  {
+   "id": "script-skin-estes-blacklist",
+   "name": "Blacklist",
+   "hero": "Estes",
+   "files": 68,
+   "size": 9563789,
+   "segment": "seg_15",
+   "offset": 21074510,
+   "length": 9563789,
+   "sha256": "b3192ff915c6d01bb1c6043bf557ecf6c75b6fe12f0c363d785cf54f8302a7a5"
+  },
+  {
+   "id": "script-skin-fanny-aspirant",
+   "name": "Aspirant",
+   "hero": "Fanny",
+   "files": 35,
+   "size": 10323925,
+   "segment": "seg_15",
+   "offset": 30638299,
+   "length": 10323925,
+   "sha256": "72bc85ee746926b1e57e64ff30e3d09efd4f12c32094e506ee95be4db0b700d4"
+  },
+  {
+   "id": "script-skin-fanny-attack-on-titan-mikasa",
+   "name": "Attack On Titan Mikasa",
+   "hero": "Fanny",
+   "files": 75,
+   "size": 13756830,
+   "segment": "seg_16",
+   "offset": 0,
+   "length": 13756830,
+   "sha256": "3bfb29f15dba2c10b74ddd8d88f2d940ad59d1f1c8b6c392a239584fe8b6ab28"
+  },
+  {
+   "id": "script-skin-fanny-epic",
    "name": "Epic",
    "hero": "Fanny",
    "files": 27,
    "size": 6396808,
-   "zip": "library/b_script_skin_fanny_epic.zip"
+   "segment": "seg_16",
+   "offset": 13756830,
+   "length": 6396808,
+   "sha256": "b6ef5cb93c971e2efa7b2d98978e44dc7bc73f9d0927a5efed6ce99c2043cb11"
   },
   {
-   "id": "b_script_skin_franco_blazing_axe_no_password",
+   "id": "script-skin-fanny-valentine",
+   "name": "Valentine",
+   "hero": "Fanny",
+   "files": 60,
+   "size": 16847821,
+   "segment": "seg_16",
+   "offset": 20153638,
+   "length": 16847821,
+   "sha256": "f3eed692f10e78cab9f4751d0f4aca6673ec53878d0c9d571241c48f789df411"
+  },
+  {
+   "id": "script-skin-franco-blazing-axe-no-password",
    "name": "Blazing Axe",
    "hero": "Franco",
    "files": 28,
    "size": 7017066,
-   "zip": "library/b_script_skin_franco_blazing_axe_no_password.zip"
+   "segment": "seg_16",
+   "offset": 37001459,
+   "length": 7017066,
+   "sha256": "e12d4d6f55cc9149b14eb73f7037a0dc311cb77a05bd965413cb8907ee0ecf50"
   },
   {
-   "id": "b_script_skin_fredrinn_sparkle",
+   "id": "script-skin-franco-epic",
+   "name": "Epic",
+   "hero": "Franco",
+   "files": 28,
+   "size": 7305539,
+   "segment": "seg_17",
+   "offset": 0,
+   "length": 7305539,
+   "sha256": "da7c0227167086ff86b6bfe9b0d896075d4c1d7595f63167a12a6269dd4e3cc7"
+  },
+  {
+   "id": "script-skin-franco-legend",
+   "name": "Legend",
+   "hero": "Franco",
+   "files": 50,
+   "size": 26811667,
+   "segment": "seg_17",
+   "offset": 7305539,
+   "length": 26811667,
+   "sha256": "982ea9c21f4505a230b7c94ef4335af6c0ca08bcd338880db48f9024b04ad206"
+  },
+  {
+   "id": "script-skin-fredrinn-neo-beast",
+   "name": "Neo Beast",
+   "hero": "Fredrinn",
+   "files": 82,
+   "size": 23051771,
+   "segment": "seg_18",
+   "offset": 0,
+   "length": 23051771,
+   "sha256": "2363223017caae10dafa5879961be3cdfb71369bbcbe73130a79f6e666fd1cb3"
+  },
+  {
+   "id": "script-skin-fredrinn-sparkle",
    "name": "Sparkle",
    "hero": "Fredrinn",
    "files": 74,
    "size": 21874617,
-   "zip": "library/b_script_skin_fredrinn_sparkle.zip"
+   "segment": "seg_18",
+   "offset": 23051771,
+   "length": 21874617,
+   "sha256": "8ca22f73e6e94821182138c9e1493931e056504813dac9053c66726d847d1aff"
   },
   {
-   "id": "b_script_skin_gloo_special",
+   "id": "script-skin-freya-legend",
+   "name": "Legend",
+   "hero": "Freya",
+   "files": 98,
+   "size": 19527397,
+   "segment": "seg_19",
+   "offset": 0,
+   "length": 19527397,
+   "sha256": "c3f1bdd0c7dd2ecfba62f1fac115b579f391bb2148cb5267651c9f7945dfc049"
+  },
+  {
+   "id": "script-skin-gloo-patrick-no-password-mediafire",
+   "name": "Patrick Mediafire",
+   "hero": "Gloo",
+   "files": 121,
+   "size": 19795060,
+   "segment": "seg_19",
+   "offset": 19527397,
+   "length": 19795060,
+   "sha256": "1bd420847bfce11f6539b5261827c9f10f7fc9e995ca5a92d529e91b09c7cc04"
+  },
+  {
+   "id": "script-skin-gloo-special",
    "name": "Special",
    "hero": "Gloo",
    "files": 83,
    "size": 7253291,
-   "zip": "library/b_script_skin_gloo_special.zip"
+   "segment": "seg_20",
+   "offset": 0,
+   "length": 7253291,
+   "sha256": "1cf33140107009ce4880b8399cab80b6917afe38f340e8108493880577c9033a"
   },
   {
-   "id": "b_script_skin_granger_collector",
+   "id": "script-skin-gord-legend",
+   "name": "Legend",
+   "hero": "Gord",
+   "files": 24,
+   "size": 9157535,
+   "segment": "seg_20",
+   "offset": 7253291,
+   "length": 9157535,
+   "sha256": "ebab11bcceda78efd076be0b51b7eafbce28c902711d743e736cd9f4bee7554b"
+  },
+  {
+   "id": "script-skin-granger-collector",
    "name": "Collector",
    "hero": "Granger",
    "files": 28,
    "size": 6852306,
-   "zip": "library/b_script_skin_granger_collector.zip"
+   "segment": "seg_20",
+   "offset": 16410826,
+   "length": 6852306,
+   "sha256": "9e129fe6bc5001e17dc89e65826076a386668ebd2d5d0161ed17841362b05721"
   },
   {
-   "id": "b_script_skin_gusion_11_11",
+   "id": "script-skin-granger-exorcist",
+   "name": "Exorcist",
+   "hero": "Granger",
+   "files": 88,
+   "size": 14561014,
+   "segment": "seg_20",
+   "offset": 23263132,
+   "length": 14561014,
+   "sha256": "3c4a6c2f341a203ad5018db0e4e393defd318c2b5e1e38f70254edc00d29c8fc"
+  },
+  {
+   "id": "script-skin-granger-legend",
+   "name": "Legend",
+   "hero": "Granger",
+   "files": 47,
+   "size": 18889610,
+   "segment": "seg_21",
+   "offset": 0,
+   "length": 18889610,
+   "sha256": "c228db591413f981d5eb696427dc8ec8255bad0eefa99a64d8ebfdf2b21fb54f"
+  },
+  {
+   "id": "script-skin-granger-m7-prime",
+   "name": "M7 Prime",
+   "hero": "Granger",
+   "files": 91,
+   "size": 25882192,
+   "segment": "seg_21",
+   "offset": 18889610,
+   "length": 25882192,
+   "sha256": "f27cea6838c81fde5fd4276049c2f603ac1243be23712afb23e1891c1b9886a7"
+  },
+  {
+   "id": "script-skin-granger-valentine",
+   "name": "Valentine",
+   "hero": "Granger",
+   "files": 83,
+   "size": 12255994,
+   "segment": "seg_22",
+   "offset": 0,
+   "length": 12255994,
+   "sha256": "5512fabcb9556126fa9690ab9b78323e11c1d1f20b1ef07af84ce4e0f81aad54"
+  },
+  {
+   "id": "script-skin-guinevere-aspirant-no-password",
+   "name": "Aspirant",
+   "hero": "Guinevere",
+   "files": 100,
+   "size": 31060069,
+   "segment": "seg_22",
+   "offset": 12255994,
+   "length": 31060069,
+   "sha256": "42392147a6297a952375143c8a6a598dfa4569d7efb7d1f88fa09ff90d210151"
+  },
+  {
+   "id": "script-skin-guinevere-kof",
+   "name": "Kof",
+   "hero": "Guinevere",
+   "files": 40,
+   "size": 6661234,
+   "segment": "seg_23",
+   "offset": 0,
+   "length": 6661234,
+   "sha256": "3bca7f7c2424023dc25ea577d18dd7cccd8dbf895aa8245577ea8ccfcd846eca"
+  },
+  {
+   "id": "script-skin-guinevere-legend",
+   "name": "Legend",
+   "hero": "Guinevere",
+   "files": 115,
+   "size": 12749419,
+   "segment": "seg_23",
+   "offset": 6661234,
+   "length": 12749419,
+   "sha256": "6c86034211fb718c0dc34a1eeca4f6c100b45d223b3246920c0fcf33660dcea0"
+  },
+  {
+   "id": "script-skin-gusion-11-11",
    "name": "11 11",
    "hero": "Gusion",
    "files": 38,
    "size": 7497942,
-   "zip": "library/b_script_skin_gusion_11_11.zip"
+   "segment": "seg_23",
+   "offset": 19410653,
+   "length": 7497942,
+   "sha256": "9cb90c33d7078ab4ef2aaaa76841471a45852addf9459afe4f299950b8bf58b4"
   },
   {
-   "id": "b_script_skin_harith_lightborn",
+   "id": "script-skin-gusion-epic",
+   "name": "Epic",
+   "hero": "Gusion",
+   "files": 35,
+   "size": 7851345,
+   "segment": "seg_23",
+   "offset": 26908595,
+   "length": 7851345,
+   "sha256": "b6e52a7af2478db68d0d29728080733a78c848752488f05a8317a2031fe85e2a"
+  },
+  {
+   "id": "script-skin-gusion-kof-full-efek",
+   "name": "Kof",
+   "hero": "Gusion",
+   "files": 86,
+   "size": 9107237,
+   "segment": "seg_23",
+   "offset": 34759940,
+   "length": 9107237,
+   "sha256": "1e38fd006dbd7a80d80da71805c86b0e618ab716b5b1f5b28c0c07b7cb8ec263"
+  },
+  {
+   "id": "script-skin-gusion-venom",
+   "name": "Venom",
+   "hero": "Gusion",
+   "files": 39,
+   "size": 8802094,
+   "segment": "seg_24",
+   "offset": 0,
+   "length": 8802094,
+   "sha256": "0e29acd9431841cbaa2c972c29ccf43b9908ca05337b3afe82f622bffd651c6c"
+  },
+  {
+   "id": "script-skin-hanabi-all-star",
+   "name": "All Star",
+   "hero": "Hanabi",
+   "files": 72,
+   "size": 19962971,
+   "segment": "seg_24",
+   "offset": 8802094,
+   "length": 19962971,
+   "sha256": "333c056bfc96f59d2bbfbee6c952a0124851f78dbfc4f9619f2b72cc9b28bef3"
+  },
+  {
+   "id": "script-skin-harith-collector",
+   "name": "Collector",
+   "hero": "Harith",
+   "files": 81,
+   "size": 13850602,
+   "segment": "seg_24",
+   "offset": 28765065,
+   "length": 13850602,
+   "sha256": "7ebd0c4aaec825f504cdead3503696b5cc897da837ea03af58833700aebb992d"
+  },
+  {
+   "id": "script-skin-harith-killua-hunter-x-hunter",
+   "name": "Killua Hunter X Hunter",
+   "hero": "Harith",
+   "files": 77,
+   "size": 17582714,
+   "segment": "seg_25",
+   "offset": 0,
+   "length": 17582714,
+   "sha256": "a145a11b43d0d2fe883a1752062cd3c7e39338c02fabe9144ef7438af7da0ff5"
+  },
+  {
+   "id": "script-skin-harith-lightborn",
    "name": "Lightborn",
    "hero": "Harith",
    "files": 30,
    "size": 6368771,
-   "zip": "library/b_script_skin_harith_lightborn.zip"
+   "segment": "seg_25",
+   "offset": 17582714,
+   "length": 6368771,
+   "sha256": "198e8faddf2b7629743e6137fbfdd29d5a9dd0b95e757a8c6ff32a429f9ff37d"
   },
   {
-   "id": "b_script_skin_irithel_starlight",
+   "id": "script-skin-hayabusa-epic",
+   "name": "Epic",
+   "hero": "Hayabusa",
+   "files": 81,
+   "size": 10002910,
+   "segment": "seg_25",
+   "offset": 23951485,
+   "length": 10002910,
+   "sha256": "293d2129a2e9abd26f07a7d5ce58d1fe677f62eb8f8d9615e1a3f25f609aee5f"
+  },
+  {
+   "id": "script-skin-hayabusha-kakashi",
+   "name": "Kakashi",
+   "hero": "Hayabusha",
+   "files": 62,
+   "size": 15987407,
+   "segment": "seg_26",
+   "offset": 0,
+   "length": 15987407,
+   "sha256": "77a189ac3e3cbf6310a9e274bc4941743bae6c4b1e574f8e65950f1ad6c5fa56"
+  },
+  {
+   "id": "script-skin-irithel-ducati",
+   "name": "Ducati",
+   "hero": "Irithel",
+   "files": 39,
+   "size": 17689620,
+   "segment": "seg_26",
+   "offset": 15987407,
+   "length": 17689620,
+   "sha256": "e9c01defdb0bf97e41c03f625b7a4ec5232bebb1dfb409d776695f82bff7568a"
+  },
+  {
+   "id": "script-skin-irithel-starlight",
    "name": "Starlight",
    "hero": "Irithel",
    "files": 46,
    "size": 6255442,
-   "zip": "library/b_script_skin_irithel_starlight.zip"
+   "segment": "seg_26",
+   "offset": 33677027,
+   "length": 6255442,
+   "sha256": "0ecdb877bc8f7a36b128405301d84bf60f2884585264a1ddebd5e818d7d666f8"
   },
   {
-   "id": "b_script_skin_julian_jujutsu_kaisen",
+   "id": "script-skin-johnson-legend",
+   "name": "Legend",
+   "hero": "Johnson",
+   "files": 171,
+   "size": 21846295,
+   "segment": "seg_27",
+   "offset": 0,
+   "length": 21846295,
+   "sha256": "3d07d15ff9ee977417e651b4c9045fa62a2cb79fcf1e7756b0191f0598934aeb"
+  },
+  {
+   "id": "script-skin-joy-onic-ph-m6-world-championship-no-password",
+   "name": "Onic Ph M6 World Championship",
+   "hero": "Joy",
+   "files": 139,
+   "size": 22787567,
+   "segment": "seg_27",
+   "offset": 21846295,
+   "length": 22787567,
+   "sha256": "1734c5659e7e9c1d4c0d6e4b439938b83d7893c530067d5693fa697083c8c37e"
+  },
+  {
+   "id": "script-skin-julian-hxh-kurapika",
+   "name": "Hxh Kurapika",
+   "hero": "Julian",
+   "files": 139,
+   "size": 30825680,
+   "segment": "seg_28",
+   "offset": 0,
+   "length": 30825680,
+   "sha256": "e16a7eb164215d20d6a193619670eba963fefc3168e643d2cdb521a084cf4b2b"
+  },
+  {
+   "id": "script-skin-julian-jujutsu-kaisen",
    "name": "Jujutsu Kaisen",
    "hero": "Julian",
    "files": 60,
    "size": 11456027,
-   "zip": "library/b_script_skin_julian_jujutsu_kaisen.zip"
+   "segment": "seg_28",
+   "offset": 30825680,
+   "length": 11456027,
+   "sha256": "6a5ce645bd86c52226ad16b273ea4d5fda4a7fe27654bf9c8cdbfc8c589865dc"
   },
   {
-   "id": "b_script_skin_kagura_clouds",
+   "id": "script-skin-kadita-mpl-hydromancer",
+   "name": "Mpl Hydromancer",
+   "hero": "Kadita",
+   "files": 123,
+   "size": 13882906,
+   "segment": "seg_29",
+   "offset": 0,
+   "length": 13882906,
+   "sha256": "539aa233dd337cf610a423a5a9bcffe668d2633eb7be5ca868fd2b695f98e200"
+  },
+  {
+   "id": "script-skin-kagura-clouds",
    "name": "Clouds",
    "hero": "Kagura",
    "files": 35,
    "size": 16489793,
-   "zip": "library/b_script_skin_kagura_clouds.zip"
+   "segment": "seg_29",
+   "offset": 13882906,
+   "length": 16489793,
+   "sha256": "35c1aef7b39b5f6b3f1ee25188a7abe5ad13f0a86bdcdb77920a778eddd4eef1"
   },
   {
-   "id": "b_script_skin_karrie_ice_talon",
+   "id": "script-skin-kagura-exorcist",
+   "name": "Exorcist",
+   "hero": "Kagura",
+   "files": 86,
+   "size": 25038058,
+   "segment": "seg_30",
+   "offset": 0,
+   "length": 25038058,
+   "sha256": "b1980c3fc0ce77e53892a4f165b5f6052e1fa518c9fedec4a4397bdcfa703778"
+  },
+  {
+   "id": "script-skin-karrie-ice-talon",
    "name": "Ice Talon",
    "hero": "Karrie",
    "files": 72,
    "size": 10269231,
-   "zip": "library/b_script_skin_karrie_ice_talon.zip"
+   "segment": "seg_30",
+   "offset": 25038058,
+   "length": 10269231,
+   "sha256": "466497819fc4420c057a9d674054f2142eccc67df8aca0b1277da80bddb3615f"
   },
   {
-   "id": "b_script_skin_lancelot_bren_esport",
+   "id": "script-skin-karrie-kishin-densetsu",
+   "name": "Kishin Densetsu",
+   "hero": "Karrie",
+   "files": 94,
+   "size": 21864759,
+   "segment": "seg_31",
+   "offset": 0,
+   "length": 21864759,
+   "sha256": "438a6133583fcb46036474c31d437c7fa7e1a7f73771f2d23db2165788726216"
+  },
+  {
+   "id": "script-skin-lancelot-bren-esport",
    "name": "Bren Esport",
    "hero": "Lancelot",
    "files": 29,
    "size": 6533190,
-   "zip": "library/b_script_skin_lancelot_bren_esport.zip"
+   "segment": "seg_31",
+   "offset": 21864759,
+   "length": 6533190,
+   "sha256": "1b4c6537aa53024593cd9e641f71e6b700af0f0baea3faeb49f0e57785241584"
   },
   {
-   "id": "b_script_skin_layla_starlight",
+   "id": "script-skin-lancelot-dragon-tamer",
+   "name": "Dragon Tamer",
+   "hero": "Lancelot",
+   "files": 32,
+   "size": 11968477,
+   "segment": "seg_31",
+   "offset": 28397949,
+   "length": 11968477,
+   "sha256": "4091af987ebfe526b6296bcc70d978b74de6dbcc771df3ffe565d817949fae9f"
+  },
+  {
+   "id": "script-skin-lancelot-epic",
+   "name": "Epic",
+   "hero": "Lancelot",
+   "files": 34,
+   "size": 8770182,
+   "segment": "seg_32",
+   "offset": 0,
+   "length": 8770182,
+   "sha256": "fbdb9a3673c6b967b97a8790f020aa31ffa2f4cd3deef6870935d3ecf3def23b"
+  },
+  {
+   "id": "script-skin-lancelot-hero",
+   "name": "Hero",
+   "hero": "Lancelot",
+   "files": 362,
+   "size": 21385869,
+   "segment": "seg_32",
+   "offset": 8770182,
+   "length": 21385869,
+   "sha256": "d147dfbb6cf26d51638ea941b4cc5825d30066de53e674eb15a88f0393948f77"
+  },
+  {
+   "id": "script-skin-lancelot-kishin-densetsu",
+   "name": "Kishin Densetsu",
+   "hero": "Lancelot",
+   "files": 89,
+   "size": 13982910,
+   "segment": "seg_32",
+   "offset": 30156051,
+   "length": 13982910,
+   "sha256": "352e2c6f003db679fdc47c26db2b9cd50938b41ffa2704eb2080791c1e177e81"
+  },
+  {
+   "id": "script-skin-lancelot-valentine",
+   "name": "Valentine",
+   "hero": "Lancelot",
+   "files": 92,
+   "size": 25245740,
+   "segment": "seg_33",
+   "offset": 0,
+   "length": 25245740,
+   "sha256": "affab3b737901f924ce8dd6220173d019fe86049964669104d0c301be72e7111"
+  },
+  {
+   "id": "script-skin-lapu-lapu-collector",
+   "name": "Lapu Collector",
+   "hero": "Lapu",
+   "files": 127,
+   "size": 15592414,
+   "segment": "seg_33",
+   "offset": 25245740,
+   "length": 15592414,
+   "sha256": "b6d7b9059170dd4de5dba0fd31960fd9879c3b57535f402bd7390feedf4f8a2b"
+  },
+  {
+   "id": "script-skin-layla-nexus-sea",
+   "name": "Nexus Sea",
+   "hero": "Layla",
+   "files": 113,
+   "size": 42435955,
+   "segment": "seg_34",
+   "offset": 0,
+   "length": 42435955,
+   "sha256": "cb51bd24d1a56d77d4aebe6e68212b142725f00b464d3f0ba7a923f39e000398"
+  },
+  {
+   "id": "script-skin-layla-starlight",
    "name": "Starlight",
    "hero": "Layla",
    "files": 87,
    "size": 8507837,
-   "zip": "library/b_script_skin_layla_starlight.zip"
+   "segment": "seg_35",
+   "offset": 0,
+   "length": 8507837,
+   "sha256": "ba21db3b24ec8fafa0a6feedd7e60d8233b09d704f7bcac31bd6e61a2a029d80"
   },
   {
-   "id": "b_script_skin_leomord_ducati",
+   "id": "script-skin-layla-the-aspirant",
+   "name": "The Aspirant",
+   "hero": "Layla",
+   "files": 39,
+   "size": 11050274,
+   "segment": "seg_35",
+   "offset": 8507837,
+   "length": 11050274,
+   "sha256": "4d820d93a30e8512f39b6feb9b634bc4754ee8cf54e5905bdf187ef1c98d6a71"
+  },
+  {
+   "id": "script-skin-leomord-abyss",
+   "name": "Abyss",
+   "hero": "Leomord",
+   "files": 43,
+   "size": 14421903,
+   "segment": "seg_35",
+   "offset": 19558111,
+   "length": 14421903,
+   "sha256": "8454011c1a356004b2825eb6fec1dfe17e5fc0fb2fab1e194fda094a431aa876"
+  },
+  {
+   "id": "script-skin-leomord-ducati",
    "name": "Ducati",
    "hero": "Leomord",
    "files": 98,
    "size": 13139679,
-   "zip": "library/b_script_skin_leomord_ducati.zip"
+   "segment": "seg_36",
+   "offset": 0,
+   "length": 13139679,
+   "sha256": "4c81bd5dd2cd3531d27f3557377e8410a8c2b565c4d61177cb5e6ecea78dbc7e"
   },
   {
-   "id": "b_script_skin_ling_dragon_tamer",
+   "id": "script-skin-leomord-epic",
+   "name": "Epic",
+   "hero": "Leomord",
+   "files": 112,
+   "size": 21882177,
+   "segment": "seg_36",
+   "offset": 13139679,
+   "length": 21882177,
+   "sha256": "9c7f045c41dcfd39af3e737459df03d404b941ce5bc35f355c3ebf366a0e39fa"
+  },
+  {
+   "id": "script-skin-lesley-aspirant",
+   "name": "Aspirant",
+   "hero": "Lesley",
+   "files": 108,
+   "size": 17440772,
+   "segment": "seg_37",
+   "offset": 0,
+   "length": 17440772,
+   "sha256": "b8d797eba186d1d8a3399690c9f3c1eb982dd41c413db150074ff7881c2459f0"
+  },
+  {
+   "id": "script-skin-ling-collector",
+   "name": "Collector",
+   "hero": "Ling",
+   "files": 36,
+   "size": 13100915,
+   "segment": "seg_37",
+   "offset": 17440772,
+   "length": 13100915,
+   "sha256": "b4b4b24a1a6e3133432e298e6369a29b75aa6222d5c04d54d75c15db617dd504"
+  },
+  {
+   "id": "script-skin-ling-dragon-tamer",
    "name": "Dragon Tamer",
    "hero": "Ling",
    "files": 32,
    "size": 9425204,
-   "zip": "library/b_script_skin_ling_dragon_tamer.zip"
+   "segment": "seg_37",
+   "offset": 30541687,
+   "length": 9425204,
+   "sha256": "1c39018477e3ec38f10e6082c0d12889a2dabf3a08dd04522855beb9c6c3e2df"
   },
   {
-   "id": "b_script_skin_martis_lucky_box",
+   "id": "script-skin-ling-kungfu-panda-lord-shen",
+   "name": "Kungfu Panda Lord Shen",
+   "hero": "Ling",
+   "files": 40,
+   "size": 11783980,
+   "segment": "seg_38",
+   "offset": 0,
+   "length": 11783980,
+   "sha256": "c2eb10af5a5a1a4647165b52a8f67b70eccf47fcb1bb9905fe02cf8e6afbb347"
+  },
+  {
+   "id": "script-skin-ling-m-world",
+   "name": "M World",
+   "hero": "Ling",
+   "files": 31,
+   "size": 10486768,
+   "segment": "seg_38",
+   "offset": 11783980,
+   "length": 10486768,
+   "sha256": "15df76b21a739ee700df202f8cf4bef08467879e7cf99e3d4ad3905e9cb037ef"
+  },
+  {
+   "id": "script-skin-ling-starlight",
+   "name": "Starlight",
+   "hero": "Ling",
+   "files": 50,
+   "size": 4096658,
+   "segment": "seg_38",
+   "offset": 22270748,
+   "length": 4096658,
+   "sha256": "2e3a27d9b7d175d38efd85e1e1a84ced2fbf3e2c468f0fc6344097e61ef60a0c"
+  },
+  {
+   "id": "script-skin-lunox-legend",
+   "name": "Legend",
+   "hero": "Lunox",
+   "files": 149,
+   "size": 21546121,
+   "segment": "seg_39",
+   "offset": 0,
+   "length": 21546121,
+   "sha256": "180fe782a8f470fa0d63e1d14d0395de99cef222c9dc991ab68d38b0171bbe24"
+  },
+  {
+   "id": "script-skin-luo-yi-epic",
+   "name": "Yi Epic",
+   "hero": "Luo",
+   "files": 111,
+   "size": 13883900,
+   "segment": "seg_39",
+   "offset": 21546121,
+   "length": 13883900,
+   "sha256": "e70d7262c7812e075f51da9abf60d0382b42494760757be8272d5ee953dfc24d"
+  },
+  {
+   "id": "script-skin-lylia-neobeast",
+   "name": "Neobeast",
+   "hero": "Lylia",
+   "files": 89,
+   "size": 13004671,
+   "segment": "seg_40",
+   "offset": 0,
+   "length": 13004671,
+   "sha256": "1974bc9b70d0cfc3113f82c7f6fe1a025bc0ada5b5ab5357d57d22812fa1661e"
+  },
+  {
+   "id": "script-skin-martis-epic",
+   "name": "Epic",
+   "hero": "Martis",
+   "files": 75,
+   "size": 10540735,
+   "segment": "seg_40",
+   "offset": 13004671,
+   "length": 10540735,
+   "sha256": "0c9fa548c84dbe4519608410c27e957d3deec01165ec5a7a67fd67e7996e5207"
+  },
+  {
+   "id": "script-skin-martis-levi",
+   "name": "Levi",
+   "hero": "Martis",
+   "files": 69,
+   "size": 16322665,
+   "segment": "seg_40",
+   "offset": 23545406,
+   "length": 16322665,
+   "sha256": "e3fc922b1701d3a3022329205045a8b2776f101ea445844c583d981fc4a478f3"
+  },
+  {
+   "id": "script-skin-martis-lucky-box",
    "name": "Lucky Box",
    "hero": "Martis",
    "files": 25,
    "size": 8781165,
-   "zip": "library/b_script_skin_martis_lucky_box.zip"
+   "segment": "seg_41",
+   "offset": 0,
+   "length": 8781165,
+   "sha256": "01f992beb94e1fd7eddd80101c34f3806ab4d1a6ab238c03b49d58b65d944f0e"
   },
   {
-   "id": "b_script_skin_melissa_starlight",
+   "id": "script-skin-martis-starlight",
+   "name": "Starlight",
+   "hero": "Martis",
+   "files": 53,
+   "size": 9856947,
+   "segment": "seg_41",
+   "offset": 8781165,
+   "length": 9856947,
+   "sha256": "0afcb408b2c3fbd8bbaf3a834a0ce49963e79336aac5e16535b59a0724c3ddcd"
+  },
+  {
+   "id": "script-skin-martis-zodiak",
+   "name": "Zodiak",
+   "hero": "Martis",
+   "files": 50,
+   "size": 9743097,
+   "segment": "seg_41",
+   "offset": 18638112,
+   "length": 9743097,
+   "sha256": "0e00791531b38fd6e8a1a8ed08a322f542323000c02fc0495ff8ca9f30a61933"
+  },
+  {
+   "id": "script-skin-masha-kof",
+   "name": "Kof",
+   "hero": "Masha",
+   "files": 116,
+   "size": 16202835,
+   "segment": "seg_41",
+   "offset": 28381209,
+   "length": 16202835,
+   "sha256": "5e487db6a24704ebe016013d2d6d67dd4ff150bcd9d455f09cd1de6e84e5dcc6"
+  },
+  {
+   "id": "script-skin-melissa-jujutsu-kaisen",
+   "name": "Jujutsu Kaisen",
+   "hero": "Melissa",
+   "files": 127,
+   "size": 16211136,
+   "segment": "seg_42",
+   "offset": 0,
+   "length": 16211136,
+   "sha256": "75b39d74f958822a66d62137452adb7598fe59c11a7d1ff0bd2547e3e81d7637"
+  },
+  {
+   "id": "script-skin-melissa-sparkle-allstar",
+   "name": "Sparkle Allstar",
+   "hero": "Melissa",
+   "files": 119,
+   "size": 16616037,
+   "segment": "seg_42",
+   "offset": 16211136,
+   "length": 16616037,
+   "sha256": "89e6bd0fb249acd141dc96c3d667d52c773162c4ede53585c05650d72a7fabf4"
+  },
+  {
+   "id": "script-skin-melissa-starlight",
    "name": "Starlight",
    "hero": "Melissa",
    "files": 100,
    "size": 7216317,
-   "zip": "library/b_script_skin_melissa_starlight.zip"
+   "segment": "seg_42",
+   "offset": 32827173,
+   "length": 7216317,
+   "sha256": "3a2fbf32f26671e4f10421f0a1a6d34ae5eab636b4667e51b81550361e88031d"
   },
   {
-   "id": "b_script_skin_miya_collector",
+   "id": "script-skin-minssithar-starlight",
+   "name": "Starlight",
+   "hero": "Minssithar",
+   "files": 91,
+   "size": 8308035,
+   "segment": "seg_43",
+   "offset": 0,
+   "length": 8308035,
+   "sha256": "ce96e89fa24b4f7d5fca77480ead9ccd69262bad6de37ae202afbaa2646f182f"
+  },
+  {
+   "id": "script-skin-miya-all-star",
+   "name": "All Star",
+   "hero": "Miya",
+   "files": 84,
+   "size": 15991779,
+   "segment": "seg_43",
+   "offset": 8308035,
+   "length": 15991779,
+   "sha256": "f01c3c72944cac9c9e02899a6b23cc463194306b7fd4259cc51f050b1fc99988"
+  },
+  {
+   "id": "script-skin-miya-collector",
    "name": "Collector",
    "hero": "Miya",
    "files": 33,
    "size": 10441839,
-   "zip": "library/b_script_skin_miya_collector.zip"
+   "segment": "seg_43",
+   "offset": 24299814,
+   "length": 10441839,
+   "sha256": "8c92461e1bceed0a104950e81f7d71cc50d351600bce2e51bfb0631c4b86dd48"
   },
   {
-   "id": "b_script_skin_moskov_abyss",
+   "id": "script-skin-moskov-abyss",
    "name": "Abyss",
    "hero": "Moskov",
    "files": 41,
    "size": 8229268,
-   "zip": "library/b_script_skin_moskov_abyss.zip"
+   "segment": "seg_43",
+   "offset": 34741653,
+   "length": 8229268,
+   "sha256": "61ca490ea7e000f2e638888e9e239889e5e2433f51116c4e59d4c01ff3e55cbd"
   },
   {
-   "id": "b_script_skin_odette_zodiac",
+   "id": "script-skin-moskov-allstar",
+   "name": "Allstar",
+   "hero": "Moskov",
+   "files": 133,
+   "size": 20487075,
+   "segment": "seg_44",
+   "offset": 0,
+   "length": 20487075,
+   "sha256": "319108af756e4dc2fff39c1b8ba3cd36cb75cb99fea865ab9e4a7f71c6d4ef86"
+  },
+  {
+   "id": "script-skin-moskov-starlight",
+   "name": "Starlight",
+   "hero": "Moskov",
+   "files": 84,
+   "size": 9725066,
+   "segment": "seg_44",
+   "offset": 20487075,
+   "length": 9725066,
+   "sha256": "08b939c573ddfda569e37c58ff8d6fb28ad798f1fca84c1afd083b53b55ccb4b"
+  },
+  {
+   "id": "script-skin-nana-mistbender",
+   "name": "Mistbender",
+   "hero": "Nana",
+   "files": 70,
+   "size": 15109565,
+   "segment": "seg_44",
+   "offset": 30212141,
+   "length": 15109565,
+   "sha256": "73c1b47c282ba3586f59beef28fae1dd50d36ee276cb6c81a289b2ad9b9c6d07"
+  },
+  {
+   "id": "script-skin-natan-collector",
+   "name": "Collector",
+   "hero": "Natan",
+   "files": 128,
+   "size": 24577255,
+   "segment": "seg_45",
+   "offset": 0,
+   "length": 24577255,
+   "sha256": "682b25f0086480ce4498071e32d580cb6cb0b113b700b89520c061622fc7dcaa"
+  },
+  {
+   "id": "script-skin-natan-special",
+   "name": "Special",
+   "hero": "Natan",
+   "files": 124,
+   "size": 11698531,
+   "segment": "seg_45",
+   "offset": 24577255,
+   "length": 11698531,
+   "sha256": "c3c99b0ec05b1628e8f5fccc1828fb3743932c5ad01650ddfbbb331d07015e50"
+  },
+  {
+   "id": "script-skin-nolan-11-11",
+   "name": "11 11",
+   "hero": "Nolan",
+   "files": 63,
+   "size": 9525967,
+   "segment": "seg_45",
+   "offset": 36275786,
+   "length": 9525967,
+   "sha256": "d50ce7f3e3daed079a583fd39c1d885008d408560e46d77eac6a58bbe796f4e1"
+  },
+  {
+   "id": "script-skin-nolan-starlight",
+   "name": "Starlight",
+   "hero": "Nolan",
+   "files": 67,
+   "size": 9159371,
+   "segment": "seg_46",
+   "offset": 0,
+   "length": 9159371,
+   "sha256": "5380e60a35c4aacd763a1e7fd7dbf155340a3a0c26cc6ab0710565d86cd2b8dc"
+  },
+  {
+   "id": "script-skin-odette-create",
+   "name": "Create",
+   "hero": "Odette",
+   "files": 78,
+   "size": 17503710,
+   "segment": "seg_46",
+   "offset": 9159371,
+   "length": 17503710,
+   "sha256": "4627fd473bde49ae0ebe4c9c6794a102d6c1c79852365f8acb41e9e5c9cd5614"
+  },
+  {
+   "id": "script-skin-odette-zodiac",
    "name": "Zodiac",
    "hero": "Odette",
    "files": 77,
    "size": 10717934,
-   "zip": "library/b_script_skin_odette_zodiac.zip"
+   "segment": "seg_46",
+   "offset": 26663081,
+   "length": 10717934,
+   "sha256": "fdba18866745479f01edc1be273e34ab07f0d953bc705b17d3a731d20b2aa266"
   },
   {
-   "id": "b_script_skin_paquito_kof",
+   "id": "script-skin-paquito-collector",
+   "name": "Collector",
+   "hero": "Paquito",
+   "files": 85,
+   "size": 18007590,
+   "segment": "seg_47",
+   "offset": 0,
+   "length": 18007590,
+   "sha256": "21a96ca0d53569633b850cb032c45ef3b4bb92c082239fd2d9a41e439f79be2f"
+  },
+  {
+   "id": "script-skin-paquito-kof",
    "name": "Kof",
    "hero": "Paquito",
    "files": 88,
    "size": 13459216,
-   "zip": "library/b_script_skin_paquito_kof.zip"
+   "segment": "seg_47",
+   "offset": 18007590,
+   "length": 13459216,
+   "sha256": "f5afb33d05fda807cb16d4db5d1de2f16ff48ba3731e56efa63afa50c9b7ef08"
   },
   {
-   "id": "b_script_skin_roger_exorcist_no_password",
+   "id": "script-skin-pharsa-neobeast",
+   "name": "Neobeast",
+   "hero": "Pharsa",
+   "files": 85,
+   "size": 22936901,
+   "segment": "seg_48",
+   "offset": 0,
+   "length": 22936901,
+   "sha256": "347a24ae69f9665266afe90199e46cb7d2937cd77e7f1b9ed4b6123996603134"
+  },
+  {
+   "id": "script-skin-popol-kupa-collector",
+   "name": "Kupa Collector",
+   "hero": "Popol",
+   "files": 120,
+   "size": 14552323,
+   "segment": "seg_48",
+   "offset": 22936901,
+   "length": 14552323,
+   "sha256": "51978003261f7b91180de7859f531694f250734d19c9bebf393db008be9f4441"
+  },
+  {
+   "id": "script-skin-roger-epic-dr-beast",
+   "name": "Epic Dr Beast",
+   "hero": "Roger",
+   "files": 43,
+   "size": 8389510,
+   "segment": "seg_48",
+   "offset": 37489224,
+   "length": 8389510,
+   "sha256": "a7b8cd8bbd7e09847f0e2931c7176d5178e08aed9e33ba483f310ac28e5d9406"
+  },
+  {
+   "id": "script-skin-roger-exorcist-no-password",
    "name": "Exorcist",
    "hero": "Roger",
    "files": 29,
    "size": 4243899,
-   "zip": "library/b_script_skin_roger_exorcist_no_password.zip"
+   "segment": "seg_49",
+   "offset": 0,
+   "length": 4243899,
+   "sha256": "b5980bbc1acd29de102743c38b21ef319458c722c1c3b8b4f34949513c153bbc"
   },
   {
-   "id": "b_script_skin_ruby_the_aspirant",
+   "id": "script-skin-roger-prime",
+   "name": "Prime",
+   "hero": "Roger",
+   "files": 123,
+   "size": 15967733,
+   "segment": "seg_49",
+   "offset": 4243899,
+   "length": 15967733,
+   "sha256": "403dfb18560a668a507e7ca4594bc390a79e2f0721677ffb1e208e3be1329741"
+  },
+  {
+   "id": "script-skin-ruby-collector",
+   "name": "Collector",
+   "hero": "Ruby",
+   "files": 49,
+   "size": 12045680,
+   "segment": "seg_49",
+   "offset": 20211632,
+   "length": 12045680,
+   "sha256": "7b49aa205ad6000e8fb15863ca5f4d93bf08b7d70bbac5b4c616517863f8b4ff"
+  },
+  {
+   "id": "script-skin-ruby-the-aspirant",
    "name": "The Aspirant",
    "hero": "Ruby",
    "files": 47,
    "size": 11603232,
-   "zip": "library/b_script_skin_ruby_the_aspirant.zip"
+   "segment": "seg_49",
+   "offset": 32257312,
+   "length": 11603232,
+   "sha256": "bc35fcb8008cf3aa7fa48e80cb5a959d6e2146bfdbd6b8d7ac3ddab23848a34a"
   },
   {
-   "id": "b_script_skin_selena_butterfly",
+   "id": "script-skin-saber-legend",
+   "name": "Legend",
+   "hero": "Saber",
+   "files": 30,
+   "size": 6185138,
+   "segment": "seg_50",
+   "offset": 0,
+   "length": 6185138,
+   "sha256": "15eb05596c70e9913eb15372183dbc46fd06ea260c60f1e802a8a581c864c396"
+  },
+  {
+   "id": "script-skin-selena-butterfly",
    "name": "Butterfly",
    "hero": "Selena",
    "files": 85,
    "size": 15845215,
-   "zip": "library/b_script_skin_selena_butterfly.zip"
+   "segment": "seg_50",
+   "offset": 6185138,
+   "length": 15845215,
+   "sha256": "1b05fa2b31fe02da02ebc395ebb52b75f4a3d65bc93fe1528cfca63188662a30"
   },
   {
-   "id": "b_script_skin_vale_hero",
+   "id": "script-skin-selena-zenith",
+   "name": "Zenith",
+   "hero": "Selena",
+   "files": 95,
+   "size": 20134916,
+   "segment": "seg_50",
+   "offset": 22030353,
+   "length": 20134916,
+   "sha256": "cd1c20fc79c00030d3cc2a0d975a7b5d3c520ed2363a0a1e78bbedc3596f8850"
+  },
+  {
+   "id": "script-skin-sun-collector",
+   "name": "Collector",
+   "hero": "Sun",
+   "files": 65,
+   "size": 18320470,
+   "segment": "seg_51",
+   "offset": 0,
+   "length": 18320470,
+   "sha256": "a645745226d955e48812bfbb536ffabec8542ef65117d9bf6f6f3830ef9ec8f3"
+  },
+  {
+   "id": "script-skin-terizla-collector",
+   "name": "Collector",
+   "hero": "Terizla",
+   "files": 83,
+   "size": 18426653,
+   "segment": "seg_51",
+   "offset": 18320470,
+   "length": 18426653,
+   "sha256": "690f047c8df660ce075de4ffcbe6d649e21099c3c080a862c1b15acf81b59adb"
+  },
+  {
+   "id": "script-skin-terizla-epic",
+   "name": "Epic",
+   "hero": "Terizla",
+   "files": 80,
+   "size": 12504607,
+   "segment": "seg_52",
+   "offset": 0,
+   "length": 12504607,
+   "sha256": "8fa50887e43a69f2d79437cb826fd37235a541ba0b339c48e12b8cb8a1f04a51"
+  },
+  {
+   "id": "script-skin-thamuz-starlight",
+   "name": "Starlight",
+   "hero": "Thamuz",
+   "files": 72,
+   "size": 14179349,
+   "segment": "seg_52",
+   "offset": 12504607,
+   "length": 14179349,
+   "sha256": "3d60e95f81231858f0e89f3bb33efb06b5b080fcdaa7c61969cf60150927ff0f"
+  },
+  {
+   "id": "script-skin-vale-epic",
+   "name": "Epic",
+   "hero": "Vale",
+   "files": 100,
+   "size": 16765790,
+   "segment": "seg_52",
+   "offset": 26683956,
+   "length": 16765790,
+   "sha256": "b7207635360cfd7eaf75fa555f0153ebfd54cb31778178fb5a14a9d7d6a201f4"
+  },
+  {
+   "id": "script-skin-vale-hero",
    "name": "Hero",
    "hero": "Vale",
    "files": 20,
    "size": 2057487,
-   "zip": "library/b_script_skin_vale_hero.zip"
+   "segment": "seg_52",
+   "offset": 43449746,
+   "length": 2057487,
+   "sha256": "2eaf85fb382ef0e075f40fd52d9f9922141515e0885df0e961b2cc1884915ee6"
   },
   {
-   "id": "b_script_skin_vexana_collector",
+   "id": "script-skin-valir-legends",
+   "name": "Legends",
+   "hero": "Valir",
+   "files": 90,
+   "size": 15858073,
+   "segment": "seg_53",
+   "offset": 0,
+   "length": 15858073,
+   "sha256": "1d4bb3a2d3f95900b1620949413510c5ecb8bc1a1246dc091bd77ceaca88a5d6"
+  },
+  {
+   "id": "script-skin-vexana-aspirant-terbaru-no-password",
+   "name": "Aspirant",
+   "hero": "Vexana",
+   "files": 137,
+   "size": 34373369,
+   "segment": "seg_54",
+   "offset": 0,
+   "length": 34373369,
+   "sha256": "56a98116139ee387f05a06e9dfe9f1742e79a13db71610cda7ebd955a1758d10"
+  },
+  {
+   "id": "script-skin-vexana-collector",
    "name": "Collector",
    "hero": "Vexana",
    "files": 93,
    "size": 14593033,
-   "zip": "library/b_script_skin_vexana_collector.zip"
+   "segment": "seg_55",
+   "offset": 0,
+   "length": 14593033,
+   "sha256": "95ae9241ec02233b912f52c40e016e0bfcc05d97f6ab95b9a31df2cf95d5c09c"
   }
  ]
 }

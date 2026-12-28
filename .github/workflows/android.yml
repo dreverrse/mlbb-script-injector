@@ -11,11 +11,16 @@ on:
       vname:
         description: 'Version name'
         required: false
-        default: '2.0.0'
+        default: '3.0.0'
       vcode:
         description: 'Version code'
         required: false
-        default: '2'
+        default: '3'
+      publish_library:
+        description: 'Upload the library segments to the library-v3 release (only needed when the catalog changes)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -23,6 +28,12 @@ permissions:
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Where the APK looks for library segments at runtime. Tagged with the run id so a
+  # re-upload can never be served stale from a CDN: every build points at its own copy.
+  LIBRARY_TAG: ${{ github.run_id }}
+  LIBRARY_DIR: ${{ github.workspace }}/.library
 
 jobs:
   build:
@@ -54,25 +65,23 @@ jobs:
           yes | "$SDKMGR" --licenses > /dev/null || true
           "$SDKMGR" --install "platforms;android-34" "build-tools;34.0.0"
 
-      # The bundled script library (~450 MB of skin zips) lives as a release asset
-      # instead of in git. Missing asset = build still succeeds, just without the
-      # built-in collection.
-      - name: Fetch bundled script library
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The APK ships the catalog (~45 KB) and nothing else of the library. Segments only need to
+      # be present when we are publishing them; a plain build just needs the catalog in assets.
+      - name: Check catalog
         run: |-
           set -euo pipefail
-          mkdir -p app/src/main/assets
-          if gh release download library-v2 --pattern 'shura-library-*.tar.gz' --dir "$RUNNER_TEMP/lib" --clobber; then
-            tar -xzf "$RUNNER_TEMP"/lib/shura-library-*.tar.gz -C app/src/main/assets
-            echo "library files: $(ls app/src/main/assets/library/*.zip 2>/dev/null | wc -l)"
-          else
-            echo "::warning::library-v2 release asset not found — building without bundled scripts"
-            if [ ! -f app/src/main/assets/library/index.json ]; then
-              mkdir -p app/src/main/assets/library
-              printf '{"version":2,"scripts":[]}' > app/src/main/assets/library/index.json
-            fi
-          fi
+          test -f app/src/main/assets/library/index.json
+          python3 - <<'PY'
+          import json
+          idx = json.load(open('app/src/main/assets/library/index.json'))
+          scripts = idx.get('scripts', [])
+          segs = idx.get('segments', [])
+          print(f"catalog: {len(scripts)} scripts, {len({s['hero'] for s in scripts})} heroes, {len(segs)} segments")
+          assert scripts, 'catalog is empty — refusing to build a shell with no library'
+          assert all(s.get('segment') and s.get('sha256') for s in scripts), 'entries without segment data'
+          for i, s in enumerate(segs):
+              assert s['size'] <= 48 * 1024 * 1024, f"segment {i} too big for a release asset"
+          PY
 
       - name: Restore release keystore
         env:
@@ -100,8 +109,9 @@ jobs:
       - name: Unit tests and release APK
         run: |-
           gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon --stacktrace \
-            -Pvname=${{ github.event.inputs.vname || '2.0.0' }} \
-            -Pvcode=${{ github.event.inputs.vcode || '2' }}
+            -Pvname=${{ github.event.inputs.vname || '3.0.0' }} \
+            -Pvcode=${{ github.event.inputs.vcode || '3' }} \
+            -PlibraryBase="https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_TAG}/"
 
       - name: Verify release APK
         run: |-
@@ -112,19 +122,63 @@ jobs:
             echo "::error::APK is signed with the Android debug key"
             exit 1
           fi
-          ls -lh "$APK"
-          echo "bundled scripts in APK: $(unzip -l "$APK" | grep -c 'assets/library/.*\.zip')"
-          unzip -p "$APK" assets/library/index.json | head -c 200
+          SIZE=$(stat -c %s "$APK")
+          echo "apk size: $SIZE bytes"
+          if [ "$SIZE" -gt 52428800 ]; then
+            echo "::error::APK is $SIZE bytes — the 50 MB budget is breached"
+            exit 1
+          fi
+          # No skin archives may ride along: the catalog is the only library file in the APK.
+          unzip -l "$APK" | grep 'assets/library/' > /tmp/lib.txt || true
+          cat /tmp/lib.txt
+          test "$(grep -c 'assets/library/index.json' /tmp/lib.txt)" = "1"
+          test "$(grep -c '\.zip' /tmp/lib.txt || true)" = "0"
+          unzip -p "$APK" assets/library/index.json | head -c 120
           echo
-          echo "release APK carries a non-debug signing certificate"
+          echo "release APK carries a non-debug certificate and sits inside the size budget"
 
       - name: Prepare release APK
         run: |-
           set -euo pipefail
-          VNAME="${{ github.event.inputs.vname || '2.0.0' }}"
+          VNAME="${{ github.event.inputs.vname || '3.0.0' }}"
           SRC="$(ls app/build/outputs/apk/release/*.apk | head -1)"
           cp "$SRC" "shura-script-v${VNAME}.apk"
           ls -lh "shura-script-v${VNAME}.apk"
+
+      # Restoring the library needs the 2 GB of skin archives, which are not in git.
+      # They are mirrored into a build-lib directory when the catalog changes (see scripts/).
+      - name: Stage library segments
+        run: |-
+          set -euo pipefail
+          mkdir -p "$LIBRARY_DIR"
+          SRC="build-lib"
+          if [ -d "$SRC" ]; then
+            cp "$SRC"/seg_* "$LIBRARY_DIR"/ 2>/dev/null || true
+            cp "$SRC"/index.json "$LIBRARY_DIR"/ 2>/dev/null || true
+          fi
+          ls -1 "$LIBRARY_DIR" | wc -l
+          du -sh "$LIBRARY_DIR" || true
+
+      - name: Publish library segments
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_library }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |-
+          set -euo pipefail
+          COUNT=$(ls "$LIBRARY_DIR"/seg_* 2>/dev/null | wc -l)
+          if [ "$COUNT" -lt 1 ]; then
+            echo "::error::no segments staged — nothing to publish"
+            exit 1
+          fi
+          if ! gh release view "$LIBRARY_TAG" >/dev/null 2>&1; then
+            gh release create "$LIBRARY_TAG" --title "Library ${GITHUB_RUN_NUMBER}" \
+              --notes "Skin script segments for build ${GITHUB_SHA} (catalog ${COUNT} parts)."
+          fi
+          for f in "$LIBRARY_DIR"/seg_*; do
+            gh release upload "$LIBRARY_TAG" "$f" --clobber
+            echo "uploaded $(basename "$f") $(stat -c %s "$f")"
+          done
+          echo "::notice::library base = https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_TAG}/"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -138,10 +192,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |-
           set -euo pipefail
-          VNAME="${{ github.event.inputs.vname || '2.0.0' }}"
+          VNAME="${{ github.event.inputs.vname || '3.0.0' }}"
           TAG="v${VNAME}"
           APK="shura-script-v${VNAME}.apk"
-          NOTES="Shura Script ${TAG} — skin script library bundled in the app, plus ZIP/folder import. Install/restore through Shizuku into Mobile Legends' dragon2017/assets."
+          NOTES=$(printf 'Shura Script %s\n\nSkin archives are fetched on demand from the %s release, so the APK stays under 50 MB. Install/restore still goes through Shizuku into Mobile Legends dragon2017/assets.' "$TAG" "$LIBRARY_TAG")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else

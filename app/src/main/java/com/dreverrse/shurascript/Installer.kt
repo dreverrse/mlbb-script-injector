@@ -37,6 +37,12 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
 
     fun detectAssets(svc: IFileService): String? = svc.listMlbbAssetsDirs().firstOrNull()
 
+    /** Every script id that currently has deployed files, whoever installed it. */
+    fun installedIds(): List<String> =
+        File(ctx.filesDir, "installs").listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(".json") }
+            .map { it.name.removeSuffix(".json") }
+
     fun install(script: SkinScript, svc: IFileService, assetsDir: String, onLog: (String) -> Unit): Boolean {
         val content = store.contentDir(script)
         val files = content.walkTopDown()
@@ -145,5 +151,30 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         store.installManifest(script.id).delete()
         onLog("Restore ${script.name}: $restored dikembalikan, $deleted dihapus, $failed gagal")
         return failed == 0
+    }
+
+    /**
+     * Restores everything currently deployed and clears extracted content, so the next install
+     * starts from a known-clean game and a known-clean cache. Backups are removed per script.
+     */
+    fun resetGame(svc: IFileService, assetsDir: String, onLog: (String) -> Unit): Boolean {
+        val ids = installedIds()
+        if (ids.isEmpty()) {
+            onLog("Tidak ada script terpasang")
+        }
+        var allOk = true
+        for (id in ids) {
+            val entries = loadManifest(id)
+            if (entries.isEmpty()) {
+                store.installManifest(id).delete()
+                continue
+            }
+            val script = SkinScript(id, id, File(ctx.filesDir, "scripts/$id"), 0, installed = true)
+            allOk = restore(script, svc, assetsDir, onLog) && allOk
+            File(ctx.filesDir, "scripts/$id").deleteRecursively()
+        }
+        store.clearDownloads()
+        onLog("Reset selesai — aset game kembali seperti semula")
+        return allOk
     }
 }

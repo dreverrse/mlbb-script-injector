@@ -24,6 +24,7 @@ object ShizukuBridge {
     )
 
     private const val REQUEST_CODE = 4242
+    private const val BIND_WAIT_MS = 6_000L
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state
@@ -86,6 +87,7 @@ object ShizukuBridge {
         return true
     }
 
+    @Synchronized
     private fun bind() {
         val ctx = appCtx ?: return
         if (_state.value.bound) return
@@ -99,6 +101,23 @@ object ShizukuBridge {
             .version(1)
         args = userService
         runCatching { Shizuku.bindUserService(userService, connection) }
+    }
+
+    /**
+     * Refreshes, binds if needed and blocks until the service is usable (or the wait expires).
+     * Callers on any thread get null instead of racing an unbound service.
+     */
+    fun await(): State {
+        refresh()
+        val deadline = System.currentTimeMillis() + BIND_WAIT_MS
+        var s = _state.value
+        while (s.service == null && System.currentTimeMillis() < deadline) {
+            if (!s.granted) return s
+            if (!s.bound) bind()
+            Thread.sleep(120)
+            s = _state.value
+        }
+        return s
     }
 
     fun unbind() {

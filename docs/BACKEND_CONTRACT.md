@@ -1,0 +1,108 @@
+# Shura Script — backend contract (for the UI)
+
+This repository is the **backend only**. Everything that talks to Shizuku, the network and the
+disk lives here; the screens are meant to be built by agy. The reference Compose UI in
+`MainActivity.kt` is a thin demo client and may be deleted the moment agy's activity takes over.
+
+## What the backend guarantees
+
+| Concern | Owner | Where |
+|---|---|---|
+| Catalog of every skin script (155 scripts, 74 heroes, ~2.0 GB) | backend | `assets/library/index.json`, `ScriptStore` |
+| Fetching a script archive on demand (HTTP range over segments, SHA-256 verified) | backend | `OtaLibrary` |
+| Importing a ZIP or folder the user picked | backend | `ScriptStore.importZip/importFolder` |
+| Backup + deploy into MLBB via Shizuku | backend | `Installer` |
+| Restore / reset the game's assets | backend | `Installer.restore/resetGame` |
+| Picking the one "best" script per hero | backend | `HeroPriority` |
+| Rendering | **agy** | not here |
+
+The APK deliberately carries **no skin archives**: the index is ~45 KB and each script is a byte
+range inside one of 56 segment files published as release assets. The APK must stay under 50 MB
+and CI fails the build if it does not.
+
+## Entry point
+
+```kotlin
+val api = Shura.get(context)     // singleton, safe from any Activity
+```
+
+`ShuraApi` is the whole surface. Screens should not touch `ScriptStore`, `Installer`,
+`OtaLibrary` or `ShizukuBridge` directly — those classes can change.
+
+### Reading state
+
+```kotlin
+api.shelf()            // List<SkinScript> — one best pick per hero (default screen)
+api.catalog(query, hero) // List<SkinScript> — the full library, filtered
+api.heroes()           // List<Pair<String, Int>> — (hero, script count) in pick-rate order
+api.installedIds()     // Set<String>
+api.summary()          // "155 script · 74 hero · 1966 MB di server" — subtitle under the title
+api.storageUsed()      // bytes cached/extracted on the device
+api.apkSize()          // bytes — for a storage card
+api.shizuku           // ShizukuBridge.State (available/granted/bound/service)
+```
+
+`SkinScript` (the row model for the UI):
+
+| field | meaning |
+|---|---|
+| `id` | stable id, use it as the list key and for every action |
+| `name` | skin name, e.g. `"Collector"`, `"Soul Vessel"` |
+| `hero` | hero name, Title Case, e.g. `"Aamon"` |
+| `fileCount` | number of files the script deploys |
+| `sizeBytes` | archive size (what the download costs) |
+| `installed` | currently deployed into the game |
+| `ready` | content already extracted on disk (otherwise Install will download first) |
+| `builtin` | comes from the catalog (vs. a user import) |
+| `password` | non-blank when the archive is password-protected — show it, the ZIP needs it |
+
+### Actions (all blocking — call them from a background dispatcher)
+
+```kotlin
+api.install(script) { line -> /* progress/toast line */ }   // -> Boolean
+api.restore(script) { line -> }                              // -> Boolean
+api.resetAll { line -> }                                     // restores every installed script
+api.delete(id)                                               // drops content + backups
+api.importZip(uri, displayName)                              // -> Result<SkinScript>
+api.importFolder(treeUri)                                    // -> Result<SkinScript>
+api.clearCache()                                             // frees downloaded segments
+api.requestShizuku(); api.refreshShizuku(); api.openShizukuManager()
+```
+
+`install` already handles the whole chain: download segment range → verify SHA-256 → unpack →
+find the archive root → back up the game's originals → write through Shizuku. The `onLog`
+callback fires on the calling thread; hop to main before touching UI state.
+
+### Shizuku gate
+
+Show the Shizuku card while `!api.shizuku.bound`:
+
+- `available == false` → Shizuku isn't running → button opens the Shizuku app (`openShizukuManager`).
+- `available && !granted` → button calls `requestShizuku()`; the result lands in the flow.
+- `granted && !bound` → transient; the backend rebinds on its own.
+- `bound` → Install is live.
+
+## Compose state flow (suggested)
+
+```kotlin
+val api = remember { Shura.get(context) }
+val shizuku by ShizukuBridge.state.collectAsState()
+var rows by remember { mutableStateOf(emptyList<SkinScript>()) }
+LaunchedEffect(Unit) { rows = withContext(Dispatchers.IO) { api.shelf() } }
+```
+
+Refresh `rows` after every successful action (install flips `installed`/`ready`).
+
+## Design tokens the demo uses (free to replace)
+
+Dark shell `#0B0D12`, card `#141922`, accent `#7C5CFF`, success `#3DDC97`, warning `#FFC857`,
+danger `#E5544B`, muted text `#9AA4B2`. Two tabs: **Pilihan** (shelf) and **Semua** (catalog),
+a search field, and a bottom bar with storage used + `Reset game`.
+
+## Things a new UI must not do
+
+- Do **not** bundle skin archives into assets. `CatalogAssetTest` and the CI size gate exist to
+  stop that: the APK must stay under 50 MB.
+- Do **not** call `Installer` with a hand-built `SkinScript`; get it from `api.shelf()/catalog()`.
+- Do **not** run install/restore on the main thread — Shizuku calls and network range reads block.
+- Do **not** assume `Shelf` has every script: the full catalog is `api.catalog()`.
