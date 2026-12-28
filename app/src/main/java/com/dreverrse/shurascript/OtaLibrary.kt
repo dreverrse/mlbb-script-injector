@@ -111,33 +111,79 @@ object OtaLibrary {
 
     private fun mutableChunk(size: Int): ByteArray = ByteArray(size.coerceIn(1, 4 * 1024 * 1024))
 
-    private fun httpRange(segment: String, offset: Long, length: Long): ByteArray? {
-        val url = URL(baseUrl() + segment)
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 20_000
-            readTimeout = 60_000
-            setRequestProperty("Range", "bytes=$offset-${offset + length - 1}")
-            setRequestProperty("Accept-Encoding", "identity")
-            instanceFollowRedirects = true
-        }
-        return try {
-            val code = conn.responseCode
-            if (code !in 200..299) return null
-            conn.inputStream.use { input ->
-                val buf = ByteArray(length.toInt())
-                var read = 0
-                while (read < buf.size) {
-                    val n = input.read(buf, read, buf.size - read)
-                    if (n < 0) break
-                    read += n
-                }
-                if (read != buf.size) null else buf
+    /**
+     * Opens an HTTP connection following 301/302/303/307/308 redirects explicitly so custom
+     * headers (especially `Range` across GitHub Releases -> CDN host redirects) are preserved.
+     */
+    private fun openWithRedirects(
+        startUrl: String,
+        rangeHeader: String? = null,
+        readTimeoutMs: Int = 60_000,
+    ): HttpURLConnection? {
+        var current = startUrl
+        for (hop in 0 until 6) {
+            val conn = (URL(current).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20_000
+                readTimeout = readTimeoutMs
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "ShuraScript/3.0")
+                setRequestProperty("Accept-Encoding", "identity")
+                if (rangeHeader != null) setRequestProperty("Range", rangeHeader)
             }
-        } catch (e: IOException) {
-            null
-        } finally {
-            conn.disconnect()
+            val code = conn.responseCode
+            if (code in setOf(301, 302, 303, 307, 308)) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) return null
+                current = URL(URL(current), loc).toString()
+                continue
+            }
+            return conn
         }
+        return null
+    }
+
+    private fun httpRange(segment: String, offset: Long, length: Long): ByteArray? {
+        val range = "bytes=$offset-${offset + length - 1}"
+        val url = baseUrl() + segment
+        for (attempt in 0 until 3) {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = openWithRedirects(url, rangeHeader = range, readTimeoutMs = 60_000) ?: continue
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    conn.disconnect()
+                    if (code in 400..499 && code != 429) return null
+                    continue
+                }
+                val result = conn.inputStream.use { input ->
+                    // If a mirror ignored Range and returned 200 OK from byte 0, skip to offset first.
+                    if (code == 200 && offset > 0L) {
+                        var toSkip = offset
+                        val sink = ByteArray(16 * 1024)
+                        while (toSkip > 0L) {
+                            val n = input.read(sink, 0, minOf(sink.size.toLong(), toSkip).toInt())
+                            if (n < 0) return@use null
+                            toSkip -= n
+                        }
+                    }
+                    val buf = ByteArray(length.toInt())
+                    var read = 0
+                    while (read < buf.size) {
+                        val n = input.read(buf, read, buf.size - read)
+                        if (n < 0) break
+                        read += n
+                    }
+                    if (read == buf.size) buf else null
+                }
+                if (result != null) return result
+            } catch (_: IOException) {
+                if (attempt < 2) runCatching { Thread.sleep(350L * (attempt + 1)) }
+            } finally {
+                conn?.disconnect()
+            }
+        }
+        return null
     }
 
     /**
@@ -148,11 +194,9 @@ object OtaLibrary {
         val dest = File(cacheDir(ctx), segment)
         if (dest.isFile && dest.length() > 0) return dest
         val tmp = File(cacheDir(ctx), "$segment.part")
-        val conn = (URL(baseUrl() + segment).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 20_000
-            readTimeout = 120_000
-        }
+        var conn: HttpURLConnection? = null
         return try {
+            conn = openWithRedirects(baseUrl() + segment, readTimeoutMs = 120_000) ?: return null
             if (conn.responseCode !in 200..299) return null
             val total = conn.contentLengthLong
             var done = 0L
@@ -176,7 +220,7 @@ object OtaLibrary {
             tmp.delete()
             null
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 

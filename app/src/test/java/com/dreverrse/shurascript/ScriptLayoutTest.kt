@@ -56,6 +56,28 @@ class ScriptLayoutTest {
     }
 
     @Test
+    fun deployPlanKeepsSourceUnchangedWhileRemappingDestination() {
+        val paths = listOf(
+            "Default - Chou Kof/Art/android/h/hero_kongfu.unity3d",
+            "Default - Chou Kof/Audio/android/sfx.bnk",
+        )
+        val root = ScriptLayout.detectRoot(paths)
+        val starlightPlan = ScriptLayout.deployPlan(paths, root, "starlight")
+        assertEquals(
+            listOf(
+                "Art/android/h/hero_kongfu.unity3d" to "Art/android/h/hero_kongfu_starlight.unity3d",
+                "Audio/android/sfx.bnk" to "Audio/android/sfx_starlight.bnk",
+            ),
+            starlightPlan,
+        )
+        // Every source pair element must still resolve back to an existing archive file.
+        assertEquals(paths, starlightPlan.map { (src, _) -> root + src })
+
+        val basicPlan = ScriptLayout.deployPlan(paths, root, "basic")
+        assertEquals(basicPlan.map { it.first }, basicPlan.map { it.second })
+    }
+
+    @Test
     fun unsafePathsAreRejected() {
         assertNull(ScriptLayout.normalize("../escape.unity3d"))
         assertNull(ScriptLayout.normalize("/system/x"))

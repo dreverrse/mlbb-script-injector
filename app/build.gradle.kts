@@ -27,7 +27,7 @@ android {
         // Library segments live in a GitHub release (or any static host). Override at build time:
         // -PlibraryBase=https://host/path/  (must end with a slash).
         val libraryBase = (project.findProperty("libraryBase") as String?)
-            ?: "https://github.com/dreverrse/mlbb-script-injector/releases/download/library-v3/"
+            ?: "https://github.com/dreverrse/mlbb-script-injector/releases/download/library/"
         buildConfigField("String", "LIBRARY_BASE_URL", "\"$libraryBase\"")
     }
 

@@ -67,6 +67,16 @@ object ScriptLayout {
         return paths.map { remapName(it, token) }
     }
 
+    /**
+     * Pairs each source path (relative to [root], matching the real extracted file on disk)
+     * with its destination path under MLBB's assets folder (remapped when [slot] != basic).
+     */
+    fun deployPlan(paths: List<String>, root: String, slot: String): List<Pair<String, String>> {
+        val sources = deployPaths(paths, root)
+        val dests = remapForSlot(sources, slot)
+        return sources.zip(dests)
+    }
+
     /** Insert `_$token` before the final extension of a path's file name (directory kept). */
     private fun remapName(path: String, token: String): String {
         val slash = path.lastIndexOf('/')

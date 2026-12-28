@@ -150,15 +150,24 @@ class ShuraApi(private val ctx: Context) {
      */
     fun safetyReport(script: SkinScript): ScriptSafety.Report {
         val content = store.contentDir(script)
-        val files = if (content.isDirectory) {
-            content.walkTopDown().filter { it.isFile }
+        if (content.isDirectory) {
+            val files = content.walkTopDown().filter { it.isFile }
                 .map { it.relativeTo(content).path.replace('\\', '/') }.toList()
-        } else {
-            // Not extracted yet: judge by the catalog entry's declared shape.
-            val entry = store.builtinIndex().entry(script.id)
-            listOfNotNull(entry?.zip)
+            if (files.isNotEmpty()) return ScriptSafety.scan(files)
         }
-        return ScriptSafety.scan(files)
+        // Built-in catalog entries not yet downloaded are SHA-256 verified and scanned file-by-file
+        // upon extraction inside deploy(); avoid falsely flagging the ".zip" metadata label.
+        val entry = store.builtinIndex().entry(script.id)
+        if (entry != null) {
+            return ScriptSafety.Report(
+                files = entry.fileCount,
+                risky = emptyList(),
+                unknownExtension = emptyList(),
+                risk = ScriptSafety.Risk.LOW,
+                cosmeticOnly = true,
+            )
+        }
+        return ScriptSafety.scan(emptyList())
     }
 
     fun restore(script: SkinScript, onLog: (String) -> Unit): Boolean {

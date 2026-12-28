@@ -137,7 +137,7 @@ class ScriptStore(private val ctx: Context) {
                     val rel = ScriptLayout.normalize(e.name)
                     if (rel != null) {
                         val out = File(content, rel)
-                        if (out.canonicalPath.startsWith(content.canonicalPath)) {
+                        if (out.canonicalPath.startsWith(content.canonicalPath + File.separator)) {
                             out.parentFile?.mkdirs()
                             out.outputStream().use { zip.copyTo(it) }
                             count++
@@ -191,7 +191,7 @@ class ScriptStore(private val ctx: Context) {
                         val rel = ScriptLayout.normalize(entry.name)
                         if (rel != null) {
                             val out = File(content, rel)
-                            if (out.canonicalPath.startsWith(content.canonicalPath)) {
+                            if (out.canonicalPath.startsWith(content.canonicalPath + File.separator)) {
                                 out.parentFile?.mkdirs()
                                 out.outputStream().use { zip.copyTo(it) }
                                 count++

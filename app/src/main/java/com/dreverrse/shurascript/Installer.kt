@@ -65,31 +65,30 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         }
 
         val root = ScriptLayout.detectRoot(files)
-        // Non-basic slots get the archive's asset names remapped onto that skin variant, so the
-        // owned skin (e.g. Starlight) renders the script's look instead of the default.
-        val deploy = ScriptLayout.remapForSlot(ScriptLayout.deployPaths(files, root), slot)
-        if (deploy.isEmpty()) {
+        // Pair each real extracted source path with its destination path (remapped for non-basic slots)
+        // so File(content, root + srcRel) always points to the unpacked file on disk.
+        val plan = ScriptLayout.deployPlan(files, root, slot)
+        if (plan.isEmpty()) {
             onLog("Tidak ada file yang bisa dipetakan ke assets")
             return false
         }
 
         val manifest = loadManifest(script.id)
         val backupRoot = store.backupDir(script.id)
-        onLog("Install ${script.name} → slot ${SkinSlots.normalize(slot)}: ${deploy.size} file -> $assetsDir")
+        onLog("Install ${script.name} → slot ${SkinSlots.normalize(slot)}: ${plan.size} file -> $assetsDir")
 
         var written = 0
         var backedUp = 0
         var failed = 0
 
-        for (rel in deploy) {
-            // rel is relative to the archive's content root; the file on disk keeps that root.
-            val src = File(content, root + rel)
-            val dest = "$assetsDir/$rel"
-            val existing = manifest.firstOrNull { it.rel == rel }
+        for ((srcRel, destRel) in plan) {
+            val src = File(content, root + srcRel)
+            val dest = "$assetsDir/$destRel"
+            val existing = manifest.firstOrNull { it.rel == destRel }
             var hadBackup = existing?.hadBackup ?: false
 
             if (existing == null && svc.exists(dest)) {
-                val backupFile = File(backupRoot, rel)
+                val backupFile = File(backupRoot, destRel)
                 backupFile.parentFile?.mkdirs()
                 val ok = runCatching {
                     svc.openFileForRead(dest).use { pfd ->
@@ -103,7 +102,7 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
                     hadBackup = true
                     backedUp++
                 } else {
-                    onLog("Gagal backup: $rel")
+                    onLog("Gagal backup: $destRel")
                 }
             }
 
@@ -115,20 +114,22 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
 
             if (ok) written++ else {
                 failed++
-                onLog("Gagal tulis: $rel")
+                onLog("Gagal tulis: $destRel")
             }
 
-            if (existing == null) manifest.add(Entry(rel, hadBackup))
-            else manifest[manifest.indexOf(existing)] = Entry(rel, hadBackup)
+            if (existing == null) manifest.add(Entry(destRel, hadBackup))
+            else manifest[manifest.indexOf(existing)] = Entry(destRel, hadBackup)
         }
 
-        saveManifest(script.id, manifest)
-        store.installSlot(script.id).apply {
-            parentFile?.mkdirs()
-            writeText(SkinSlots.normalize(slot))
+        if (written > 0) {
+            saveManifest(script.id, manifest)
+            store.installSlot(script.id).apply {
+                parentFile?.mkdirs()
+                writeText(SkinSlots.normalize(slot))
+            }
         }
         onLog("Selesai: $written ditulis, $backedUp dibackup, $failed gagal. Restart MLBB.")
-        return failed == 0
+        return written > 0 && failed == 0
     }
 
     fun restore(script: SkinScript, svc: IFileService, assetsDir: String, onLog: (String) -> Unit): Boolean {
