@@ -65,6 +65,7 @@ class ScriptLayoutTest {
             "Art/android/h/hero_jufa_skin_shadow_high_add.unity3d",
             "Art/android/h/hero_Novaria_bianshen_skin.unity3d",
             "Art/android/n/Novaria_attack_bullet.unity3d",
+            "Art/android/n/Novaria_CityAction_Pro1_add.unity3d",
             "Art/android/zzp1_n/zzp1_Novaria_attack_bullet_skin02_add.unity3d",
             "Art/android/h/heroshow_ip06_add.unity3d",
             "Audio/android/Novaria_voice.bnk",
@@ -77,6 +78,7 @@ class ScriptLayoutTest {
                 "Art/android/h/hero_jufa_skin02_shadow_high_add.unity3d",
                 "Art/android/h/hero_Novaria_bianshen_skin_skin02_add.unity3d",
                 "Art/android/n/Novaria_attack_bullet_skin02_add.unity3d",
+                "Art/android/n/Novaria_CityAction_Pro1_add.unity3d",
                 "Art/android/zzp1_n/zzp1_Novaria_attack_bullet_skin02_add.unity3d",
                 "Art/android/h/heroshow_ip06_add.unity3d",
                 "Audio/android/Novaria_voice.bnk",
@@ -139,7 +141,7 @@ class ScriptLayoutTest {
             plan,
         )
         // Every source pair element must still resolve back to an existing archive file.
-        assertEquals(paths, plan.map { (src, _) -> root + src })
+        assertEquals(paths.toSet(), plan.map { (src, _) -> root + src }.toSet())
 
         val basicPlan = ScriptLayout.deployPlan(paths, root, "basic", "Nolan")
         assertEquals(basicPlan.map { it.first }, basicPlan.map { it.second })

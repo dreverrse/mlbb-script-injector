@@ -140,14 +140,15 @@ object ScriptLayout {
             val mods = m.groupValues[2]
             return if (head.endsWith("_bianshen")) {
                 // Transform models keep their own `_skin` token for skins 02+, and swap it for 01.
-                if (ordinal == 1) "$dir${head}_${tag}_add.unity3d"
-                else "$dir${head}_skin_${tag}_add.unity3d"
+                if (ordinal == 1) "$dir${head}_${tag}${mods}_add.unity3d"
+                else "$dir${head}_skin_${tag}${mods}_add.unity3d"
             } else "$dir${head}_${tag}${mods}_add.unity3d"
         }
         if (stem.startsWith("heroshow_")) return path
         if (ordinal == 1) return path
-        val repointed = SKIN_TAG.replace(stem) { "_$tag" }
-        return if (repointed == stem) "$dir${stem}_${tag}_add.unity3d"
-        else "$dir$repointed.unity3d"
+        if (SKIN_TAG.containsMatchIn(stem)) return "$dir${SKIN_TAG.replace(stem) { "_$tag" }}.unity3d"
+        // Bundles that already carry their own `_add` are not per-skin variants; leave them.
+        if (stem.endsWith("_add")) return path
+        return "$dir${stem}_${tag}_add.unity3d"
     }
 }
