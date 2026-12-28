@@ -39,9 +39,10 @@ class SegmentRangeTest {
         val tail = blob(segSize - 10, 10)
         assertEquals(segSize - 1, OtaLibrary.rangeFor(tail, segSize, 0L, want = 64L).last)
 
-        // An archive claiming more bytes than the segment holds is clamped, not trusted.
-        val over = blob(100L, segSize)
-        assertEquals(segSize - 1, OtaLibrary.rangeFor(over, segSize, 0L, 128L).last)
+        // An archive claiming more bytes than the segment holds is clamped to the byte that is
+        // still readable, so a bad catalog can never trigger an out-of-range request.
+        val over = blob(100L, 2 * segSize)
+        assertEquals(segSize - 1, OtaLibrary.rangeFor(over, segSize, 0L, 3L * segSize).last)
     }
 
     @Test
