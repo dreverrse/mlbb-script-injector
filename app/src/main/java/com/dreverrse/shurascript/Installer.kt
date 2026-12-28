@@ -51,7 +51,7 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         slot: String = SkinSlots.BASIC,
     ): Boolean {
         if (!SkinSlots.isSupported(slot)) {
-            onLog("Slot '$slot' belum didukung backend — hanya basic")
+            onLog("Slot '$slot' tidak dikenal — pakai basic/elite/special/starlight")
             return false
         }
         val content = store.contentDir(script)
@@ -65,7 +65,9 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         }
 
         val root = ScriptLayout.detectRoot(files)
-        val deploy = ScriptLayout.deployPaths(files, root)
+        // Non-basic slots get the archive's asset names remapped onto that skin variant, so the
+        // owned skin (e.g. Starlight) renders the script's look instead of the default.
+        val deploy = ScriptLayout.remapForSlot(ScriptLayout.deployPaths(files, root), slot)
         if (deploy.isEmpty()) {
             onLog("Tidak ada file yang bisa dipetakan ke assets")
             return false
@@ -73,7 +75,7 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
 
         val manifest = loadManifest(script.id)
         val backupRoot = store.backupDir(script.id)
-        onLog("Install ${script.name}: ${deploy.size} file -> $assetsDir")
+        onLog("Install ${script.name} → slot ${SkinSlots.normalize(slot)}: ${deploy.size} file -> $assetsDir")
 
         var written = 0
         var backedUp = 0

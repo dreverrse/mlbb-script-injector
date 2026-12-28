@@ -91,8 +91,8 @@ api.shizuku           // ShizukuBridge.State (available/granted/bound/service)
 | `ready` | content already extracted on disk (otherwise Install will download first) |
 | `builtin` | comes from the catalog (vs. a user import) |
 | `password` | non-blank when the archive is password-protected — show it, the ZIP needs it |
-| `defaultSourceSlot` | slot this archive replaces, `"basic"` for the whole library |
-| `supportedSourceSlots` | slots the backend can deploy it onto — `["basic"]` |
+| `defaultSourceSlot` | slot this archive replaces by default, `"basic"` for the whole library |
+| `supportedSourceSlots` | slots the backend can deploy it onto — all of `basic/elite/special/starlight` |
 
 ### Actions (all blocking — call them from a background dispatcher)
 
@@ -118,16 +118,16 @@ implements that contract, and it is honest about what it can do:
 
 | call | behaviour |
 |---|---|
-| `api.replaceSlots(hero)` | `List<HeroReplaceSlot>` — every known slot (`basic`, `elite`, `special`, `starlight`) with `supported` set from the catalog |
-| `api.replace(slotId, target) { log }` | restores anything else deployed on that hero, then deploys `target` onto `slotId`; returns `false` for an unsupported slot |
+| `api.replaceSlots(hero)` | `List<HeroReplaceSlot>` — every known slot (`basic`, `elite`, `special`, `starlight`), all `supported = true` |
+| `api.replace(slotId, target) { log }` | restores anything else deployed on that hero, then deploys `target` onto `slotId`; returns `false` for an unknown slot |
 | `api.restoreHero(hero) { log }` | restores every active script of that hero back to the game's assets |
 | `api.activeReplacements()` | `Map<heroLowercase, Pair<slotId, scriptId>>` — what is deployed right now |
 
-Only **`basic`** is supported: every archive in this library writes the hero's base asset paths,
-and there is no asset/ID remapping behind `elite`/`special`/`starlight`. Those slots are
-returned with `supported = false` so the UI can show them as planned; `replace()` refuses them
-with a log line instead of silently writing files to the wrong place. Each catalog row carries
-`"replaces": "basic"`, and the CI catalog gate rejects anything else.
+**Every slot is deployable.** Archives ship with the hero's base asset paths; when a script is
+replaced onto a non-basic slot the backend remaps its asset names onto that skin variant
+(`ScriptLayout.remapForSlot`), so e.g. the owned **Starlight** skin renders the deployed script's
+look instead of the default. Each catalog row carries `"replaces": "basic"` as the archive's
+default target, and `supportedSlots` defaults to all four slots.
 
 The slot a script was deployed onto is persisted next to its manifest
 (`filesDir/installs/<id>.slot`); `activeReplacements()` reads it back, and restore/reset delete it.

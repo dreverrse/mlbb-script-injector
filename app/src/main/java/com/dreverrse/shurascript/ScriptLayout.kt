@@ -52,4 +52,28 @@ object ScriptLayout {
             .map { it.removePrefix(root) }
             .filter { it.isNotEmpty() }
             .sorted()
+
+    /**
+     * Remap deploy paths onto the skin variant for [slot]. The base slot keeps the archive's own
+     * names; other slots get the skin token appended before the file extension so the mod's assets
+     * land on that variant — e.g. `Art/android/h/hero_kongfu_skin.unity3d` becomes
+     * `Art/android/h/hero_kongfu_skin_starlight.unity3d` for the Starlight slot.
+     */
+    fun remapForSlot(paths: List<String>, slot: String): List<String> {
+        val s = SkinSlots.normalize(slot)
+        if (s == SkinSlots.BASIC) return paths
+        val token = SkinSlots.skinCode(s)
+        if (token.isBlank()) return paths
+        return paths.map { remapName(it, token) }
+    }
+
+    /** Insert `_$token` before the final extension of a path's file name (directory kept). */
+    private fun remapName(path: String, token: String): String {
+        val slash = path.lastIndexOf('/')
+        val dir = if (slash >= 0) path.substring(0, slash + 1) else ""
+        val name = if (slash >= 0) path.substring(slash + 1) else path
+        val dot = name.lastIndexOf('.')
+        return if (dot > 0) "$dir${name.substring(0, dot)}_$token${name.substring(dot)}"
+        else "$dir${name}_$token"
+    }
 }

@@ -21,8 +21,8 @@ data class SkinScript(
     val password: String = "",
     /** MLBB base slot this archive replaces by default (docs/FRONTEND_TO_BACKEND.md). */
     val defaultSourceSlot: String = SkinSlots.BASIC,
-    /** Slots the backend can deploy this archive onto; only "basic" for this library. */
-    val supportedSourceSlots: List<String> = listOf(SkinSlots.BASIC),
+    /** Slots the backend can deploy this archive onto; every known slot (non-basic remaps assets). */
+    val supportedSourceSlots: List<String> = SkinSlots.allSlots(),
     /** What kind of script this is: skin / button / walkanim / effect / emote / map. */
     val scriptType: String = "skin",
 )
@@ -288,8 +288,8 @@ data class BuiltinEntry(
     val blob: SegmentBlob? = null,
     /** MLBB base slot this archive replaces (catalog field `replaces`, defaults to "basic"). */
     val replaces: String = SkinSlots.BASIC,
-    /** Slots the backend can deploy onto; catalog field `supportedSlots`. */
-    val supportedSlots: List<String> = listOf(SkinSlots.BASIC),
+    /** Slots the backend can deploy onto; catalog field `supportedSlots`, defaults to all slots. */
+    val supportedSlots: List<String> = SkinSlots.allSlots(),
     /** Optional MLBB skin id for asset remapping (catalog field `skinId`). */
     val skinId: String = "",
     /** Script category (catalog field `type`): skin / button / walkanim / effect / emote / map. */
@@ -354,9 +354,9 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
             return BuiltinIndex(out)
         }
 
-        /** Catalog `supportedSlots` (array) or fall back to the default slot of the entry. */
+        /** Catalog `supportedSlots` (array), or every slot when the row omits it. */
         private fun parseSlots(o: JSONObject, replaces: String): List<String> {
-            val arr = o.optJSONArray("supportedSlots") ?: return listOf(replaces)
+            val arr = o.optJSONArray("supportedSlots") ?: return SkinSlots.allSlots()
             val out = (0 until arr.length())
                 .map { SkinSlots.normalize(arr.optString(it)) }
                 .filter { it.isNotBlank() && SkinSlots.isSupported(it) }

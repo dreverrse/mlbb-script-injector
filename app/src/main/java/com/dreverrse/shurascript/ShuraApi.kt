@@ -60,7 +60,7 @@ class ShuraApi(private val ctx: Context) {
     fun replace(sourceSlotId: String, target: SkinScript, onLog: (String) -> Unit): Boolean {
         val slot = SkinSlots.normalize(sourceSlotId)
         if (!SkinSlots.isSupported(slot)) {
-            onLog("Slot '$sourceSlotId' belum didukung backend — hanya basic yang bisa di-deploy.")
+            onLog("Slot '$sourceSlotId' tidak dikenal — pakai basic/elite/special/starlight.")
             return false
         }
         val others = installedForHero(target.hero).filter { it.id != target.id }

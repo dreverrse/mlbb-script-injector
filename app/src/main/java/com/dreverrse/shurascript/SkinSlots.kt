@@ -8,7 +8,7 @@ package com.dreverrse.shurascript
 data class HeroReplaceSlot(
     val id: String,
     val label: String,
-    /** MLBB skin id used for asset remapping, when the catalog knows it. */
+    /** Remap token for the skin variant, used when the backend rewrites asset names. */
     val skinCode: String = "",
     val supported: Boolean = true,
 )
@@ -16,9 +16,10 @@ data class HeroReplaceSlot(
 /**
  * Slot arithmetic for the Replace contract (docs/FRONTEND_TO_BACKEND.md).
  *
- * Every archive in this library writes the hero's base asset paths, so "basic" is the only slot the
- * backend can really deploy. The other slots are still advertised (with supported = false) so the UI
- * can show them as planned instead of inventing them on its own.
+ * Every archive in this library writes the hero's base asset paths, so a script deployed onto a
+ * non-basic slot is remapped (see [ScriptLayout.remapForSlot]) onto that skin variant: the owned
+ * Starlight skin, for example, renders the deployed script's assets instead of the default look.
+ * All four slots are therefore deployable; [isSupported] is true for every known slot.
  */
 object SkinSlots {
 
@@ -30,6 +31,14 @@ object SkinSlots {
         "elite" to "Elite",
         "special" to "Special",
         "starlight" to "Starlight",
+    )
+
+    /** Remap token per slot: appended to asset bundle names so the mod lands on that variant. */
+    private val SKIN_CODES = linkedMapOf(
+        BASIC to "",
+        "elite" to "elite",
+        "special" to "special",
+        "starlight" to "starlight",
     )
 
     private val ALIASES = mapOf(
@@ -46,19 +55,30 @@ object SkinSlots {
         return ALIASES[key] ?: key
     }
 
-    /** True when the backend can actually deploy a script onto this slot. */
-    fun isSupported(slot: String): Boolean = normalize(slot) == BASIC
+    /** All known slot ids, in display order — the slots an archive may be deployed onto. */
+    fun allSlots(): List<String> = LABELS.keys.toList()
 
-    /** Slots advertised for [hero]: every known slot, with `supported` reflecting the catalog. */
+    /**
+     * True when the backend can deploy a script onto this slot. Every known slot is deployable:
+     * non-basic slots get the archive's asset names remapped onto the matching skin variant.
+     */
+    fun isSupported(slot: String): Boolean = normalize(slot) in LABELS
+
+    /** Remap token for [slot] ("" for the base slot); unknown slots fall back to their own id. */
+    fun skinCode(slot: String): String {
+        val s = normalize(slot)
+        return SKIN_CODES[s] ?: s
+    }
+
+    /** Slots advertised for [hero]: every known slot, deployable whenever the hero has scripts. */
     fun slotsFor(hero: String, entries: List<BuiltinEntry>): List<HeroReplaceSlot> {
         val owned = entries.filter { it.hero.equals(hero.trim(), ignoreCase = true) }
         return LABELS.map { (id, label) ->
-            val carrier = owned.firstOrNull { e -> id in e.supportedSlots.map(::normalize) }
             HeroReplaceSlot(
                 id = id,
                 label = label,
-                skinCode = carrier?.skinId.orEmpty(),
-                supported = owned.isNotEmpty() && isSupported(id) && carrier != null,
+                skinCode = skinCode(id),
+                supported = owned.isNotEmpty() && isSupported(id),
             )
         }
     }
