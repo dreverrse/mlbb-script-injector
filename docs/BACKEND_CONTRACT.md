@@ -55,6 +55,8 @@ api.shizuku           // ShizukuBridge.State (available/granted/bound/service)
 | `ready` | content already extracted on disk (otherwise Install will download first) |
 | `builtin` | comes from the catalog (vs. a user import) |
 | `password` | non-blank when the archive is password-protected — show it, the ZIP needs it |
+| `defaultSourceSlot` | slot this archive replaces, `"basic"` for the whole library |
+| `supportedSourceSlots` | slots the backend can deploy it onto — `["basic"]` |
 
 ### Actions (all blocking — call them from a background dispatcher)
 
@@ -72,6 +74,35 @@ api.requestShizuku(); api.refreshShizuku(); api.openShizukuManager()
 `install` already handles the whole chain: download segment range → verify SHA-256 → unpack →
 find the archive root → back up the game's originals → write through Shizuku. The `onLog`
 callback fires on the calling thread; hop to main before touching UI state.
+
+### Replace slots (contract from `docs/FRONTEND_TO_BACKEND.md`)
+
+The Genshin wardrobe UI asks for per-slot replacement (*Chou Basic → Chou Kof*). The backend
+implements that contract, and it is honest about what it can do:
+
+| call | behaviour |
+|---|---|
+| `api.replaceSlots(hero)` | `List<HeroReplaceSlot>` — every known slot (`basic`, `elite`, `special`, `starlight`) with `supported` set from the catalog |
+| `api.replace(slotId, target) { log }` | restores anything else deployed on that hero, then deploys `target` onto `slotId`; returns `false` for an unsupported slot |
+| `api.restoreHero(hero) { log }` | restores every active script of that hero back to the game's assets |
+| `api.activeReplacements()` | `Map<heroLowercase, Pair<slotId, scriptId>>` — what is deployed right now |
+
+Only **`basic`** is supported: every archive in this library writes the hero's base asset paths,
+and there is no asset/ID remapping behind `elite`/`special`/`starlight`. Those slots are
+returned with `supported = false` so the UI can show them as planned; `replace()` refuses them
+with a log line instead of silently writing files to the wrong place. Each catalog row carries
+`"replaces": "basic"`, and the CI catalog gate rejects anything else.
+
+The slot a script was deployed onto is persisted next to its manifest
+(`filesDir/installs/<id>.slot`); `activeReplacements()` reads it back, and restore/reset delete it.
+
+```kotlin
+// Dispatchers.IO
+val slots = api.replaceSlots("Chou")                  // basic -> supported
+val target = api.catalog(hero = "Chou").first { it.name == "Kof" }
+if (api.replace(slots.first { it.supported }.id, target, ::pushLog)) { /* refresh rows */ }
+api.restoreHero("Chou", ::pushLog)
+```
 
 ### Shizuku gate
 

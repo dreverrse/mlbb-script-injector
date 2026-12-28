@@ -79,6 +79,8 @@ jobs:
           print(f"catalog: {len(scripts)} scripts, {len({s['hero'] for s in scripts})} heroes, {len(segs)} segments")
           assert scripts, 'catalog is empty — refusing to build a shell with no library'
           assert all(s.get('segment') and s.get('sha256') for s in scripts), 'entries without segment data'
+          assert all(s.get('replaces') == 'basic' for s in scripts), \
+              'every archive targets the basic slot — a new slot needs real remapping behind it'
           for i, s in enumerate(segs):
               assert s['size'] <= 48 * 1024 * 1024, f"segment {i} too big for a release asset"
           PY

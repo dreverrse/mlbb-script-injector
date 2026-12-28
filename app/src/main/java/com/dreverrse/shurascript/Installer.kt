@@ -43,7 +43,17 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
             .filter { it.isFile && it.name.endsWith(".json") }
             .map { it.name.removeSuffix(".json") }
 
-    fun install(script: SkinScript, svc: IFileService, assetsDir: String, onLog: (String) -> Unit): Boolean {
+    fun install(
+        script: SkinScript,
+        svc: IFileService,
+        assetsDir: String,
+        onLog: (String) -> Unit,
+        slot: String = SkinSlots.BASIC,
+    ): Boolean {
+        if (!SkinSlots.isSupported(slot)) {
+            onLog("Slot '$slot' belum didukung backend — hanya basic")
+            return false
+        }
         val content = store.contentDir(script)
         val files = content.walkTopDown()
             .filter { it.isFile }
@@ -111,6 +121,10 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         }
 
         saveManifest(script.id, manifest)
+        store.installSlot(script.id).apply {
+            parentFile?.mkdirs()
+            writeText(SkinSlots.normalize(slot))
+        }
         onLog("Selesai: $written ditulis, $backedUp dibackup, $failed gagal. Restart MLBB.")
         return failed == 0
     }
@@ -149,6 +163,7 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         }
 
         store.installManifest(script.id).delete()
+        store.installSlot(script.id).delete()
         onLog("Restore ${script.name}: $restored dikembalikan, $deleted dihapus, $failed gagal")
         return failed == 0
     }

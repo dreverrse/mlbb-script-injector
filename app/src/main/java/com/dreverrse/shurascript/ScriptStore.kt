@@ -19,6 +19,10 @@ data class SkinScript(
     /** Content files are on disk; library scripts are fetched on demand. */
     val ready: Boolean = true,
     val password: String = "",
+    /** MLBB base slot this archive replaces by default (docs/FRONTEND_TO_BACKEND.md). */
+    val defaultSourceSlot: String = SkinSlots.BASIC,
+    /** Slots the backend can deploy this archive onto; only "basic" for this library. */
+    val supportedSourceSlots: List<String> = listOf(SkinSlots.BASIC),
 )
 
 /**
@@ -67,6 +71,8 @@ class ScriptStore(private val ctx: Context) {
                 sizeBytes = entry.sizeBytes,
                 ready = content.isDirectory && content.walkTopDown().any { it.isFile },
                 password = entry.password,
+                defaultSourceSlot = entry.replaces,
+                supportedSourceSlots = entry.supportedSlots,
             )
         }
 
@@ -85,6 +91,21 @@ class ScriptStore(private val ctx: Context) {
     fun contentDir(script: SkinScript) = File(script.dir, "content")
     fun backupDir(id: String) = File(ctx.filesDir, "backups/$id")
     fun installManifest(id: String) = File(installsDir, "$id.json")
+
+    /** Slot a script was deployed onto; the manifest itself stays an array of deployed paths. */
+    fun installSlot(id: String) = File(installsDir, "$id.slot")
+
+    fun installedSlot(id: String): String? = installSlot(id)
+        .takeIf { it.exists() }
+        ?.readText()?.trim()?.ifBlank { null }
+
+    /** Every installed script id -> slot it occupies ("basic" when nothing was recorded). */
+    fun installedSlotMap(): Map<String, String> = installsDir.listFiles().orEmpty()
+        .filter { it.isFile && it.name.endsWith(".json") }
+        .associate { f ->
+            val id = f.name.removeSuffix(".json")
+            id to (installedSlot(id) ?: SkinSlots.BASIC)
+        }
 
     /** Unpacks a bundled script into private storage the first time it is used. */
     fun ensureContent(script: SkinScript, onLog: (String) -> Unit = {}): Result<File> = runCatching {
@@ -235,6 +256,7 @@ class ScriptStore(private val ctx: Context) {
         File(scriptsDir, id).deleteRecursively()
         backupDir(id).deleteRecursively()
         installManifest(id).delete()
+        installSlot(id).delete()
     }
 
     /** Extracted content and cached segments for everything, in bytes. */
@@ -260,6 +282,12 @@ data class BuiltinEntry(
     val password: String = "",
     /** Present for segment-backed entries; null for a zip bundled straight into assets. */
     val blob: SegmentBlob? = null,
+    /** MLBB base slot this archive replaces (catalog field `replaces`, defaults to "basic"). */
+    val replaces: String = SkinSlots.BASIC,
+    /** Slots the backend can deploy onto; catalog field `supportedSlots`. */
+    val supportedSlots: List<String> = listOf(SkinSlots.BASIC),
+    /** Optional MLBB skin id for asset remapping (catalog field `skinId`). */
+    val skinId: String = "",
 ) {
     val checksum: String? get() = blob?.sha256
 }
@@ -308,10 +336,23 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                         zip = o.optString("zip").ifBlank { "library/$id.zip" },
                         password = o.optString("password"),
                         blob = blob,
+                        replaces = SkinSlots.normalize(o.optString("replaces").ifBlank { SkinSlots.BASIC }),
+                        supportedSlots = parseSlots(o, replaces),
+                        skinId = o.optString("skinId"),
                     )
                 )
             }
             return BuiltinIndex(out)
+        }
+
+        /** Catalog `supportedSlots` (array) or fall back to the default slot of the entry. */
+        private fun parseSlots(o: JSONObject, replaces: String): List<String> {
+            val arr = o.optJSONArray("supportedSlots") ?: return listOf(replaces)
+            val out = (0 until arr.length())
+                .map { SkinSlots.normalize(arr.optString(it)) }
+                .filter { it.isNotBlank() && SkinSlots.isSupported(it) }
+                .distinct()
+            return out.ifEmpty { listOf(replaces) }
         }
     }
 }

@@ -237,7 +237,8 @@
    "segment": "seg_00",
    "offset": 0,
    "length": 11595042,
-   "sha256": "3466af468e7505ac650fbab882e3e95990c965233a3e1b2f4be06547acc4e0d2"
+   "sha256": "3466af468e7505ac650fbab882e3e95990c965233a3e1b2f4be06547acc4e0d2",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-aldous-collector",
@@ -248,7 +249,8 @@
    "segment": "seg_00",
    "offset": 11595042,
    "length": 10283482,
-   "sha256": "255958fd099a5fe8ac9b76e1d443f648c7dfe6363280a9756595ca8055c19611"
+   "sha256": "255958fd099a5fe8ac9b76e1d443f648c7dfe6363280a9756595ca8055c19611",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-aldous-m1",
@@ -259,7 +261,8 @@
    "segment": "seg_00",
    "offset": 21878524,
    "length": 7061528,
-   "sha256": "f1a96b404b1bee9207944ef80468e7dc3da9685c13e3470f426525f2aa6a14d1"
+   "sha256": "f1a96b404b1bee9207944ef80468e7dc3da9685c13e3470f426525f2aa6a14d1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-aldous-mistbender",
@@ -270,7 +273,8 @@
    "segment": "seg_01",
    "offset": 0,
    "length": 18529330,
-   "sha256": "c1c28e7ec454fbefdfa895a4e6dbd1d5f846f706622528253d16ff060e5f5c1f"
+   "sha256": "c1c28e7ec454fbefdfa895a4e6dbd1d5f846f706622528253d16ff060e5f5c1f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alice-epic-no-password",
@@ -281,7 +285,8 @@
    "segment": "seg_01",
    "offset": 18529330,
    "length": 12392512,
-   "sha256": "2224ad0395b9bab47e0104c38ba13667de2cb01ef46b9505c816a72673cdd523"
+   "sha256": "2224ad0395b9bab47e0104c38ba13667de2cb01ef46b9505c816a72673cdd523",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alpha-abyss",
@@ -292,7 +297,8 @@
    "segment": "seg_01",
    "offset": 30921842,
    "length": 13878576,
-   "sha256": "e28c62e9a0acd5b4c602994ed77813a2d1426554c4fd7a0113e5f9382a795956"
+   "sha256": "e28c62e9a0acd5b4c602994ed77813a2d1426554c4fd7a0113e5f9382a795956",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alpha-starlight",
@@ -303,7 +309,8 @@
    "segment": "seg_02",
    "offset": 0,
    "length": 12102086,
-   "sha256": "ee325f5d6bfc51fbb45addd1f7cf1b1438c38fbd298b1da658fecb67c1e031d1"
+   "sha256": "ee325f5d6bfc51fbb45addd1f7cf1b1438c38fbd298b1da658fecb67c1e031d1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alucard-legend",
@@ -314,7 +321,8 @@
    "segment": "seg_02",
    "offset": 12102086,
    "length": 9682433,
-   "sha256": "70e69203d5ba9d082a3a00aea02229f78239f441731f757a7929bc2048ecc8a2"
+   "sha256": "70e69203d5ba9d082a3a00aea02229f78239f441731f757a7929bc2048ecc8a2",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alucard-lightborn",
@@ -325,7 +333,8 @@
    "segment": "seg_02",
    "offset": 21784519,
    "length": 7369116,
-   "sha256": "15e2a8e4a67d252b26b3ff24162244e50d251c25362ae0c113777f8f17324acb"
+   "sha256": "15e2a8e4a67d252b26b3ff24162244e50d251c25362ae0c113777f8f17324acb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-alucard-star-wars",
@@ -336,7 +345,8 @@
    "segment": "seg_02",
    "offset": 29153635,
    "length": 14921550,
-   "sha256": "d18782eb96ee15800de491b691a7d429fc025d95b74cc2e9a50492c0310f9e2c"
+   "sha256": "d18782eb96ee15800de491b691a7d429fc025d95b74cc2e9a50492c0310f9e2c",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-angela-annual-starlight",
@@ -347,7 +357,8 @@
    "segment": "seg_03",
    "offset": 0,
    "length": 12127771,
-   "sha256": "050f132d41d4f13674c81f0055f8542a0c815cd411c20483ec1f39640ccff2c3"
+   "sha256": "050f132d41d4f13674c81f0055f8542a0c815cd411c20483ec1f39640ccff2c3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-angela-kishin-densetsu",
@@ -358,7 +369,8 @@
    "segment": "seg_03",
    "offset": 12127771,
    "length": 16932047,
-   "sha256": "e7b0afeebe26b430a54ce9bd2d84e0bcf0963c5aa2ed9bc7afa4a2e11781c25a"
+   "sha256": "e7b0afeebe26b430a54ce9bd2d84e0bcf0963c5aa2ed9bc7afa4a2e11781c25a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-angela-the-aspirant",
@@ -369,7 +381,8 @@
    "segment": "seg_03",
    "offset": 29059818,
    "length": 10980250,
-   "sha256": "c3dbe6fbe7b34f47f92d0dbc3ed865433a4c873a2e030c81ec57b2495715ba10"
+   "sha256": "c3dbe6fbe7b34f47f92d0dbc3ed865433a4c873a2e030c81ec57b2495715ba10",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-argus-star-wars-darth-vader",
@@ -380,7 +393,8 @@
    "segment": "seg_04",
    "offset": 0,
    "length": 10406407,
-   "sha256": "84114dc2a755a8aa48e8e3609887e34b7667ec57e0d3f6fb1e0b5e4b6b4b32f1"
+   "sha256": "84114dc2a755a8aa48e8e3609887e34b7667ec57e0d3f6fb1e0b5e4b6b4b32f1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-arlott-collector",
@@ -391,7 +405,8 @@
    "segment": "seg_04",
    "offset": 10406407,
    "length": 24915235,
-   "sha256": "9f5ad5f2f7314f7db5411440c77e118ab85d746ae273eb70f8d028568bb9efe9"
+   "sha256": "9f5ad5f2f7314f7db5411440c77e118ab85d746ae273eb70f8d028568bb9efe9",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-arlott-starlight",
@@ -402,7 +417,8 @@
    "segment": "seg_04",
    "offset": 35321642,
    "length": 8919170,
-   "sha256": "98a53fa2bd9070ef123edd48235256e06b05823e37cda1a934f00dcd1ee84264"
+   "sha256": "98a53fa2bd9070ef123edd48235256e06b05823e37cda1a934f00dcd1ee84264",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-badang-collector",
@@ -413,7 +429,8 @@
    "segment": "seg_05",
    "offset": 0,
    "length": 8446540,
-   "sha256": "82d739be979669d051d3b163ca1dbb6735564bb0c1d2bab6156a11d7b7caceeb"
+   "sha256": "82d739be979669d051d3b163ca1dbb6735564bb0c1d2bab6156a11d7b7caceeb",
+   "replaces": "basic"
   },
   {
    "id": "kumpulan-script-skin-badang",
@@ -424,7 +441,8 @@
    "segment": "seg_05",
    "offset": 8446540,
    "length": 6267133,
-   "sha256": "68928bc433749ec3e4fda68111a7d171f058bc4efe098d4a25e9b725648d44fb"
+   "sha256": "68928bc433749ec3e4fda68111a7d171f058bc4efe098d4a25e9b725648d44fb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-balmond-epic",
@@ -435,7 +453,8 @@
    "segment": "seg_05",
    "offset": 14713673,
    "length": 11812675,
-   "sha256": "df0d43ef9e66ec89d26b43a903a000549abe372ffe9ced6528742a5f550ba170"
+   "sha256": "df0d43ef9e66ec89d26b43a903a000549abe372ffe9ced6528742a5f550ba170",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-beatrix-prime",
@@ -446,7 +465,8 @@
    "segment": "seg_06",
    "offset": 0,
    "length": 22942487,
-   "sha256": "2c4fc0a6dc5527b73394a1e3f6d2855d21020e53a0fa1da9f741e4933e1fe997"
+   "sha256": "2c4fc0a6dc5527b73394a1e3f6d2855d21020e53a0fa1da9f741e4933e1fe997",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-beatrix-special",
@@ -457,7 +477,8 @@
    "segment": "seg_06",
    "offset": 22942487,
    "length": 12451079,
-   "sha256": "2c7fabf438f37fecfd1b22e25c05570be404a45eec52afb9b3513df950f9bd91"
+   "sha256": "2c7fabf438f37fecfd1b22e25c05570be404a45eec52afb9b3513df950f9bd91",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-benedetta-collector-death-oath-full-efek",
@@ -468,7 +489,8 @@
    "segment": "seg_06",
    "offset": 35393566,
    "length": 10492962,
-   "sha256": "6ff2b3c634f59c51798eda1d73aa4218327926f632b93254ed13329f92fe9220"
+   "sha256": "6ff2b3c634f59c51798eda1d73aa4218327926f632b93254ed13329f92fe9220",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-benedetta-ducati",
@@ -479,7 +501,8 @@
    "segment": "seg_07",
    "offset": 0,
    "length": 12133634,
-   "sha256": "9bc17c02f9cdf44658d9737fe259515d745b3b5569a3a2c8bc9929f0ea3149e2"
+   "sha256": "9bc17c02f9cdf44658d9737fe259515d745b3b5569a3a2c8bc9929f0ea3149e2",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-benedetta-mpl",
@@ -490,7 +513,8 @@
    "segment": "seg_07",
    "offset": 12133634,
    "length": 5565401,
-   "sha256": "9e64daeec3a13408a42a90123a97bb36f73799d1806ff8d20262334e7f5168fd"
+   "sha256": "9e64daeec3a13408a42a90123a97bb36f73799d1806ff8d20262334e7f5168fd",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-benedetta-starlight",
@@ -501,7 +525,8 @@
    "segment": "seg_07",
    "offset": 17699035,
    "length": 9152342,
-   "sha256": "b4f6f2b46e43624564a6264cd1284d0c39894183b7219f8135630963399373b6"
+   "sha256": "b4f6f2b46e43624564a6264cd1284d0c39894183b7219f8135630963399373b6",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-brody-neobeast",
@@ -512,7 +537,8 @@
    "segment": "seg_07",
    "offset": 26851377,
    "length": 14086119,
-   "sha256": "4d65594bb93282dba588f1b1758e4fd734be079715b71225640b86af2e66d2eb"
+   "sha256": "4d65594bb93282dba588f1b1758e4fd734be079715b71225640b86af2e66d2eb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-brody-starlight",
@@ -523,7 +549,8 @@
    "segment": "seg_08",
    "offset": 0,
    "length": 11103643,
-   "sha256": "7f25b1b6652d7f37900898c6dd9eb53b8049e4313890e2b1d5b002dbfd3c10f9"
+   "sha256": "7f25b1b6652d7f37900898c6dd9eb53b8049e4313890e2b1d5b002dbfd3c10f9",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-brody-stun",
@@ -534,7 +561,8 @@
    "segment": "seg_08",
    "offset": 11103643,
    "length": 7117033,
-   "sha256": "94ef27539db90d9a308cdf65de1b08ec4ebb866446acf10f757170aab46f5a4a"
+   "sha256": "94ef27539db90d9a308cdf65de1b08ec4ebb866446acf10f757170aab46f5a4a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-bruno-hero",
@@ -545,7 +573,8 @@
    "segment": "seg_08",
    "offset": 18220676,
    "length": 7017324,
-   "sha256": "216a84ae53bf67a570b192ca36ae999aab29baff5ff8e882e2d8efdbe8ab87c3"
+   "sha256": "216a84ae53bf67a570b192ca36ae999aab29baff5ff8e882e2d8efdbe8ab87c3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-cecilion-hisoka",
@@ -556,7 +585,8 @@
    "segment": "seg_08",
    "offset": 25238000,
    "length": 10236914,
-   "sha256": "ac78c3c48207ae03a3b65ef79f0d753f56e0389e969921cdecf28ec066c72c05"
+   "sha256": "ac78c3c48207ae03a3b65ef79f0d753f56e0389e969921cdecf28ec066c72c05",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-dawning-star",
@@ -567,7 +597,8 @@
    "segment": "seg_08",
    "offset": 35474914,
    "length": 8612625,
-   "sha256": "c9613ec65082408db6438ad35a8cf3041edbc1a1c23d816d18285969e572b95c"
+   "sha256": "c9613ec65082408db6438ad35a8cf3041edbc1a1c23d816d18285969e572b95c",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-echo",
@@ -578,7 +609,8 @@
    "segment": "seg_09",
    "offset": 0,
    "length": 12425713,
-   "sha256": "06c90f63da22132c06db7a2385a30f070824deb602bd46a6631d87e82e3f119b"
+   "sha256": "06c90f63da22132c06db7a2385a30f070824deb602bd46a6631d87e82e3f119b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-kof",
@@ -589,7 +621,8 @@
    "segment": "seg_09",
    "offset": 12425713,
    "length": 6807583,
-   "sha256": "d95d4a4ec1ab07328a2080b19cf511b681bf64b13514794f92530c31ae825c5a"
+   "sha256": "d95d4a4ec1ab07328a2080b19cf511b681bf64b13514794f92530c31ae825c5a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-saint-seiya",
@@ -600,7 +633,8 @@
    "segment": "seg_09",
    "offset": 19233296,
    "length": 16619355,
-   "sha256": "b0032a12b1d0aa9652ca1d071f2f174457ca55fcab1005f36e2b47b68a3f5b69"
+   "sha256": "b0032a12b1d0aa9652ca1d071f2f174457ca55fcab1005f36e2b47b68a3f5b69",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-sanji",
@@ -611,7 +645,8 @@
    "segment": "seg_09",
    "offset": 35852651,
    "length": 4596254,
-   "sha256": "50d670ee701eae97be0faebb31e4ed2aa4356633773dc53165b321f331a2beeb"
+   "sha256": "50d670ee701eae97be0faebb31e4ed2aa4356633773dc53165b321f331a2beeb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-chou-stun",
@@ -622,7 +657,8 @@
    "segment": "seg_10",
    "offset": 0,
    "length": 8275626,
-   "sha256": "3e3818ccf2d186fe8c49c96836f40f8cf500f7927a340bc463e1978664b3c5d5"
+   "sha256": "3e3818ccf2d186fe8c49c96836f40f8cf500f7927a340bc463e1978664b3c5d5",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-claude-m6",
@@ -633,7 +669,8 @@
    "segment": "seg_10",
    "offset": 8275626,
    "length": 14414470,
-   "sha256": "39da2624338225f5ebe477f2edfeb9bcbc3776b322ba922708761a20ee20affd"
+   "sha256": "39da2624338225f5ebe477f2edfeb9bcbc3776b322ba922708761a20ee20affd",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-claude-prime-m6",
@@ -644,7 +681,8 @@
    "segment": "seg_11",
    "offset": 0,
    "length": 44767388,
-   "sha256": "be8d0827f5fcaba969ab5a9ee9e6f44c7294445785b8ecb0870c0ed44b9dd37f"
+   "sha256": "be8d0827f5fcaba969ab5a9ee9e6f44c7294445785b8ecb0870c0ed44b9dd37f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-claude-sanrio",
@@ -655,7 +693,8 @@
    "segment": "seg_12",
    "offset": 0,
    "length": 11396005,
-   "sha256": "99dab366d536540e4e13c086e33f377d7fe186c68467191b468912378105975a"
+   "sha256": "99dab366d536540e4e13c086e33f377d7fe186c68467191b468912378105975a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-claude-valentine",
@@ -666,7 +705,8 @@
    "segment": "seg_12",
    "offset": 11396005,
    "length": 15113043,
-   "sha256": "522c40306c607e2d7a3f2b2cf9d7c8717c4cafbca4469189a6560f6b8e821b58"
+   "sha256": "522c40306c607e2d7a3f2b2cf9d7c8717c4cafbca4469189a6560f6b8e821b58",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-clint-collector-crimson-blast",
@@ -677,7 +717,8 @@
    "segment": "seg_12",
    "offset": 26509048,
    "length": 10917298,
-   "sha256": "9820dc462ac8fb24c86a3f9f18cee04c4286fa02d54938c38fa7b56ee15b8e99"
+   "sha256": "9820dc462ac8fb24c86a3f9f18cee04c4286fa02d54938c38fa7b56ee15b8e99",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-cyclops-spongebob",
@@ -688,7 +729,8 @@
    "segment": "seg_13",
    "offset": 0,
    "length": 29459326,
-   "sha256": "fe8082c3ae3e908fd8f67b7aa5f3b65d011a579959c3ce1205e0734f69573614"
+   "sha256": "fe8082c3ae3e908fd8f67b7aa5f3b65d011a579959c3ce1205e0734f69573614",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-dyrroth-collector",
@@ -699,7 +741,8 @@
    "segment": "seg_13",
    "offset": 29459326,
    "length": 11461662,
-   "sha256": "3ff1eafda3b87de80f8676546c229d548f78ccffbc0a09463d129140c7c04576"
+   "sha256": "3ff1eafda3b87de80f8676546c229d548f78ccffbc0a09463d129140c7c04576",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-dyrroth-kof",
@@ -710,7 +753,8 @@
    "segment": "seg_14",
    "offset": 0,
    "length": 6130496,
-   "sha256": "629343700599f1b6a5b80f7a8f46d8d3c14e4f6dade26668a2a7d7d569d7cd4b"
+   "sha256": "629343700599f1b6a5b80f7a8f46d8d3c14e4f6dade26668a2a7d7d569d7cd4b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-dyrroth-v-e-n-o-m",
@@ -721,7 +765,8 @@
    "segment": "seg_14",
    "offset": 6130496,
    "length": 10093592,
-   "sha256": "6f77b296edf90febe1d795ff05be7e75000d5d386ae64df4f9a69854889e0bf1"
+   "sha256": "6f77b296edf90febe1d795ff05be7e75000d5d386ae64df4f9a69854889e0bf1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-edith-clouds",
@@ -732,7 +777,8 @@
    "segment": "seg_14",
    "offset": 16224088,
    "length": 18255646,
-   "sha256": "ec931b8c89c7b6a45d70ec89ae7feee86ea51fd5ee3dda71084f612bbc1296e2"
+   "sha256": "ec931b8c89c7b6a45d70ec89ae7feee86ea51fd5ee3dda71084f612bbc1296e2",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-edith-starlight",
@@ -743,7 +789,8 @@
    "segment": "seg_15",
    "offset": 0,
    "length": 21074510,
-   "sha256": "5c7d172fa02ee0ab247f69cb363c59ed6edb856468a9b25757ec4530a4fa9577"
+   "sha256": "5c7d172fa02ee0ab247f69cb363c59ed6edb856468a9b25757ec4530a4fa9577",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-estes-blacklist",
@@ -754,7 +801,8 @@
    "segment": "seg_15",
    "offset": 21074510,
    "length": 9563789,
-   "sha256": "b3192ff915c6d01bb1c6043bf557ecf6c75b6fe12f0c363d785cf54f8302a7a5"
+   "sha256": "b3192ff915c6d01bb1c6043bf557ecf6c75b6fe12f0c363d785cf54f8302a7a5",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fanny-aspirant",
@@ -765,7 +813,8 @@
    "segment": "seg_15",
    "offset": 30638299,
    "length": 10323925,
-   "sha256": "72bc85ee746926b1e57e64ff30e3d09efd4f12c32094e506ee95be4db0b700d4"
+   "sha256": "72bc85ee746926b1e57e64ff30e3d09efd4f12c32094e506ee95be4db0b700d4",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fanny-attack-on-titan-mikasa",
@@ -776,7 +825,8 @@
    "segment": "seg_16",
    "offset": 0,
    "length": 13756830,
-   "sha256": "3bfb29f15dba2c10b74ddd8d88f2d940ad59d1f1c8b6c392a239584fe8b6ab28"
+   "sha256": "3bfb29f15dba2c10b74ddd8d88f2d940ad59d1f1c8b6c392a239584fe8b6ab28",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fanny-epic",
@@ -787,7 +837,8 @@
    "segment": "seg_16",
    "offset": 13756830,
    "length": 6396808,
-   "sha256": "b6ef5cb93c971e2efa7b2d98978e44dc7bc73f9d0927a5efed6ce99c2043cb11"
+   "sha256": "b6ef5cb93c971e2efa7b2d98978e44dc7bc73f9d0927a5efed6ce99c2043cb11",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fanny-valentine",
@@ -798,7 +849,8 @@
    "segment": "seg_16",
    "offset": 20153638,
    "length": 16847821,
-   "sha256": "f3eed692f10e78cab9f4751d0f4aca6673ec53878d0c9d571241c48f789df411"
+   "sha256": "f3eed692f10e78cab9f4751d0f4aca6673ec53878d0c9d571241c48f789df411",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-franco-blazing-axe-no-password",
@@ -809,7 +861,8 @@
    "segment": "seg_16",
    "offset": 37001459,
    "length": 7017066,
-   "sha256": "e12d4d6f55cc9149b14eb73f7037a0dc311cb77a05bd965413cb8907ee0ecf50"
+   "sha256": "e12d4d6f55cc9149b14eb73f7037a0dc311cb77a05bd965413cb8907ee0ecf50",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-franco-epic",
@@ -820,7 +873,8 @@
    "segment": "seg_17",
    "offset": 0,
    "length": 7305539,
-   "sha256": "da7c0227167086ff86b6bfe9b0d896075d4c1d7595f63167a12a6269dd4e3cc7"
+   "sha256": "da7c0227167086ff86b6bfe9b0d896075d4c1d7595f63167a12a6269dd4e3cc7",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-franco-legend",
@@ -831,7 +885,8 @@
    "segment": "seg_17",
    "offset": 7305539,
    "length": 26811667,
-   "sha256": "982ea9c21f4505a230b7c94ef4335af6c0ca08bcd338880db48f9024b04ad206"
+   "sha256": "982ea9c21f4505a230b7c94ef4335af6c0ca08bcd338880db48f9024b04ad206",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fredrinn-neo-beast",
@@ -842,7 +897,8 @@
    "segment": "seg_18",
    "offset": 0,
    "length": 23051771,
-   "sha256": "2363223017caae10dafa5879961be3cdfb71369bbcbe73130a79f6e666fd1cb3"
+   "sha256": "2363223017caae10dafa5879961be3cdfb71369bbcbe73130a79f6e666fd1cb3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-fredrinn-sparkle",
@@ -853,7 +909,8 @@
    "segment": "seg_18",
    "offset": 23051771,
    "length": 21874617,
-   "sha256": "8ca22f73e6e94821182138c9e1493931e056504813dac9053c66726d847d1aff"
+   "sha256": "8ca22f73e6e94821182138c9e1493931e056504813dac9053c66726d847d1aff",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-freya-legend",
@@ -864,7 +921,8 @@
    "segment": "seg_19",
    "offset": 0,
    "length": 19527397,
-   "sha256": "c3f1bdd0c7dd2ecfba62f1fac115b579f391bb2148cb5267651c9f7945dfc049"
+   "sha256": "c3f1bdd0c7dd2ecfba62f1fac115b579f391bb2148cb5267651c9f7945dfc049",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gloo-patrick-no-password-mediafire",
@@ -875,7 +933,8 @@
    "segment": "seg_19",
    "offset": 19527397,
    "length": 19795060,
-   "sha256": "1bd420847bfce11f6539b5261827c9f10f7fc9e995ca5a92d529e91b09c7cc04"
+   "sha256": "1bd420847bfce11f6539b5261827c9f10f7fc9e995ca5a92d529e91b09c7cc04",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gloo-special",
@@ -886,7 +945,8 @@
    "segment": "seg_20",
    "offset": 0,
    "length": 7253291,
-   "sha256": "1cf33140107009ce4880b8399cab80b6917afe38f340e8108493880577c9033a"
+   "sha256": "1cf33140107009ce4880b8399cab80b6917afe38f340e8108493880577c9033a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gord-legend",
@@ -897,7 +957,8 @@
    "segment": "seg_20",
    "offset": 7253291,
    "length": 9157535,
-   "sha256": "ebab11bcceda78efd076be0b51b7eafbce28c902711d743e736cd9f4bee7554b"
+   "sha256": "ebab11bcceda78efd076be0b51b7eafbce28c902711d743e736cd9f4bee7554b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-granger-collector",
@@ -908,7 +969,8 @@
    "segment": "seg_20",
    "offset": 16410826,
    "length": 6852306,
-   "sha256": "9e129fe6bc5001e17dc89e65826076a386668ebd2d5d0161ed17841362b05721"
+   "sha256": "9e129fe6bc5001e17dc89e65826076a386668ebd2d5d0161ed17841362b05721",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-granger-exorcist",
@@ -919,7 +981,8 @@
    "segment": "seg_20",
    "offset": 23263132,
    "length": 14561014,
-   "sha256": "3c4a6c2f341a203ad5018db0e4e393defd318c2b5e1e38f70254edc00d29c8fc"
+   "sha256": "3c4a6c2f341a203ad5018db0e4e393defd318c2b5e1e38f70254edc00d29c8fc",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-granger-legend",
@@ -930,7 +993,8 @@
    "segment": "seg_21",
    "offset": 0,
    "length": 18889610,
-   "sha256": "c228db591413f981d5eb696427dc8ec8255bad0eefa99a64d8ebfdf2b21fb54f"
+   "sha256": "c228db591413f981d5eb696427dc8ec8255bad0eefa99a64d8ebfdf2b21fb54f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-granger-m7-prime",
@@ -941,7 +1005,8 @@
    "segment": "seg_21",
    "offset": 18889610,
    "length": 25882192,
-   "sha256": "f27cea6838c81fde5fd4276049c2f603ac1243be23712afb23e1891c1b9886a7"
+   "sha256": "f27cea6838c81fde5fd4276049c2f603ac1243be23712afb23e1891c1b9886a7",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-granger-valentine",
@@ -952,7 +1017,8 @@
    "segment": "seg_22",
    "offset": 0,
    "length": 12255994,
-   "sha256": "5512fabcb9556126fa9690ab9b78323e11c1d1f20b1ef07af84ce4e0f81aad54"
+   "sha256": "5512fabcb9556126fa9690ab9b78323e11c1d1f20b1ef07af84ce4e0f81aad54",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-guinevere-aspirant-no-password",
@@ -963,7 +1029,8 @@
    "segment": "seg_22",
    "offset": 12255994,
    "length": 31060069,
-   "sha256": "42392147a6297a952375143c8a6a598dfa4569d7efb7d1f88fa09ff90d210151"
+   "sha256": "42392147a6297a952375143c8a6a598dfa4569d7efb7d1f88fa09ff90d210151",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-guinevere-kof",
@@ -974,7 +1041,8 @@
    "segment": "seg_23",
    "offset": 0,
    "length": 6661234,
-   "sha256": "3bca7f7c2424023dc25ea577d18dd7cccd8dbf895aa8245577ea8ccfcd846eca"
+   "sha256": "3bca7f7c2424023dc25ea577d18dd7cccd8dbf895aa8245577ea8ccfcd846eca",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-guinevere-legend",
@@ -985,7 +1053,8 @@
    "segment": "seg_23",
    "offset": 6661234,
    "length": 12749419,
-   "sha256": "6c86034211fb718c0dc34a1eeca4f6c100b45d223b3246920c0fcf33660dcea0"
+   "sha256": "6c86034211fb718c0dc34a1eeca4f6c100b45d223b3246920c0fcf33660dcea0",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gusion-11-11",
@@ -996,7 +1065,8 @@
    "segment": "seg_23",
    "offset": 19410653,
    "length": 7497942,
-   "sha256": "9cb90c33d7078ab4ef2aaaa76841471a45852addf9459afe4f299950b8bf58b4"
+   "sha256": "9cb90c33d7078ab4ef2aaaa76841471a45852addf9459afe4f299950b8bf58b4",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gusion-epic",
@@ -1007,7 +1077,8 @@
    "segment": "seg_23",
    "offset": 26908595,
    "length": 7851345,
-   "sha256": "b6e52a7af2478db68d0d29728080733a78c848752488f05a8317a2031fe85e2a"
+   "sha256": "b6e52a7af2478db68d0d29728080733a78c848752488f05a8317a2031fe85e2a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gusion-kof-full-efek",
@@ -1018,7 +1089,8 @@
    "segment": "seg_23",
    "offset": 34759940,
    "length": 9107237,
-   "sha256": "1e38fd006dbd7a80d80da71805c86b0e618ab716b5b1f5b28c0c07b7cb8ec263"
+   "sha256": "1e38fd006dbd7a80d80da71805c86b0e618ab716b5b1f5b28c0c07b7cb8ec263",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-gusion-venom",
@@ -1029,7 +1101,8 @@
    "segment": "seg_24",
    "offset": 0,
    "length": 8802094,
-   "sha256": "0e29acd9431841cbaa2c972c29ccf43b9908ca05337b3afe82f622bffd651c6c"
+   "sha256": "0e29acd9431841cbaa2c972c29ccf43b9908ca05337b3afe82f622bffd651c6c",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-hanabi-all-star",
@@ -1040,7 +1113,8 @@
    "segment": "seg_24",
    "offset": 8802094,
    "length": 19962971,
-   "sha256": "333c056bfc96f59d2bbfbee6c952a0124851f78dbfc4f9619f2b72cc9b28bef3"
+   "sha256": "333c056bfc96f59d2bbfbee6c952a0124851f78dbfc4f9619f2b72cc9b28bef3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-harith-collector",
@@ -1051,7 +1125,8 @@
    "segment": "seg_24",
    "offset": 28765065,
    "length": 13850602,
-   "sha256": "7ebd0c4aaec825f504cdead3503696b5cc897da837ea03af58833700aebb992d"
+   "sha256": "7ebd0c4aaec825f504cdead3503696b5cc897da837ea03af58833700aebb992d",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-harith-killua-hunter-x-hunter",
@@ -1062,7 +1137,8 @@
    "segment": "seg_25",
    "offset": 0,
    "length": 17582714,
-   "sha256": "a145a11b43d0d2fe883a1752062cd3c7e39338c02fabe9144ef7438af7da0ff5"
+   "sha256": "a145a11b43d0d2fe883a1752062cd3c7e39338c02fabe9144ef7438af7da0ff5",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-harith-lightborn",
@@ -1073,7 +1149,8 @@
    "segment": "seg_25",
    "offset": 17582714,
    "length": 6368771,
-   "sha256": "198e8faddf2b7629743e6137fbfdd29d5a9dd0b95e757a8c6ff32a429f9ff37d"
+   "sha256": "198e8faddf2b7629743e6137fbfdd29d5a9dd0b95e757a8c6ff32a429f9ff37d",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-hayabusa-epic",
@@ -1084,7 +1161,8 @@
    "segment": "seg_25",
    "offset": 23951485,
    "length": 10002910,
-   "sha256": "293d2129a2e9abd26f07a7d5ce58d1fe677f62eb8f8d9615e1a3f25f609aee5f"
+   "sha256": "293d2129a2e9abd26f07a7d5ce58d1fe677f62eb8f8d9615e1a3f25f609aee5f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-hayabusha-kakashi",
@@ -1095,7 +1173,8 @@
    "segment": "seg_26",
    "offset": 0,
    "length": 15987407,
-   "sha256": "77a189ac3e3cbf6310a9e274bc4941743bae6c4b1e574f8e65950f1ad6c5fa56"
+   "sha256": "77a189ac3e3cbf6310a9e274bc4941743bae6c4b1e574f8e65950f1ad6c5fa56",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-irithel-ducati",
@@ -1106,7 +1185,8 @@
    "segment": "seg_26",
    "offset": 15987407,
    "length": 17689620,
-   "sha256": "e9c01defdb0bf97e41c03f625b7a4ec5232bebb1dfb409d776695f82bff7568a"
+   "sha256": "e9c01defdb0bf97e41c03f625b7a4ec5232bebb1dfb409d776695f82bff7568a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-irithel-starlight",
@@ -1117,7 +1197,8 @@
    "segment": "seg_26",
    "offset": 33677027,
    "length": 6255442,
-   "sha256": "0ecdb877bc8f7a36b128405301d84bf60f2884585264a1ddebd5e818d7d666f8"
+   "sha256": "0ecdb877bc8f7a36b128405301d84bf60f2884585264a1ddebd5e818d7d666f8",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-johnson-legend",
@@ -1128,7 +1209,8 @@
    "segment": "seg_27",
    "offset": 0,
    "length": 21846295,
-   "sha256": "3d07d15ff9ee977417e651b4c9045fa62a2cb79fcf1e7756b0191f0598934aeb"
+   "sha256": "3d07d15ff9ee977417e651b4c9045fa62a2cb79fcf1e7756b0191f0598934aeb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-joy-onic-ph-m6-world-championship-no-password",
@@ -1139,7 +1221,8 @@
    "segment": "seg_27",
    "offset": 21846295,
    "length": 22787567,
-   "sha256": "1734c5659e7e9c1d4c0d6e4b439938b83d7893c530067d5693fa697083c8c37e"
+   "sha256": "1734c5659e7e9c1d4c0d6e4b439938b83d7893c530067d5693fa697083c8c37e",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-julian-hxh-kurapika",
@@ -1150,7 +1233,8 @@
    "segment": "seg_28",
    "offset": 0,
    "length": 30825680,
-   "sha256": "e16a7eb164215d20d6a193619670eba963fefc3168e643d2cdb521a084cf4b2b"
+   "sha256": "e16a7eb164215d20d6a193619670eba963fefc3168e643d2cdb521a084cf4b2b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-julian-jujutsu-kaisen",
@@ -1161,7 +1245,8 @@
    "segment": "seg_28",
    "offset": 30825680,
    "length": 11456027,
-   "sha256": "6a5ce645bd86c52226ad16b273ea4d5fda4a7fe27654bf9c8cdbfc8c589865dc"
+   "sha256": "6a5ce645bd86c52226ad16b273ea4d5fda4a7fe27654bf9c8cdbfc8c589865dc",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-kadita-mpl-hydromancer",
@@ -1172,7 +1257,8 @@
    "segment": "seg_29",
    "offset": 0,
    "length": 13882906,
-   "sha256": "539aa233dd337cf610a423a5a9bcffe668d2633eb7be5ca868fd2b695f98e200"
+   "sha256": "539aa233dd337cf610a423a5a9bcffe668d2633eb7be5ca868fd2b695f98e200",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-kagura-clouds",
@@ -1183,7 +1269,8 @@
    "segment": "seg_29",
    "offset": 13882906,
    "length": 16489793,
-   "sha256": "35c1aef7b39b5f6b3f1ee25188a7abe5ad13f0a86bdcdb77920a778eddd4eef1"
+   "sha256": "35c1aef7b39b5f6b3f1ee25188a7abe5ad13f0a86bdcdb77920a778eddd4eef1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-kagura-exorcist",
@@ -1194,7 +1281,8 @@
    "segment": "seg_30",
    "offset": 0,
    "length": 25038058,
-   "sha256": "b1980c3fc0ce77e53892a4f165b5f6052e1fa518c9fedec4a4397bdcfa703778"
+   "sha256": "b1980c3fc0ce77e53892a4f165b5f6052e1fa518c9fedec4a4397bdcfa703778",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-karrie-ice-talon",
@@ -1205,7 +1293,8 @@
    "segment": "seg_30",
    "offset": 25038058,
    "length": 10269231,
-   "sha256": "466497819fc4420c057a9d674054f2142eccc67df8aca0b1277da80bddb3615f"
+   "sha256": "466497819fc4420c057a9d674054f2142eccc67df8aca0b1277da80bddb3615f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-karrie-kishin-densetsu",
@@ -1216,7 +1305,8 @@
    "segment": "seg_31",
    "offset": 0,
    "length": 21864759,
-   "sha256": "438a6133583fcb46036474c31d437c7fa7e1a7f73771f2d23db2165788726216"
+   "sha256": "438a6133583fcb46036474c31d437c7fa7e1a7f73771f2d23db2165788726216",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-bren-esport",
@@ -1227,7 +1317,8 @@
    "segment": "seg_31",
    "offset": 21864759,
    "length": 6533190,
-   "sha256": "1b4c6537aa53024593cd9e641f71e6b700af0f0baea3faeb49f0e57785241584"
+   "sha256": "1b4c6537aa53024593cd9e641f71e6b700af0f0baea3faeb49f0e57785241584",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-dragon-tamer",
@@ -1238,7 +1329,8 @@
    "segment": "seg_31",
    "offset": 28397949,
    "length": 11968477,
-   "sha256": "4091af987ebfe526b6296bcc70d978b74de6dbcc771df3ffe565d817949fae9f"
+   "sha256": "4091af987ebfe526b6296bcc70d978b74de6dbcc771df3ffe565d817949fae9f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-epic",
@@ -1249,7 +1341,8 @@
    "segment": "seg_32",
    "offset": 0,
    "length": 8770182,
-   "sha256": "fbdb9a3673c6b967b97a8790f020aa31ffa2f4cd3deef6870935d3ecf3def23b"
+   "sha256": "fbdb9a3673c6b967b97a8790f020aa31ffa2f4cd3deef6870935d3ecf3def23b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-hero",
@@ -1260,7 +1353,8 @@
    "segment": "seg_32",
    "offset": 8770182,
    "length": 21385869,
-   "sha256": "d147dfbb6cf26d51638ea941b4cc5825d30066de53e674eb15a88f0393948f77"
+   "sha256": "d147dfbb6cf26d51638ea941b4cc5825d30066de53e674eb15a88f0393948f77",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-kishin-densetsu",
@@ -1271,7 +1365,8 @@
    "segment": "seg_32",
    "offset": 30156051,
    "length": 13982910,
-   "sha256": "352e2c6f003db679fdc47c26db2b9cd50938b41ffa2704eb2080791c1e177e81"
+   "sha256": "352e2c6f003db679fdc47c26db2b9cd50938b41ffa2704eb2080791c1e177e81",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lancelot-valentine",
@@ -1282,7 +1377,8 @@
    "segment": "seg_33",
    "offset": 0,
    "length": 25245740,
-   "sha256": "affab3b737901f924ce8dd6220173d019fe86049964669104d0c301be72e7111"
+   "sha256": "affab3b737901f924ce8dd6220173d019fe86049964669104d0c301be72e7111",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lapu-lapu-collector",
@@ -1293,7 +1389,8 @@
    "segment": "seg_33",
    "offset": 25245740,
    "length": 15592414,
-   "sha256": "b6d7b9059170dd4de5dba0fd31960fd9879c3b57535f402bd7390feedf4f8a2b"
+   "sha256": "b6d7b9059170dd4de5dba0fd31960fd9879c3b57535f402bd7390feedf4f8a2b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-layla-nexus-sea",
@@ -1304,7 +1401,8 @@
    "segment": "seg_34",
    "offset": 0,
    "length": 42435955,
-   "sha256": "cb51bd24d1a56d77d4aebe6e68212b142725f00b464d3f0ba7a923f39e000398"
+   "sha256": "cb51bd24d1a56d77d4aebe6e68212b142725f00b464d3f0ba7a923f39e000398",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-layla-starlight",
@@ -1315,7 +1413,8 @@
    "segment": "seg_35",
    "offset": 0,
    "length": 8507837,
-   "sha256": "ba21db3b24ec8fafa0a6feedd7e60d8233b09d704f7bcac31bd6e61a2a029d80"
+   "sha256": "ba21db3b24ec8fafa0a6feedd7e60d8233b09d704f7bcac31bd6e61a2a029d80",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-layla-the-aspirant",
@@ -1326,7 +1425,8 @@
    "segment": "seg_35",
    "offset": 8507837,
    "length": 11050274,
-   "sha256": "4d820d93a30e8512f39b6feb9b634bc4754ee8cf54e5905bdf187ef1c98d6a71"
+   "sha256": "4d820d93a30e8512f39b6feb9b634bc4754ee8cf54e5905bdf187ef1c98d6a71",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-leomord-abyss",
@@ -1337,7 +1437,8 @@
    "segment": "seg_35",
    "offset": 19558111,
    "length": 14421903,
-   "sha256": "8454011c1a356004b2825eb6fec1dfe17e5fc0fb2fab1e194fda094a431aa876"
+   "sha256": "8454011c1a356004b2825eb6fec1dfe17e5fc0fb2fab1e194fda094a431aa876",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-leomord-ducati",
@@ -1348,7 +1449,8 @@
    "segment": "seg_36",
    "offset": 0,
    "length": 13139679,
-   "sha256": "4c81bd5dd2cd3531d27f3557377e8410a8c2b565c4d61177cb5e6ecea78dbc7e"
+   "sha256": "4c81bd5dd2cd3531d27f3557377e8410a8c2b565c4d61177cb5e6ecea78dbc7e",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-leomord-epic",
@@ -1359,7 +1461,8 @@
    "segment": "seg_36",
    "offset": 13139679,
    "length": 21882177,
-   "sha256": "9c7f045c41dcfd39af3e737459df03d404b941ce5bc35f355c3ebf366a0e39fa"
+   "sha256": "9c7f045c41dcfd39af3e737459df03d404b941ce5bc35f355c3ebf366a0e39fa",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lesley-aspirant",
@@ -1370,7 +1473,8 @@
    "segment": "seg_37",
    "offset": 0,
    "length": 17440772,
-   "sha256": "b8d797eba186d1d8a3399690c9f3c1eb982dd41c413db150074ff7881c2459f0"
+   "sha256": "b8d797eba186d1d8a3399690c9f3c1eb982dd41c413db150074ff7881c2459f0",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ling-collector",
@@ -1381,7 +1485,8 @@
    "segment": "seg_37",
    "offset": 17440772,
    "length": 13100915,
-   "sha256": "b4b4b24a1a6e3133432e298e6369a29b75aa6222d5c04d54d75c15db617dd504"
+   "sha256": "b4b4b24a1a6e3133432e298e6369a29b75aa6222d5c04d54d75c15db617dd504",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ling-dragon-tamer",
@@ -1392,7 +1497,8 @@
    "segment": "seg_37",
    "offset": 30541687,
    "length": 9425204,
-   "sha256": "1c39018477e3ec38f10e6082c0d12889a2dabf3a08dd04522855beb9c6c3e2df"
+   "sha256": "1c39018477e3ec38f10e6082c0d12889a2dabf3a08dd04522855beb9c6c3e2df",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ling-kungfu-panda-lord-shen",
@@ -1403,7 +1509,8 @@
    "segment": "seg_38",
    "offset": 0,
    "length": 11783980,
-   "sha256": "c2eb10af5a5a1a4647165b52a8f67b70eccf47fcb1bb9905fe02cf8e6afbb347"
+   "sha256": "c2eb10af5a5a1a4647165b52a8f67b70eccf47fcb1bb9905fe02cf8e6afbb347",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ling-m-world",
@@ -1414,7 +1521,8 @@
    "segment": "seg_38",
    "offset": 11783980,
    "length": 10486768,
-   "sha256": "15df76b21a739ee700df202f8cf4bef08467879e7cf99e3d4ad3905e9cb037ef"
+   "sha256": "15df76b21a739ee700df202f8cf4bef08467879e7cf99e3d4ad3905e9cb037ef",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ling-starlight",
@@ -1425,7 +1533,8 @@
    "segment": "seg_38",
    "offset": 22270748,
    "length": 4096658,
-   "sha256": "2e3a27d9b7d175d38efd85e1e1a84ced2fbf3e2c468f0fc6344097e61ef60a0c"
+   "sha256": "2e3a27d9b7d175d38efd85e1e1a84ced2fbf3e2c468f0fc6344097e61ef60a0c",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lunox-legend",
@@ -1436,7 +1545,8 @@
    "segment": "seg_39",
    "offset": 0,
    "length": 21546121,
-   "sha256": "180fe782a8f470fa0d63e1d14d0395de99cef222c9dc991ab68d38b0171bbe24"
+   "sha256": "180fe782a8f470fa0d63e1d14d0395de99cef222c9dc991ab68d38b0171bbe24",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-luo-yi-epic",
@@ -1447,7 +1557,8 @@
    "segment": "seg_39",
    "offset": 21546121,
    "length": 13883900,
-   "sha256": "e70d7262c7812e075f51da9abf60d0382b42494760757be8272d5ee953dfc24d"
+   "sha256": "e70d7262c7812e075f51da9abf60d0382b42494760757be8272d5ee953dfc24d",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-lylia-neobeast",
@@ -1458,7 +1569,8 @@
    "segment": "seg_40",
    "offset": 0,
    "length": 13004671,
-   "sha256": "1974bc9b70d0cfc3113f82c7f6fe1a025bc0ada5b5ab5357d57d22812fa1661e"
+   "sha256": "1974bc9b70d0cfc3113f82c7f6fe1a025bc0ada5b5ab5357d57d22812fa1661e",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-martis-epic",
@@ -1469,7 +1581,8 @@
    "segment": "seg_40",
    "offset": 13004671,
    "length": 10540735,
-   "sha256": "0c9fa548c84dbe4519608410c27e957d3deec01165ec5a7a67fd67e7996e5207"
+   "sha256": "0c9fa548c84dbe4519608410c27e957d3deec01165ec5a7a67fd67e7996e5207",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-martis-levi",
@@ -1480,7 +1593,8 @@
    "segment": "seg_40",
    "offset": 23545406,
    "length": 16322665,
-   "sha256": "e3fc922b1701d3a3022329205045a8b2776f101ea445844c583d981fc4a478f3"
+   "sha256": "e3fc922b1701d3a3022329205045a8b2776f101ea445844c583d981fc4a478f3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-martis-lucky-box",
@@ -1491,7 +1605,8 @@
    "segment": "seg_41",
    "offset": 0,
    "length": 8781165,
-   "sha256": "01f992beb94e1fd7eddd80101c34f3806ab4d1a6ab238c03b49d58b65d944f0e"
+   "sha256": "01f992beb94e1fd7eddd80101c34f3806ab4d1a6ab238c03b49d58b65d944f0e",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-martis-starlight",
@@ -1502,7 +1617,8 @@
    "segment": "seg_41",
    "offset": 8781165,
    "length": 9856947,
-   "sha256": "0afcb408b2c3fbd8bbaf3a834a0ce49963e79336aac5e16535b59a0724c3ddcd"
+   "sha256": "0afcb408b2c3fbd8bbaf3a834a0ce49963e79336aac5e16535b59a0724c3ddcd",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-martis-zodiak",
@@ -1513,7 +1629,8 @@
    "segment": "seg_41",
    "offset": 18638112,
    "length": 9743097,
-   "sha256": "0e00791531b38fd6e8a1a8ed08a322f542323000c02fc0495ff8ca9f30a61933"
+   "sha256": "0e00791531b38fd6e8a1a8ed08a322f542323000c02fc0495ff8ca9f30a61933",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-masha-kof",
@@ -1524,7 +1641,8 @@
    "segment": "seg_41",
    "offset": 28381209,
    "length": 16202835,
-   "sha256": "5e487db6a24704ebe016013d2d6d67dd4ff150bcd9d455f09cd1de6e84e5dcc6"
+   "sha256": "5e487db6a24704ebe016013d2d6d67dd4ff150bcd9d455f09cd1de6e84e5dcc6",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-melissa-jujutsu-kaisen",
@@ -1535,7 +1653,8 @@
    "segment": "seg_42",
    "offset": 0,
    "length": 16211136,
-   "sha256": "75b39d74f958822a66d62137452adb7598fe59c11a7d1ff0bd2547e3e81d7637"
+   "sha256": "75b39d74f958822a66d62137452adb7598fe59c11a7d1ff0bd2547e3e81d7637",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-melissa-sparkle-allstar",
@@ -1546,7 +1665,8 @@
    "segment": "seg_42",
    "offset": 16211136,
    "length": 16616037,
-   "sha256": "89e6bd0fb249acd141dc96c3d667d52c773162c4ede53585c05650d72a7fabf4"
+   "sha256": "89e6bd0fb249acd141dc96c3d667d52c773162c4ede53585c05650d72a7fabf4",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-melissa-starlight",
@@ -1557,7 +1677,8 @@
    "segment": "seg_42",
    "offset": 32827173,
    "length": 7216317,
-   "sha256": "3a2fbf32f26671e4f10421f0a1a6d34ae5eab636b4667e51b81550361e88031d"
+   "sha256": "3a2fbf32f26671e4f10421f0a1a6d34ae5eab636b4667e51b81550361e88031d",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-minssithar-starlight",
@@ -1568,7 +1689,8 @@
    "segment": "seg_43",
    "offset": 0,
    "length": 8308035,
-   "sha256": "ce96e89fa24b4f7d5fca77480ead9ccd69262bad6de37ae202afbaa2646f182f"
+   "sha256": "ce96e89fa24b4f7d5fca77480ead9ccd69262bad6de37ae202afbaa2646f182f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-miya-all-star",
@@ -1579,7 +1701,8 @@
    "segment": "seg_43",
    "offset": 8308035,
    "length": 15991779,
-   "sha256": "f01c3c72944cac9c9e02899a6b23cc463194306b7fd4259cc51f050b1fc99988"
+   "sha256": "f01c3c72944cac9c9e02899a6b23cc463194306b7fd4259cc51f050b1fc99988",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-miya-collector",
@@ -1590,7 +1713,8 @@
    "segment": "seg_43",
    "offset": 24299814,
    "length": 10441839,
-   "sha256": "8c92461e1bceed0a104950e81f7d71cc50d351600bce2e51bfb0631c4b86dd48"
+   "sha256": "8c92461e1bceed0a104950e81f7d71cc50d351600bce2e51bfb0631c4b86dd48",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-moskov-abyss",
@@ -1601,7 +1725,8 @@
    "segment": "seg_43",
    "offset": 34741653,
    "length": 8229268,
-   "sha256": "61ca490ea7e000f2e638888e9e239889e5e2433f51116c4e59d4c01ff3e55cbd"
+   "sha256": "61ca490ea7e000f2e638888e9e239889e5e2433f51116c4e59d4c01ff3e55cbd",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-moskov-allstar",
@@ -1612,7 +1737,8 @@
    "segment": "seg_44",
    "offset": 0,
    "length": 20487075,
-   "sha256": "319108af756e4dc2fff39c1b8ba3cd36cb75cb99fea865ab9e4a7f71c6d4ef86"
+   "sha256": "319108af756e4dc2fff39c1b8ba3cd36cb75cb99fea865ab9e4a7f71c6d4ef86",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-moskov-starlight",
@@ -1623,7 +1749,8 @@
    "segment": "seg_44",
    "offset": 20487075,
    "length": 9725066,
-   "sha256": "08b939c573ddfda569e37c58ff8d6fb28ad798f1fca84c1afd083b53b55ccb4b"
+   "sha256": "08b939c573ddfda569e37c58ff8d6fb28ad798f1fca84c1afd083b53b55ccb4b",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-nana-mistbender",
@@ -1634,7 +1761,8 @@
    "segment": "seg_44",
    "offset": 30212141,
    "length": 15109565,
-   "sha256": "73c1b47c282ba3586f59beef28fae1dd50d36ee276cb6c81a289b2ad9b9c6d07"
+   "sha256": "73c1b47c282ba3586f59beef28fae1dd50d36ee276cb6c81a289b2ad9b9c6d07",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-natan-collector",
@@ -1645,7 +1773,8 @@
    "segment": "seg_45",
    "offset": 0,
    "length": 24577255,
-   "sha256": "682b25f0086480ce4498071e32d580cb6cb0b113b700b89520c061622fc7dcaa"
+   "sha256": "682b25f0086480ce4498071e32d580cb6cb0b113b700b89520c061622fc7dcaa",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-natan-special",
@@ -1656,7 +1785,8 @@
    "segment": "seg_45",
    "offset": 24577255,
    "length": 11698531,
-   "sha256": "c3c99b0ec05b1628e8f5fccc1828fb3743932c5ad01650ddfbbb331d07015e50"
+   "sha256": "c3c99b0ec05b1628e8f5fccc1828fb3743932c5ad01650ddfbbb331d07015e50",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-nolan-11-11",
@@ -1667,7 +1797,8 @@
    "segment": "seg_45",
    "offset": 36275786,
    "length": 9525967,
-   "sha256": "d50ce7f3e3daed079a583fd39c1d885008d408560e46d77eac6a58bbe796f4e1"
+   "sha256": "d50ce7f3e3daed079a583fd39c1d885008d408560e46d77eac6a58bbe796f4e1",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-nolan-starlight",
@@ -1678,7 +1809,8 @@
    "segment": "seg_46",
    "offset": 0,
    "length": 9159371,
-   "sha256": "5380e60a35c4aacd763a1e7fd7dbf155340a3a0c26cc6ab0710565d86cd2b8dc"
+   "sha256": "5380e60a35c4aacd763a1e7fd7dbf155340a3a0c26cc6ab0710565d86cd2b8dc",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-odette-create",
@@ -1689,7 +1821,8 @@
    "segment": "seg_46",
    "offset": 9159371,
    "length": 17503710,
-   "sha256": "4627fd473bde49ae0ebe4c9c6794a102d6c1c79852365f8acb41e9e5c9cd5614"
+   "sha256": "4627fd473bde49ae0ebe4c9c6794a102d6c1c79852365f8acb41e9e5c9cd5614",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-odette-zodiac",
@@ -1700,7 +1833,8 @@
    "segment": "seg_46",
    "offset": 26663081,
    "length": 10717934,
-   "sha256": "fdba18866745479f01edc1be273e34ab07f0d953bc705b17d3a731d20b2aa266"
+   "sha256": "fdba18866745479f01edc1be273e34ab07f0d953bc705b17d3a731d20b2aa266",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-paquito-collector",
@@ -1711,7 +1845,8 @@
    "segment": "seg_47",
    "offset": 0,
    "length": 18007590,
-   "sha256": "21a96ca0d53569633b850cb032c45ef3b4bb92c082239fd2d9a41e439f79be2f"
+   "sha256": "21a96ca0d53569633b850cb032c45ef3b4bb92c082239fd2d9a41e439f79be2f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-paquito-kof",
@@ -1722,7 +1857,8 @@
    "segment": "seg_47",
    "offset": 18007590,
    "length": 13459216,
-   "sha256": "f5afb33d05fda807cb16d4db5d1de2f16ff48ba3731e56efa63afa50c9b7ef08"
+   "sha256": "f5afb33d05fda807cb16d4db5d1de2f16ff48ba3731e56efa63afa50c9b7ef08",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-pharsa-neobeast",
@@ -1733,7 +1869,8 @@
    "segment": "seg_48",
    "offset": 0,
    "length": 22936901,
-   "sha256": "347a24ae69f9665266afe90199e46cb7d2937cd77e7f1b9ed4b6123996603134"
+   "sha256": "347a24ae69f9665266afe90199e46cb7d2937cd77e7f1b9ed4b6123996603134",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-popol-kupa-collector",
@@ -1744,7 +1881,8 @@
    "segment": "seg_48",
    "offset": 22936901,
    "length": 14552323,
-   "sha256": "51978003261f7b91180de7859f531694f250734d19c9bebf393db008be9f4441"
+   "sha256": "51978003261f7b91180de7859f531694f250734d19c9bebf393db008be9f4441",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-roger-epic-dr-beast",
@@ -1755,7 +1893,8 @@
    "segment": "seg_48",
    "offset": 37489224,
    "length": 8389510,
-   "sha256": "a7b8cd8bbd7e09847f0e2931c7176d5178e08aed9e33ba483f310ac28e5d9406"
+   "sha256": "a7b8cd8bbd7e09847f0e2931c7176d5178e08aed9e33ba483f310ac28e5d9406",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-roger-exorcist-no-password",
@@ -1766,7 +1905,8 @@
    "segment": "seg_49",
    "offset": 0,
    "length": 4243899,
-   "sha256": "b5980bbc1acd29de102743c38b21ef319458c722c1c3b8b4f34949513c153bbc"
+   "sha256": "b5980bbc1acd29de102743c38b21ef319458c722c1c3b8b4f34949513c153bbc",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-roger-prime",
@@ -1777,7 +1917,8 @@
    "segment": "seg_49",
    "offset": 4243899,
    "length": 15967733,
-   "sha256": "403dfb18560a668a507e7ca4594bc390a79e2f0721677ffb1e208e3be1329741"
+   "sha256": "403dfb18560a668a507e7ca4594bc390a79e2f0721677ffb1e208e3be1329741",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ruby-collector",
@@ -1788,7 +1929,8 @@
    "segment": "seg_49",
    "offset": 20211632,
    "length": 12045680,
-   "sha256": "7b49aa205ad6000e8fb15863ca5f4d93bf08b7d70bbac5b4c616517863f8b4ff"
+   "sha256": "7b49aa205ad6000e8fb15863ca5f4d93bf08b7d70bbac5b4c616517863f8b4ff",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-ruby-the-aspirant",
@@ -1799,7 +1941,8 @@
    "segment": "seg_49",
    "offset": 32257312,
    "length": 11603232,
-   "sha256": "bc35fcb8008cf3aa7fa48e80cb5a959d6e2146bfdbd6b8d7ac3ddab23848a34a"
+   "sha256": "bc35fcb8008cf3aa7fa48e80cb5a959d6e2146bfdbd6b8d7ac3ddab23848a34a",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-saber-legend",
@@ -1810,7 +1953,8 @@
    "segment": "seg_50",
    "offset": 0,
    "length": 6185138,
-   "sha256": "15eb05596c70e9913eb15372183dbc46fd06ea260c60f1e802a8a581c864c396"
+   "sha256": "15eb05596c70e9913eb15372183dbc46fd06ea260c60f1e802a8a581c864c396",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-selena-butterfly",
@@ -1821,7 +1965,8 @@
    "segment": "seg_50",
    "offset": 6185138,
    "length": 15845215,
-   "sha256": "1b05fa2b31fe02da02ebc395ebb52b75f4a3d65bc93fe1528cfca63188662a30"
+   "sha256": "1b05fa2b31fe02da02ebc395ebb52b75f4a3d65bc93fe1528cfca63188662a30",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-selena-zenith",
@@ -1832,7 +1977,8 @@
    "segment": "seg_50",
    "offset": 22030353,
    "length": 20134916,
-   "sha256": "cd1c20fc79c00030d3cc2a0d975a7b5d3c520ed2363a0a1e78bbedc3596f8850"
+   "sha256": "cd1c20fc79c00030d3cc2a0d975a7b5d3c520ed2363a0a1e78bbedc3596f8850",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-sun-collector",
@@ -1843,7 +1989,8 @@
    "segment": "seg_51",
    "offset": 0,
    "length": 18320470,
-   "sha256": "a645745226d955e48812bfbb536ffabec8542ef65117d9bf6f6f3830ef9ec8f3"
+   "sha256": "a645745226d955e48812bfbb536ffabec8542ef65117d9bf6f6f3830ef9ec8f3",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-terizla-collector",
@@ -1854,7 +2001,8 @@
    "segment": "seg_51",
    "offset": 18320470,
    "length": 18426653,
-   "sha256": "690f047c8df660ce075de4ffcbe6d649e21099c3c080a862c1b15acf81b59adb"
+   "sha256": "690f047c8df660ce075de4ffcbe6d649e21099c3c080a862c1b15acf81b59adb",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-terizla-epic",
@@ -1865,7 +2013,8 @@
    "segment": "seg_52",
    "offset": 0,
    "length": 12504607,
-   "sha256": "8fa50887e43a69f2d79437cb826fd37235a541ba0b339c48e12b8cb8a1f04a51"
+   "sha256": "8fa50887e43a69f2d79437cb826fd37235a541ba0b339c48e12b8cb8a1f04a51",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-thamuz-starlight",
@@ -1876,7 +2025,8 @@
    "segment": "seg_52",
    "offset": 12504607,
    "length": 14179349,
-   "sha256": "3d60e95f81231858f0e89f3bb33efb06b5b080fcdaa7c61969cf60150927ff0f"
+   "sha256": "3d60e95f81231858f0e89f3bb33efb06b5b080fcdaa7c61969cf60150927ff0f",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-vale-epic",
@@ -1887,7 +2037,8 @@
    "segment": "seg_52",
    "offset": 26683956,
    "length": 16765790,
-   "sha256": "b7207635360cfd7eaf75fa555f0153ebfd54cb31778178fb5a14a9d7d6a201f4"
+   "sha256": "b7207635360cfd7eaf75fa555f0153ebfd54cb31778178fb5a14a9d7d6a201f4",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-vale-hero",
@@ -1898,7 +2049,8 @@
    "segment": "seg_52",
    "offset": 43449746,
    "length": 2057487,
-   "sha256": "2eaf85fb382ef0e075f40fd52d9f9922141515e0885df0e961b2cc1884915ee6"
+   "sha256": "2eaf85fb382ef0e075f40fd52d9f9922141515e0885df0e961b2cc1884915ee6",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-valir-legends",
@@ -1909,7 +2061,8 @@
    "segment": "seg_53",
    "offset": 0,
    "length": 15858073,
-   "sha256": "1d4bb3a2d3f95900b1620949413510c5ecb8bc1a1246dc091bd77ceaca88a5d6"
+   "sha256": "1d4bb3a2d3f95900b1620949413510c5ecb8bc1a1246dc091bd77ceaca88a5d6",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-vexana-aspirant-terbaru-no-password",
@@ -1920,7 +2073,8 @@
    "segment": "seg_54",
    "offset": 0,
    "length": 34373369,
-   "sha256": "56a98116139ee387f05a06e9dfe9f1742e79a13db71610cda7ebd955a1758d10"
+   "sha256": "56a98116139ee387f05a06e9dfe9f1742e79a13db71610cda7ebd955a1758d10",
+   "replaces": "basic"
   },
   {
    "id": "script-skin-vexana-collector",
@@ -1931,7 +2085,8 @@
    "segment": "seg_55",
    "offset": 0,
    "length": 14593033,
-   "sha256": "95ae9241ec02233b912f52c40e016e0bfcc05d97f6ab95b9a31df2cf95d5c09c"
+   "sha256": "95ae9241ec02233b912f52c40e016e0bfcc05d97f6ab95b9a31df2cf95d5c09c",
+   "replaces": "basic"
   }
  ]
 }

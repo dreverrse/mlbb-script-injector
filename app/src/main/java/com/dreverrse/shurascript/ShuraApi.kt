@@ -45,6 +45,55 @@ class ShuraApi(private val ctx: Context) {
 
     fun installedIds(): Set<String> = store.list().filter { it.installed }.map { it.id }.toSet()
 
+    /** Slots a hero's scripts can target (docs/FRONTEND_TO_BACKEND.md, "Slot discovery"). */
+    fun replaceSlots(hero: String): List<HeroReplaceSlot> =
+        SkinSlots.slotsFor(hero, store.builtinIndex().entries)
+
+    /** hero (lowercase) -> (sourceSlotId, scriptId) for whatever is deployed right now. */
+    fun activeReplacements(): Map<String, Pair<String, String>> =
+        SkinSlots.activeMap(store.builtinIndex().entries, store.installedSlotMap())
+
+    /**
+     * Replaces [sourceSlotId] of `target.hero` with [target]. Anything else already deployed on the
+     * same hero is restored first so MLBB backups never overlap. Blocks; call off the main thread.
+     */
+    fun replace(sourceSlotId: String, target: SkinScript, onLog: (String) -> Unit): Boolean {
+        val slot = SkinSlots.normalize(sourceSlotId)
+        if (!SkinSlots.isSupported(slot)) {
+            onLog("Slot '$sourceSlotId' belum didukung backend — hanya basic yang bisa di-deploy.")
+            return false
+        }
+        val others = installedForHero(target.hero).filter { it.id != target.id }
+        for (old in others) {
+            onLog("[Swap] Restore ${old.hero} · ${old.name} dulu")
+            if (!restore(old, onLog)) {
+                onLog("Gagal restore ${old.name}, dibatalkan demi keamanan backup.")
+                return false
+            }
+        }
+        onLog("[Replace ${target.hero}] $slot → ${target.name}")
+        return deploy(target, slot, onLog)
+    }
+
+    /** Restores every active script of [hero] back to the game's original assets. */
+    fun restoreHero(hero: String, onLog: (String) -> Unit): Boolean {
+        val active = installedForHero(hero)
+        if (active.isEmpty()) {
+            onLog("${hero.ifBlank { "Hero" }}: sudah memakai skin asli")
+            return true
+        }
+        onLog("[Restore $hero] ${active.size} script aktif dikembalikan…")
+        var allOk = true
+        for (s in active) allOk = restore(s, onLog) && allOk
+        return allOk
+    }
+
+    private fun installedForHero(hero: String): List<SkinScript> {
+        val key = hero.trim()
+        if (key.isBlank()) return emptyList()
+        return store.list().filter { it.installed && it.hero.equals(key, ignoreCase = true) }
+    }
+
     fun summary(): String {
         val idx = store.builtinIndex()
         val mb = idx.totalBytes / (1024.0 * 1024.0)
@@ -61,7 +110,10 @@ class ShuraApi(private val ctx: Context) {
     fun delete(id: String) = store.delete(id)
 
     /** Downloads (if needed) and deploys one script. Blocks; call off the main thread. */
-    fun install(script: SkinScript, onLog: (String) -> Unit): Boolean {
+    fun install(script: SkinScript, onLog: (String) -> Unit): Boolean =
+        deploy(script, store.builtinIndex().entry(script.id)?.replaces ?: SkinSlots.BASIC, onLog)
+
+    private fun deploy(script: SkinScript, slot: String, onLog: (String) -> Unit): Boolean {
         val shizuku = ShizukuBridge.await()
         if (shizuku.granted && !shizuku.bound) onLog("Shizuku: service belum terhubung")
         val svc = shizuku.service ?: run {
@@ -78,7 +130,7 @@ class ShuraApi(private val ctx: Context) {
             onLog("Folder assets MLBB tidak ketemu — MLBB terpasang di HP ini?")
             return false
         }
-        return installer.install(cached, svc, assets, onLog)
+        return installer.install(cached, svc, assets, onLog, slot)
     }
 
     fun restore(script: SkinScript, onLog: (String) -> Unit): Boolean {

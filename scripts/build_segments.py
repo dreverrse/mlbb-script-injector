@@ -110,6 +110,8 @@ def main():
                     files=c['files'], size=c['size'], segment=name,
                     offset=offset, length=len(data),
                     sha256=hashlib.sha256(data).hexdigest(),
+                    # Every archive in this library writes the hero's base asset paths.
+                    replaces='basic',
                 )
                 if c['password']:
                     entry['password'] = c['password']
