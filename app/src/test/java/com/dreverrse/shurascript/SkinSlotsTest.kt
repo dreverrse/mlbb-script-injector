@@ -19,12 +19,25 @@ class SkinSlotsTest {
     )
 
     @Test
-    fun everyKnownSlotIsDeployable() {
+    fun everyKnownSlotIsDeployableWhenTheHeroHasTheTier() {
+        // Chou has Elite, Special and Starlight skins in the catalog table, so all four slots work.
         val slots = SkinSlots.slotsFor("Chou", entries)
         assertEquals(listOf("basic", "elite", "special", "starlight"), slots.map { it.id })
-        // The hero has scripts, so all four slots are offered and supported.
         assertTrue(slots.all { it.supported })
         assertTrue(slots.all { it.label.isNotBlank() })
+        // The ordinal tags come from the hero's skin list (Chou: Elite 3, Special 4, Starlight 6).
+        assertEquals("", slots[0].skinCode)
+        assertEquals("skin03", slots[1].skinCode)
+    }
+
+    @Test
+    fun slotsTheHeroHasNoSkinForAreNotDeployable() {
+        // Alpha has no Elite skin → that one slot must stay disabled, the rest stay usable.
+        val slots = SkinSlots.slotsFor("Alpha", entries.map { it.copy(hero = "Alpha") })
+        assertEquals(listOf("basic", "elite", "special", "starlight"), slots.map { it.id })
+        assertEquals(false, slots.first { it.id == "elite" }.supported)
+        assertEquals(true, slots.first { it.id == "basic" }.supported)
+        assertEquals(true, slots.first { it.id == "starlight" }.supported)
     }
 
     @Test
@@ -49,43 +62,45 @@ class SkinSlotsTest {
     }
 
     @Test
-    fun skinCodeDrivesTheRemapToken() {
-        assertEquals("", SkinSlots.skinCode("basic"))
-        assertEquals("elite", SkinSlots.skinCode("elite"))
-        assertEquals("starlight", SkinSlots.skinCode("starlight"))
-        // Unknown slots fall back to their own id as the token.
-        assertEquals("mythic", SkinSlots.skinCode("mythic"))
+    fun skinCodeIsTheHeroOrdinalTag() {
+        assertEquals("", SkinSlots.skinCode("Novaria", "basic"))
+        assertEquals("skin02", SkinSlots.skinCode("Novaria", "starlight"))
+        assertEquals("skin04", SkinSlots.skinCode("Novaria", "special"))
+        // Case/whitespace-insensitive slot id, and any hero without the tier gets "".
+        assertEquals("skin02", SkinSlots.skinCode("Novaria", "  Starlight "))
+        assertEquals("", SkinSlots.skinCode("Novaria", "elite"))
+        assertEquals("", SkinSlots.skinCode("Nonexistent", "starlight"))
     }
 
     @Test
-    fun remapMovesAssetsOntoTheSkinVariant() {
+    fun remapMovesAssetsOntoTheSkinOrdinal() {
         val paths = listOf(
-            "Art/android/h/hero_kongfu_skin.unity3d",
-            "Art/android/k/kongfu_attack01.unity3d",
-            "Audio/android/kongfu_voice.bnk",
+            "Art/android/h/hero_jufa_skin.unity3d",
+            "Art/android/n/Novaria_attack_bullet.unity3d",
+            "Audio/android/Novaria_voice.bnk",
         )
         // Base slot keeps the archive's own names.
-        assertEquals(paths, ScriptLayout.remapForSlot(paths, "basic"))
-        // Starlight slot gets the token before the extension, directory preserved.
+        assertEquals(paths, ScriptLayout.remapForSlot(paths, "basic", "Novaria"))
+        // Starlight remaps onto Novaria's ordinal 2; audio is never renamed.
         assertEquals(
             listOf(
-                "Art/android/h/hero_kongfu_skin_starlight.unity3d",
-                "Art/android/k/kongfu_attack01_starlight.unity3d",
-                "Audio/android/kongfu_voice_starlight.bnk",
+                "Art/android/h/hero_jufa_skin02_add.unity3d",
+                "Art/android/n/Novaria_attack_bullet_skin02_add.unity3d",
+                "Audio/android/Novaria_voice.bnk",
             ),
-            ScriptLayout.remapForSlot(paths, "starlight"),
+            ScriptLayout.remapForSlot(paths, "starlight", "Novaria"),
         )
         // Case/whitespace-insensitive slot id.
-        assertEquals(ScriptLayout.remapForSlot(paths, "Elite"), ScriptLayout.remapForSlot(paths, "elite"))
+        assertEquals(
+            ScriptLayout.remapForSlot(paths, "Special", "Novaria"),
+            ScriptLayout.remapForSlot(paths, "  special ", "Novaria"),
+        )
     }
 
     @Test
-    fun remapHandlesExtensionlessFiles() {
-        val paths = listOf("Art/android/h/hero_x", "UI/android/button")
-        assertEquals(
-            listOf("Art/android/h/hero_x_elite", "UI/android/button_elite"),
-            ScriptLayout.remapForSlot(paths, "elite"),
-        )
+    fun remapLeavesNonBundlesAlone() {
+        val paths = listOf("Art/android/h/hero_x", "UI/android/button", "Art/android/h/heroshow_x_add.unity3d")
+        assertEquals(paths, ScriptLayout.remapForSlot(paths, "starlight", "Novaria"))
     }
 
     @Test

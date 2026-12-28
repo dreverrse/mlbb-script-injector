@@ -8,7 +8,7 @@ package com.dreverrse.shurascript
 data class HeroReplaceSlot(
     val id: String,
     val label: String,
-    /** Remap token for the skin variant, used when the backend rewrites asset names. */
+    /** `skinNN` ordinal tag MLBB uses for this hero's skin ("" for the default look). */
     val skinCode: String = "",
     val supported: Boolean = true,
 )
@@ -16,10 +16,10 @@ data class HeroReplaceSlot(
 /**
  * Slot arithmetic for the Replace contract (docs/FRONTEND_TO_BACKEND.md).
  *
- * Every archive in this library writes the hero's base asset paths, so a script deployed onto a
- * non-basic slot is remapped (see [ScriptLayout.remapForSlot]) onto that skin variant: the owned
- * Starlight skin, for example, renders the deployed script's assets instead of the default look.
- * All four slots are therefore deployable; [isSupported] is true for every known slot.
+ * The library's archives write the hero's default-look asset paths, so the `basic` slot deploys
+ * them as-is and every other slot is remapped onto that skin's ordinal (`skinNN`) — see
+ * [ScriptLayout.remapForSlot] and [HeroSkinIndex]. A slot is deployable for a hero only when the
+ * hero actually has that tier; offering a slot that cannot be renamed would write dead files.
  */
 object SkinSlots {
 
@@ -31,14 +31,6 @@ object SkinSlots {
         "elite" to "Elite",
         "special" to "Special",
         "starlight" to "Starlight",
-    )
-
-    /** Remap token per slot: appended to asset bundle names so the mod lands on that variant. */
-    private val SKIN_CODES = linkedMapOf(
-        BASIC to "",
-        "elite" to "elite",
-        "special" to "special",
-        "starlight" to "starlight",
     )
 
     private val ALIASES = mapOf(
@@ -59,26 +51,26 @@ object SkinSlots {
     fun allSlots(): List<String> = LABELS.keys.toList()
 
     /**
-     * True when the backend can deploy a script onto this slot. Every known slot is deployable:
-     * non-basic slots get the archive's asset names remapped onto the matching skin variant.
+     * True when the slot id is one the backend knows. Whether a given hero can actually take it is
+     * decided per hero by [HeroSkinIndex.hasSlot] (used by [slotsFor] and the installer).
      */
     fun isSupported(slot: String): Boolean = normalize(slot) in LABELS
 
-    /** Remap token for [slot] ("" for the base slot); unknown slots fall back to their own id. */
-    fun skinCode(slot: String): String {
-        val s = normalize(slot)
-        return SKIN_CODES[s] ?: s
+    /** Ordinal tag for [slot] on [hero] (`skinNN`), or "" for the default look / unknown tier. */
+    fun skinCode(hero: String, slot: String): String {
+        val ordinal = HeroSkinIndex.skinOrdinal(hero, slot) ?: return ""
+        return if (ordinal <= 0) "" else "skin%02d".format(ordinal)
     }
 
-    /** Slots advertised for [hero]: every known slot, deployable whenever the hero has scripts. */
+    /** Slots advertised for [hero]: every known slot, deployable when the hero has that tier. */
     fun slotsFor(hero: String, entries: List<BuiltinEntry>): List<HeroReplaceSlot> {
         val owned = entries.filter { it.hero.equals(hero.trim(), ignoreCase = true) }
         return LABELS.map { (id, label) ->
             HeroReplaceSlot(
                 id = id,
                 label = label,
-                skinCode = skinCode(id),
-                supported = owned.isNotEmpty() && isSupported(id),
+                skinCode = skinCode(hero, id),
+                supported = owned.isNotEmpty() && isSupported(id) && HeroSkinIndex.hasSlot(hero, id),
             )
         }
     }

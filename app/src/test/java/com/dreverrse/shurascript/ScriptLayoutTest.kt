@@ -56,24 +56,92 @@ class ScriptLayoutTest {
     }
 
     @Test
-    fun deployPlanKeepsSourceUnchangedWhileRemappingDestination() {
+    fun starlightSlotMatchesMobaskinSlotPackageNames() {
+        // Filenames taken from Mobaskin's "Novaria Collector" bundle (Default → Starlight, ordinal 2).
         val paths = listOf(
-            "Default - Chou Kof/Art/android/h/hero_kongfu.unity3d",
-            "Default - Chou Kof/Audio/android/sfx.bnk",
+            "Art/android/h/hero_jufa_skin.unity3d",
+            "Art/android/h/hero_jufa_skin_extlow_add.unity3d",
+            "Art/android/h/hero_jufa_skin_high_add.unity3d",
+            "Art/android/h/hero_jufa_skin_shadow_high_add.unity3d",
+            "Art/android/h/hero_Novaria_bianshen_skin.unity3d",
+            "Art/android/n/Novaria_attack_bullet.unity3d",
+            "Art/android/zzp1_n/zzp1_Novaria_attack_bullet_skin02_add.unity3d",
+            "Art/android/h/heroshow_ip06_add.unity3d",
+            "Audio/android/Novaria_voice.bnk",
         )
-        val root = ScriptLayout.detectRoot(paths)
-        val starlightPlan = ScriptLayout.deployPlan(paths, root, "starlight")
         assertEquals(
             listOf(
-                "Art/android/h/hero_kongfu.unity3d" to "Art/android/h/hero_kongfu_starlight.unity3d",
-                "Audio/android/sfx.bnk" to "Audio/android/sfx_starlight.bnk",
+                "Art/android/h/hero_jufa_skin02_add.unity3d",
+                "Art/android/h/hero_jufa_skin02_extlow_add.unity3d",
+                "Art/android/h/hero_jufa_skin02_high_add.unity3d",
+                "Art/android/h/hero_jufa_skin02_shadow_high_add.unity3d",
+                "Art/android/h/hero_Novaria_bianshen_skin_skin02_add.unity3d",
+                "Art/android/n/Novaria_attack_bullet_skin02_add.unity3d",
+                "Art/android/zzp1_n/zzp1_Novaria_attack_bullet_skin02_add.unity3d",
+                "Art/android/h/heroshow_ip06_add.unity3d",
+                "Audio/android/Novaria_voice.bnk",
             ),
-            starlightPlan,
+            ScriptLayout.remapForSlot(paths, "starlight", "Novaria"),
+        )
+    }
+
+    @Test
+    fun specialSlotUsesTheHeroOrdinal() {
+        // Novaria's Special skin is the 5th in release order → _skin04.
+        val paths = listOf(
+            "Art/android/h/hero_Novaria_bianshen_skin.unity3d",
+            "Art/android/h/hero_jufa_skin.unity3d",
+            "Art/android/n/Novaria_attack_bullet.unity3d",
+        )
+        assertEquals(
+            listOf(
+                "Art/android/h/hero_Novaria_bianshen_skin_skin04_add.unity3d",
+                "Art/android/h/hero_jufa_skin04_add.unity3d",
+                "Art/android/n/Novaria_attack_bullet_skin04_add.unity3d",
+            ),
+            ScriptLayout.remapForSlot(paths, "special", "Novaria"),
+        )
+    }
+
+    @Test
+    fun baseSlotKeepsTheArchiveNames() {
+        val paths = listOf(
+            "Art/android/h/hero_jufa_skin.unity3d",
+            "Art/android/n/Novaria_attack_bullet.unity3d",
+            "Audio/android/Novaria_voice.bnk",
+        )
+        assertEquals(paths, ScriptLayout.remapForSlot(paths, "basic", "Novaria"))
+        assertEquals(paths, ScriptLayout.remapForSlot(paths, "Default", "Novaria"))
+    }
+
+    @Test
+    fun slotTheHeroDoesNotHaveLeavesPathsUntouched() {
+        // Nolan has no Elite skin in the catalog table, so nothing gets renamed for it.
+        val paths = listOf("Art/android/h/hero_NolanOsborne_skin.unity3d")
+        assertEquals(paths, ScriptLayout.remapForSlot(paths, "elite", "Nolan"))
+    }
+
+    @Test
+    fun deployPlanKeepsSourceUnchangedWhileRemappingDestination() {
+        val paths = listOf(
+            "Default - Nolan Starlight/Art/android/h/hero_NolanOsborne_skin.unity3d",
+            "Default - Nolan Starlight/Art/android/a/astar_skill01_01.unity3d",
+            "Default - Nolan Starlight/Audio/android/show_2221.2021.bnk",
+        )
+        val root = ScriptLayout.detectRoot(paths)
+        val plan = ScriptLayout.deployPlan(paths, root, "starlight", "Nolan")
+        assertEquals(
+            listOf(
+                "Art/android/a/astar_skill01_01.unity3d" to "Art/android/a/astar_skill01_01_skin02_add.unity3d",
+                "Art/android/h/hero_NolanOsborne_skin.unity3d" to "Art/android/h/hero_NolanOsborne_skin02_add.unity3d",
+                "Audio/android/show_2221.2021.bnk" to "Audio/android/show_2221.2021.bnk",
+            ),
+            plan,
         )
         // Every source pair element must still resolve back to an existing archive file.
-        assertEquals(paths, starlightPlan.map { (src, _) -> root + src })
+        assertEquals(paths, plan.map { (src, _) -> root + src })
 
-        val basicPlan = ScriptLayout.deployPlan(paths, root, "basic")
+        val basicPlan = ScriptLayout.deployPlan(paths, root, "basic", "Nolan")
         assertEquals(basicPlan.map { it.first }, basicPlan.map { it.second })
     }
 

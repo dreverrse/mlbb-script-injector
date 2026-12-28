@@ -63,6 +63,10 @@ class ShuraApi(private val ctx: Context) {
             onLog("Slot '$sourceSlotId' tidak dikenal — pakai basic/elite/special/starlight.")
             return false
         }
+        if (!HeroSkinIndex.hasSlot(target.hero, slot)) {
+            onLog("${target.hero} tidak punya skin $slot — pilih basic.")
+            return false
+        }
         val others = installedForHero(target.hero).filter { it.id != target.id }
         for (old in others) {
             onLog("[Swap] Restore ${old.hero} · ${old.name} dulu")

@@ -42,7 +42,7 @@ data class SkinScript(
 data class HeroReplaceSlot(
     val id: String,          // e.g. "basic", "elite", "special", "starlight"
     val label: String,       // e.g. "Basic (Default)", "Elite", "Starlight"
-    val skinCode: String = "", // optional MLBB skin ID (e.g. "101" / "2601") for Unity remap
+    val skinCode: String = "", // MLBB skin ordinal tag for this hero (e.g. "skin02"), "" for the default look
     val supported: Boolean = true,
 )
 

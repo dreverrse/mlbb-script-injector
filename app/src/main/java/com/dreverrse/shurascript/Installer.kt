@@ -54,6 +54,10 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
             onLog("Slot '$slot' tidak dikenal — pakai basic/elite/special/starlight")
             return false
         }
+        if (!HeroSkinIndex.hasSlot(script.hero, slot)) {
+            onLog("${script.hero} tidak punya skin ${SkinSlots.normalize(slot)} — pakai basic")
+            return false
+        }
         val content = store.contentDir(script)
         val files = content.walkTopDown()
             .filter { it.isFile }
@@ -67,7 +71,7 @@ class Installer(private val ctx: Context, private val store: ScriptStore) {
         val root = ScriptLayout.detectRoot(files)
         // Pair each real extracted source path with its destination path (remapped for non-basic slots)
         // so File(content, root + srcRel) always points to the unpacked file on disk.
-        val plan = ScriptLayout.deployPlan(files, root, slot)
+        val plan = ScriptLayout.deployPlan(files, root, slot, script.hero)
         if (plan.isEmpty()) {
             onLog("Tidak ada file yang bisa dipetakan ke assets")
             return false
