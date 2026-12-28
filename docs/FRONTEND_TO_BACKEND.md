@@ -56,7 +56,8 @@ fun replaceSlots(hero: String): List<HeroReplaceSlot>
 /**
  * Replaces [sourceSlotId] of [target.hero] with [target].
  * - Restores any previously deployed script occupying the same hero/slot first so backups stay clean.
- * - If [sourceSlotId] != "basic" and backend supports asset/ID remapping, remaps files before deploy.
+ * - If [sourceSlotId] != "basic", remaps asset names onto the hero's MLBB skin ordinal (skin02, ...) before deploy.
+ * - Returns false for an unknown slot or a tier the hero has no skin for; check HeroReplaceSlot.supported first.
  * - Persists which [sourceSlotId] is currently replaced in the install manifest so UI can show it.
  */
 fun replace(
@@ -98,8 +99,10 @@ For each entry in `scripts[]`, Hermes may optionally add:
 Once Hermes adds `replace(...)` / `replaceSlots(...)` / `restoreHero(...)` to `ShuraApi.kt`, only
 **one** frontend file needs to be updated:
 
-- `app/src/main/java/com/dreverrse/shurascript/ui/bridge/HermesSkinBridge.kt`
+- `app/src/main/java/com/dreverrse/shurascript/ui/bridge/SkinWardrobeStore.kt`
 
 All screens (`ShuraGenshinApp.kt`, `HeroWardrobe.kt`, `ScriptCards.kt`) already read from
-`HermesSkinBridge` and will automatically enable every slot returned by the backend without any
-screen rewrite.
+`SkinWardrobeStore` and automatically enable every slot returned by the backend without any
+screen rewrite. Slots the hero has no skin for now come back with `supported = false`;
+`HeroWardrobe` already disables them (lock icon + "Slot X belum tersedia untuk skin ini"), so no
+frontend change is needed for the ordinal remap.
