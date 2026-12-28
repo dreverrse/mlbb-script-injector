@@ -25,7 +25,7 @@ object ScriptSafety {
     val RISKY_EXTENSIONS = setOf(
         "exe", "apk", "aab", "dex", "so", "jar", "bat", "sh", "vbs", "dll", "class", "py",
         "php", "msi", "com", "scr", "vba", "ps1", "cmd", "lnk", "elf", "o", "a", "dylib",
-        "javascript", "html", "htm",
+        "js", "ts", "lua", "javascript", "html", "htm",
     )
 
     enum class Risk { LOW, MEDIUM, HIGH }
@@ -82,7 +82,7 @@ object ScriptSafety {
 
     /** One-line, UI-ready guidance. Honest: no script can promise zero ban risk. */
     fun advice(report: Report): String = when (report.risk) {
-        Risk.HIGH -> "Script mengandung file execut/kode — bersihkan sebelum dipasang."
+        Risk.HIGH -> "Script mengandung file executable/kode — bersihkan sebelum dipasang."
         Risk.MEDIUM -> "Perubahan cosmetic, tapi ada file non-standar — backup aktif, bisa di-restore."
         Risk.LOW -> "Asset cosmetic saja, backup otomatis, bisa di-restore kapan saja."
     }
