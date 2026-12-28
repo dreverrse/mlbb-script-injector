@@ -124,13 +124,41 @@ class ShuraApi(private val ctx: Context) {
             onLog("Gagal menyiapkan ${script.name}: ${it.message}")
             return false
         }
-        onLog("Siap: ${script.name} (${content.walkTopDown().count { it.isFile }} file)")
+        // Safety gate: scan the extracted files before anything touches the game. A script carrying
+        // executables is refused outright; the rest proceed with a logged risk verdict.
+        val files = content.walkTopDown().filter { it.isFile }
+            .map { it.relativeTo(content).path.replace('\\', '/') }.toList()
+        val report = ScriptSafety.scan(files)
+        if (report.risk == ScriptSafety.Risk.HIGH) {
+            onLog("ScriptSafety: ${script.name} ditolak — ${report.risky.size} file execut/kode:")
+            report.risky.take(5).forEach { onLog("  • ${it.file} — ${it.reason}") }
+            return false
+        }
+        onLog("ScriptSafety: ${ScriptSafety.advice(report)}")
+        onLog("Siap: ${script.name} (${files.size} file)")
         val cached = store.list().firstOrNull { it.id == script.id } ?: script
         val assets = installer.detectAssets(svc) ?: run {
             onLog("Folder assets MLBB tidak ketemu — MLBB terpasang di HP ini?")
             return false
         }
         return installer.install(cached, svc, assets, onLog, slot)
+    }
+
+    /**
+     * Pre-install safety verdict for the UI: virus/malware gate + ban-risk score. Call off the main
+     * thread (it walks the extracted content). [SkinScript] from [catalog]/[shelf] is the input.
+     */
+    fun safetyReport(script: SkinScript): ScriptSafety.Report {
+        val content = store.contentDir(script)
+        val files = if (content.isDirectory) {
+            content.walkTopDown().filter { it.isFile }
+                .map { it.relativeTo(content).path.replace('\\', '/') }.toList()
+        } else {
+            // Not extracted yet: judge by the catalog entry's declared shape.
+            val entry = store.builtinIndex().entry(script.id)
+            listOfNotNull(entry?.zip)
+        }
+        return ScriptSafety.scan(files)
     }
 
     fun restore(script: SkinScript, onLog: (String) -> Unit): Boolean {

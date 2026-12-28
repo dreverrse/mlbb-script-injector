@@ -29,7 +29,43 @@ val api = Shura.get(context)     // singleton, safe from any Activity
 `ShuraApi` is the whole surface. Screens should not touch `ScriptStore`, `Installer`,
 `OtaLibrary` or `ShizukuBridge` directly — those classes can change.
 
-### Reading state
+#### Safety & ban-protection layer (`ScriptSafety`)
+
+Every script Shura Script deploys passes through `ScriptSafety` before anything is written to the
+game. It is honest about what it can and cannot guarantee:
+
+- **Virus/malware gate** — archives are scanned for executable/code files (`.exe`, `.apk`, `.dex`,
+  `.so`, `.js`, …). A script carrying any of those is **refused** (`Risk.HIGH`) and never installed.
+- **Ban-risk scoring** — `ScriptSafety.banRisk(report)` returns LOW / MEDIUM / HIGH. Cosmetic-only
+  asset replacement with automatic backups stays LOW. No script can be *guaranteed* ban-free (Moonton's
+  terms prohibit unauthorised modification), so the guard instead keeps every change cosmetic,
+  reversible, and free of the patterns that most often trip anti-cheat.
+- **Reversibility** — originals are backed up before being overwritten, so any install can be undone
+  with `restore` / `restoreHero` / `resetAll`.
+
+```kotlin
+// Dispatchers.IO
+val report = api.safetyReport(script)      // virus gate + ban-risk score
+ScriptSafety.advice(report)                // one-line, UI-ready guidance
+```
+
+### Script types
+
+Catalog entries carry a `type` field so the UI can group scripts by purpose:
+
+| type | meaning |
+|---|---|
+| `skin` | hero model + skill assets (the default) |
+| `button` | custom HUD / skill-button assets |
+| `walkanim` | walking / idle / cityaction animation replacements |
+| `effect` | battle / recall / spawn / elimination effects |
+| `emote` | emote animations |
+| `map` | map / scene replacements |
+
+`SkinScript.scriptType` exposes it to the UI; `scripts/build_segments.py` classifies new archives by
+slug/name and asset layout when the catalog is rebuilt.
+
+## Reading state
 
 ```kotlin
 api.shelf()            // List<SkinScript> — one best pick per hero (default screen)

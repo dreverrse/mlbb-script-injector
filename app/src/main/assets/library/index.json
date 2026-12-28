@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "source": "droids.id",
  "segments": [
   {
@@ -281,6 +281,14 @@
   {
    "name": "seg_69",
    "size": 11187463
+  },
+  {
+   "name": "seg_70",
+   "size": 43004355
+  },
+  {
+   "name": "seg_71",
+   "size": 38494701
   }
  ],
  "scripts": [
@@ -972,25 +980,27 @@
    "id": "script-skin-estes-blacklist",
    "name": "Blacklist",
    "hero": "Estes",
-   "files": 68,
-   "size": 9563789,
-   "segment": "seg_18",
-   "offset": 31714110,
-   "length": 9563789,
-   "sha256": "b3192ff915c6d01bb1c6043bf557ecf6c75b6fe12f0c363d785cf54f8302a7a5",
-   "replaces": "basic"
+   "files": 76,
+   "size": 20260292,
+   "segment": "seg_71",
+   "offset": 18234409,
+   "length": 20260292,
+   "sha256": "eb9fe664e15e7d4343d1a3b6d1ffa6bc125153dcaef4aec07b037409b3162a3a",
+   "replaces": "basic",
+   "type": "skin"
   },
   {
    "id": "script-skin-fanny-aspirant",
    "name": "Aspirant",
    "hero": "Fanny",
-   "files": 35,
-   "size": 10323925,
-   "segment": "seg_19",
-   "offset": 0,
-   "length": 10323925,
-   "sha256": "72bc85ee746926b1e57e64ff30e3d09efd4f12c32094e506ee95be4db0b700d4",
-   "replaces": "basic"
+   "files": 57,
+   "size": 7433849,
+   "segment": "seg_70",
+   "offset": 11761105,
+   "length": 7433849,
+   "sha256": "868df73996d4dadc0b0ce7c6f6b26c076893bc49d0f87607cd8333b67b4a49b1",
+   "replaces": "basic",
+   "type": "skin"
   },
   {
    "id": "script-skin-fanny-attack-on-titan-mikasa",
@@ -1017,6 +1027,19 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-fanny-lifeguard",
+   "name": "Lifeguard",
+   "hero": "Fanny",
+   "files": 27,
+   "size": 3633196,
+   "segment": "seg_70",
+   "offset": 19194954,
+   "length": 3633196,
+   "sha256": "8edef383fea4dd49f9b26636f601258f26cd06f090f6c7a26a54f87d4b2a6c12",
+   "replaces": "basic",
+   "type": "skin"
+  },
+  {
    "id": "script-skin-fanny-valentine",
    "name": "Valentine",
    "hero": "Fanny",
@@ -1027,6 +1050,19 @@
    "length": 16847821,
    "sha256": "f3eed692f10e78cab9f4751d0f4aca6673ec53878d0c9d571241c48f789df411",
    "replaces": "basic"
+  },
+  {
+   "id": "script-skin-floryn-sanrio",
+   "name": "Sanrio",
+   "hero": "Floryn",
+   "files": 102,
+   "size": 11339442,
+   "segment": "seg_70",
+   "offset": 22828150,
+   "length": 11339442,
+   "sha256": "325c4d8f0008e679f322a2ff87381bd12ec8b6889f3c330e422a0aa54ed9cf95",
+   "replaces": "basic",
+   "type": "skin"
   },
   {
    "id": "script-skin-franco-blazing-axe-no-password",
@@ -1605,6 +1641,19 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-lancelot-swordmaster",
+   "name": "Sword Master",
+   "hero": "Lancelot",
+   "files": 62,
+   "size": 8044569,
+   "segment": "seg_71",
+   "offset": 0,
+   "length": 8044569,
+   "sha256": "f2ae26cda8ae42bcbd844de79de528199a13393e759136adf4ff097baf967189",
+   "replaces": "basic",
+   "type": "skin"
+  },
+  {
    "id": "script-skin-lancelot-valentine",
    "name": "Valentine",
    "hero": "Lancelot",
@@ -1677,6 +1726,19 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-layla-unity2019",
+   "name": "Unity 2019",
+   "hero": "Layla",
+   "files": 28,
+   "size": 10189840,
+   "segment": "seg_71",
+   "offset": 8044569,
+   "length": 10189840,
+   "sha256": "7df2a858401ebe209f63956cecb0a96552f98e268c81cf0a645835de8f57b032",
+   "replaces": "basic",
+   "type": "skin"
+  },
+  {
    "id": "script-skin-leomord-abyss",
    "name": "Abyss",
    "hero": "Leomord",
@@ -1725,16 +1787,30 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-lesley-legend",
+   "name": "Legend",
+   "hero": "Lesley",
+   "files": 33,
+   "size": 8836763,
+   "segment": "seg_70",
+   "offset": 34167592,
+   "length": 8836763,
+   "sha256": "ab41cbce6f633b6b5c2d6222658f60da40c99a45be1fb25ee3fa9157a32675be",
+   "replaces": "basic",
+   "type": "skin"
+  },
+  {
    "id": "script-skin-ling-collector",
    "name": "Collector",
    "hero": "Ling",
-   "files": 36,
-   "size": 13100915,
-   "segment": "seg_44",
-   "offset": 17440772,
-   "length": 13100915,
-   "sha256": "b4b4b24a1a6e3133432e298e6369a29b75aa6222d5c04d54d75c15db617dd504",
-   "replaces": "basic"
+   "files": 32,
+   "size": 11761105,
+   "segment": "seg_70",
+   "offset": 0,
+   "length": 11761105,
+   "sha256": "1e2f5119a01ff826ea4c455d8df0f3b59e8cc9a92f7cf6eb2bffa0a5f9f50f73",
+   "replaces": "basic",
+   "type": "skin"
   },
   {
    "id": "script-skin-ling-dragon-tamer",

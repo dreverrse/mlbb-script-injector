@@ -38,6 +38,15 @@ def zip_file_count(path):
         return None
 
 
+def zip_names(path):
+    """Archive entry names, for type classification. Empty list on any read error."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return [n for n in z.namelist() if not n.endswith('/')]
+    except Exception:
+        return []
+
+
 def hero_and_name(slug):
     m = re.match(r'(?:kumpulan-)?script-skin-(.+)$', slug)
     rest = m.group(1) if m else slug
@@ -47,6 +56,34 @@ def hero_and_name(slug):
         return rest.split('-')[0], 'Kumpulan script'
     parts = rest.split('-')
     return parts[0], prettify('-'.join(parts[1:])) or 'Default'
+
+
+def classify_type(slug, name, zip_paths):
+    """Script category from the slug/name and the archive's asset layout.
+
+    skin     - hero model + skill assets (the default for a skin script)
+    button   - custom HUD / skill-button assets
+    walkanim - walking / idle / cityaction animation replacements
+    effect   - battle / recall / spawn / elimination effects
+    emote    - emote animations
+    map      - map / scene replacements
+    """
+    text = f'{slug} {name}'.lower()
+    paths = ' '.join(zip_paths).lower()
+    if any(k in text for k in ('button', 'hud')):
+        return 'button'
+    if any(k in text for k in ('walk', 'animasi', 'animation')):
+        return 'walkanim'
+    if any(k in text for k in ('effect', 'efek')):
+        return 'effect'
+    if 'emote' in text:
+        return 'emote'
+    if 'map' in text or 'scene' in text:
+        return 'map'
+    # Content fallback: a script dominated by UI/button assets is a button script, etc.
+    if 'ui/android' in paths and 'art/android' not in paths:
+        return 'button'
+    return 'skin'
 
 
 def main():
@@ -112,6 +149,7 @@ def main():
                     sha256=hashlib.sha256(data).hexdigest(),
                     # Every archive in this library writes the hero's base asset paths.
                     replaces='basic',
+                    type=classify_type(c['slug'], c['name'], zip_names(c['path'])),
                 )
                 if c['password']:
                     entry['password'] = c['password']

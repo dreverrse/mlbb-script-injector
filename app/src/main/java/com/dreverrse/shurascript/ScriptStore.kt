@@ -23,6 +23,8 @@ data class SkinScript(
     val defaultSourceSlot: String = SkinSlots.BASIC,
     /** Slots the backend can deploy this archive onto; only "basic" for this library. */
     val supportedSourceSlots: List<String> = listOf(SkinSlots.BASIC),
+    /** What kind of script this is: skin / button / walkanim / effect / emote / map. */
+    val scriptType: String = "skin",
 )
 
 /**
@@ -73,6 +75,7 @@ class ScriptStore(private val ctx: Context) {
                 password = entry.password,
                 defaultSourceSlot = entry.replaces,
                 supportedSourceSlots = entry.supportedSlots,
+                scriptType = entry.type,
             )
         }
 
@@ -165,6 +168,7 @@ class ScriptStore(private val ctx: Context) {
             hero = json?.optString("hero").orEmpty(),
             ready = count > 0,
             password = json?.optString("password").orEmpty(),
+            scriptType = json?.optString("type").orEmpty().ifBlank { "skin" },
         )
     }
 
@@ -288,6 +292,8 @@ data class BuiltinEntry(
     val supportedSlots: List<String> = listOf(SkinSlots.BASIC),
     /** Optional MLBB skin id for asset remapping (catalog field `skinId`). */
     val skinId: String = "",
+    /** Script category (catalog field `type`): skin / button / walkanim / effect / emote / map. */
+    val type: String = "skin",
 ) {
     val checksum: String? get() = blob?.sha256
 }
@@ -341,6 +347,7 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                         replaces = replaces,
                         supportedSlots = parseSlots(o, replaces),
                         skinId = o.optString("skinId"),
+                        type = o.optString("type").ifBlank { "skin" },
                     )
                 )
             }
