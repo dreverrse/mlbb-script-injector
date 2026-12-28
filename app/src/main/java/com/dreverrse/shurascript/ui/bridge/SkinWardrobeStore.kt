@@ -100,8 +100,14 @@ object SkinWardrobeStore {
         )
     }
 
-    fun slotsFor(api: ShuraApi, wardrobe: HeroWardrobe): List<HeroReplaceSlot> =
-        api.replaceSlots(wardrobe.rawHero)
+    fun slotsFor(
+        api: ShuraApi,
+        wardrobe: HeroWardrobe,
+        selectedScript: SkinScript? = null,
+    ): List<HeroReplaceSlot> {
+        val heroQuery = selectedScript?.hero?.trim()?.takeIf { it.isNotEmpty() } ?: wardrobe.rawHero
+        return api.replaceSlots(heroQuery)
+    }
 
     fun replaceSkin(
         api: ShuraApi,

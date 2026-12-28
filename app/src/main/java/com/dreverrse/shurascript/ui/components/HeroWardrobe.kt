@@ -202,7 +202,7 @@ fun HeroGridCard(
                     val active = wardrobe.activeScript
                     Text(
                         text = when {
-                            active != null -> MlbbCatalogMeta.displaySkinName(active)
+                            active != null -> "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
                             heroSubtitle.isNotBlank() -> heroSubtitle
                             else -> MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
                         },
@@ -277,10 +277,16 @@ fun HeroReplaceSheet(
 
     var safetyReport by remember(selectedScript?.id) { mutableStateOf<ScriptSafety.Report?>(null) }
 
-    LaunchedEffect(wardrobe.heroKey) {
-        val loadedSlots = withContext(Dispatchers.IO) { SkinWardrobeStore.slotsFor(api, wardrobe) }
+    LaunchedEffect(wardrobe.heroKey, selectedScript?.hero) {
+        val loadedSlots = withContext(Dispatchers.IO) {
+            SkinWardrobeStore.slotsFor(api, wardrobe, selectedScript)
+        }
         slots = loadedSlots
-        selectedSlot = loadedSlots.firstOrNull { it.supported } ?: loadedSlots.firstOrNull()
+        val currentId = selectedSlot?.id ?: wardrobe.activeSlotId
+        selectedSlot = loadedSlots.firstOrNull { it.supported && it.id.equals(currentId, ignoreCase = true) }
+            ?: loadedSlots.firstOrNull { it.supported }
+            ?: loadedSlots.firstOrNull()
+        slotInfoNote = null
     }
 
     LaunchedEffect(selectedScript?.id, selectedScript?.ready) {
@@ -455,8 +461,11 @@ fun HeroReplaceSheet(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.height(2.dp))
-                        val fromLabel = wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) }
-                            ?: (selectedSlot?.label ?: "Basic")
+                        val fromLabel = if (selectedScript == null) {
+                            wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
+                        } else {
+                            selectedSlot?.label ?: "Basic (Default)"
+                        }
                         val toLabel = selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
                         Surface(
                             shape = CircleShape,
@@ -478,10 +487,14 @@ fun HeroReplaceSheet(
                         SafetyVerdictRow(report = report)
                     }
 
-                    // Base skin slot selector (live from api.replaceSlots)
+                    // Base skin slot selector (live from api.replaceSlots with per-hero ordinal support)
                     if (slots.isNotEmpty()) {
+                        val supportedCount = slots.count { it.supported }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ShuraSectionTitle(title = "Skin Asal")
+                            ShuraSectionTitle(
+                                title = "Skin Asal",
+                                trailing = "$supportedCount slot tersedia",
+                            )
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(slots, key = { it.id }) { slot ->
                                     val isChosen = selectedSlot?.id == slot.id
@@ -500,7 +513,7 @@ fun HeroReplaceSheet(
                                                     selectedSlot = slot
                                                     slotInfoNote = null
                                                 } else {
-                                                    slotInfoNote = "Slot ${slot.label} belum tersedia untuk skin ini."
+                                                    slotInfoNote = "${wardrobe.displayName} tidak memiliki skin ${slot.label}."
                                                 }
                                             }
                                             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -522,11 +535,18 @@ fun HeroReplaceSheet(
                                     }
                                 }
                             }
+                            val chosenSlot = selectedSlot
                             if (slotInfoNote != null) {
                                 Text(
                                     text = slotInfoNote!!,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ShuraColors.Warning,
+                                )
+                            } else if (chosenSlot != null && chosenSlot.supported && chosenSlot.skinCode.isNotBlank() && selectedScript != null) {
+                                Text(
+                                    text = "Mengganti tampilan ${chosenSlot.label} · model & efek skill hero",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ShuraColors.TextSecondary,
                                 )
                             }
                         }
