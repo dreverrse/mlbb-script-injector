@@ -15,7 +15,7 @@ import java.security.MessageDigest
  */
 object OtaLibrary {
 
-    const val DEFAULT_BASE = "https://github.com/dreverrse/mlbb-script-injector/releases/download/library-v3/"
+    const val DEFAULT_BASE = "https://github.com/dreverrse/mlbb-script-injector/releases/download/114449620/"
 
     /** Segments are tens of MB each; keep two around so switching skins rarely re-downloads. */
     private const val SEGMENT_CACHE_BUDGET = 160L * 1024 * 1024

@@ -35,7 +35,8 @@ yang dibutuhkan lewat HTTP `Range`, memverifikasi hash, lalu mengekstrak — jad
 script yang dipakai.
 
 - Base URL segmen di-set saat build lewat `-PlibraryBase=...` dan tertanam di `BuildConfig.LIBRARY_BASE_URL`;
-  workflow memakai release per-run (`github.run_id`) supaya CDN tidak pernah menyajikan segmen basi.
+  nilai cadangan ada di `OtaLibrary.DEFAULT_BASE`. Workflow memakai release per-run
+  (`github.run_id`) supaya CDN tidak pernah menyajikan segmen basi.
 - Cache segmen dibatasi 160 MB dan dibersihkan otomatis (`OtaLibrary.trimCache`).
 - CI gagal kalau APK > 50 MB atau kalau ada `assets/library/*.zip` di dalam APK.
 
