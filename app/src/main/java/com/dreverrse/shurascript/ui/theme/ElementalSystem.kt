@@ -134,6 +134,10 @@ object ElementalResolver {
         "clint" to GenshinElement.PYRO,
         "roger" to GenshinElement.PYRO,
         "martis" to GenshinElement.PYRO,
+        "yin" to GenshinElement.PYRO,
+        "yuzhong" to GenshinElement.PYRO,
+        "yu zhong" to GenshinElement.PYRO,
+        "zilong" to GenshinElement.PYRO,
 
         // Hydro — oceanic, celestial water, healers & support
         "kadita" to GenshinElement.HYDRO,
@@ -146,6 +150,9 @@ object ElementalResolver {
         "layla" to GenshinElement.HYDRO,
         "natan" to GenshinElement.HYDRO,
         "cyclops" to GenshinElement.HYDRO,
+        "bane" to GenshinElement.HYDRO,
+        "yss" to GenshinElement.HYDRO,
+        "yi sun-shin" to GenshinElement.HYDRO,
 
         // Anemo — wind-swift mobility, blades & aerial agility
         "vale" to GenshinElement.ANEMO,
@@ -159,6 +166,8 @@ object ElementalResolver {
         "arlott" to GenshinElement.ANEMO,
         "joy" to GenshinElement.ANEMO,
         "julian" to GenshinElement.ANEMO,
+        "xavier" to GenshinElement.ANEMO,
+        "zhuxin" to GenshinElement.ANEMO,
 
         // Electro — lightning, twilight abyss, cyber & arcane burst
         "gusion" to GenshinElement.ELECTRO,
@@ -175,6 +184,10 @@ object ElementalResolver {
         "edith" to GenshinElement.ELECTRO,
         "johnson" to GenshinElement.ELECTRO,
         "lylia" to GenshinElement.ELECTRO,
+        "helcurt" to GenshinElement.ELECTRO,
+        "ixia" to GenshinElement.ELECTRO,
+        "novaria" to GenshinElement.ELECTRO,
+        "esmeralda" to GenshinElement.ELECTRO,
 
         // Dendro — forest, nature, spirits & marksmen
         "estes" to GenshinElement.DENDRO,
@@ -187,6 +200,9 @@ object ElementalResolver {
         "ruby" to GenshinElement.DENDRO,
         "vexana" to GenshinElement.DENDRO,
         "lesley" to GenshinElement.DENDRO,
+        "akai" to GenshinElement.DENDRO,
+        "change" to GenshinElement.DENDRO,
+        "chang'e" to GenshinElement.DENDRO,
 
         // Cryo — frost, twilight moon, shadow feathers & mystic chill
         "franco" to GenshinElement.CRYO,
@@ -198,6 +214,7 @@ object ElementalResolver {
         "gord" to GenshinElement.CRYO,
         "guinevere" to GenshinElement.CRYO,
         "leomord" to GenshinElement.CRYO,
+        "aurora" to GenshinElement.CRYO,
 
         // Geo — golden paladins, earthen titans & sovereign warriors
         "aldous" to GenshinElement.GEO,
@@ -208,21 +225,25 @@ object ElementalResolver {
         "lapu" to GenshinElement.GEO,
         "minssithar" to GenshinElement.GEO,
         "terizla" to GenshinElement.GEO,
+        "tigreal" to GenshinElement.GEO,
+        "khaleed" to GenshinElement.GEO,
+        "silvanna" to GenshinElement.GEO,
     )
 
     private val fiveStarKeywords = listOf(
         "collector", "legend", "kof", "prime", "allstar", "all star", "abyss",
         "zenith", "star wars", "jujutsu", "attack on titan", "mikasa", "levi",
-        "hunter x hunter", "hxh", "hisoka", "killua", "saint seiya", "kungfu",
+        "hunter x hunter", "hxh", "hisoka", "killua", "gon", "saint seiya", "kungfu",
         "ducati", "sanrio", "kishin", "dawning star", "kakashi", "sanji", "11 11",
+        "shura", "transformer", "metro zero",
     )
 
     private val fourStarKeywords = listOf(
-        "epic", "zodiac", "zodiak", "starlight", "aspirant", "m1", "m6", "m7",
+        "epic", "zodiac", "zodiak", "starlight", "aspirant", "m1", "m5", "m6", "m7",
         "m world", "lucky box", "exorcist", "soul vessel", "mistbender",
         "neo beast", "neobeast", "lightborn", "dragon tamer", "venom", "v e n o m",
         "blazing", "sparkle", "clouds", "stun", "valentine", "echo", "blacklist",
-        "bren", "onic", "mpl", "nexus", "ice talon", "butterfly",
+        "bren", "onic", "mpl", "nexus", "ice talon", "butterfly", "lunar",
     )
 
     fun elementFor(hero: String, fallbackKey: String = ""): GenshinElement {

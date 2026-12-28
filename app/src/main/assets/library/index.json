@@ -4,7 +4,7 @@
  "segments": [
   {
    "name": "seg_00",
-   "size": 28940052
+   "size": 38840515
   },
   {
    "name": "seg_01",
@@ -12,219 +12,275 @@
   },
   {
    "name": "seg_02",
-   "size": 44075185
+   "size": 41064800
   },
   {
    "name": "seg_03",
-   "size": 40040068
+   "size": 44075185
   },
   {
    "name": "seg_04",
-   "size": 44240812
+   "size": 40040068
   },
   {
    "name": "seg_05",
-   "size": 26526348
+   "size": 44240812
   },
   {
    "name": "seg_06",
-   "size": 45886528
+   "size": 42661155
   },
   {
    "name": "seg_07",
-   "size": 40937496
+   "size": 34973103
   },
   {
    "name": "seg_08",
-   "size": 44087539
+   "size": 40643076
   },
   {
    "name": "seg_09",
-   "size": 40448905
+   "size": 41459137
   },
   {
    "name": "seg_10",
-   "size": 22690096
+   "size": 38961627
   },
   {
    "name": "seg_11",
-   "size": 44767388
+   "size": 40448905
   },
   {
    "name": "seg_12",
-   "size": 37426346
+   "size": 22690096
   },
   {
    "name": "seg_13",
-   "size": 40920988
+   "size": 44767388
   },
   {
    "name": "seg_14",
-   "size": 34479734
+   "size": 37426346
   },
   {
    "name": "seg_15",
-   "size": 40962224
+   "size": 46018161
   },
   {
    "name": "seg_16",
-   "size": 44018525
+   "size": 38991318
   },
   {
    "name": "seg_17",
-   "size": 34117206
+   "size": 28349238
   },
   {
    "name": "seg_18",
-   "size": 44926388
+   "size": 41277899
   },
   {
    "name": "seg_19",
-   "size": 39322457
+   "size": 30477563
   },
   {
    "name": "seg_20",
-   "size": 37824146
+   "size": 31170426
   },
   {
    "name": "seg_21",
-   "size": 44771802
+   "size": 26811667
   },
   {
    "name": "seg_22",
-   "size": 43316063
+   "size": 44926388
   },
   {
    "name": "seg_23",
-   "size": 43867177
+   "size": 39322457
   },
   {
    "name": "seg_24",
-   "size": 42615667
+   "size": 37824146
   },
   {
    "name": "seg_25",
-   "size": 33954395
+   "size": 44771802
   },
   {
    "name": "seg_26",
-   "size": 39932469
+   "size": 43316063
   },
   {
    "name": "seg_27",
-   "size": 44633862
+   "size": 43867177
   },
   {
    "name": "seg_28",
-   "size": 42281707
+   "size": 42615667
   },
   {
    "name": "seg_29",
-   "size": 30372699
+   "size": 33954395
   },
   {
    "name": "seg_30",
-   "size": 35307289
+   "size": 45304062
   },
   {
    "name": "seg_31",
-   "size": 40366426
+   "size": 29146033
   },
   {
    "name": "seg_32",
-   "size": 44138961
+   "size": 27694251
   },
   {
    "name": "seg_33",
-   "size": 40838154
+   "size": 44633862
   },
   {
    "name": "seg_34",
-   "size": 42435955
+   "size": 42281707
   },
   {
    "name": "seg_35",
-   "size": 33980014
+   "size": 30372699
   },
   {
    "name": "seg_36",
-   "size": 35021856
+   "size": 35307289
   },
   {
    "name": "seg_37",
-   "size": 39966891
+   "size": 41349987
   },
   {
    "name": "seg_38",
-   "size": 26367406
+   "size": 42124528
   },
   {
    "name": "seg_39",
-   "size": 35430021
+   "size": 39228650
   },
   {
    "name": "seg_40",
-   "size": 39868071
+   "size": 37125357
   },
   {
    "name": "seg_41",
-   "size": 44584044
+   "size": 42435955
   },
   {
    "name": "seg_42",
-   "size": 40043490
+   "size": 33980014
   },
   {
    "name": "seg_43",
-   "size": 42970921
+   "size": 35021856
   },
   {
    "name": "seg_44",
-   "size": 45321706
+   "size": 39966891
   },
   {
    "name": "seg_45",
-   "size": 45801753
+   "size": 26367406
   },
   {
    "name": "seg_46",
-   "size": 37381015
+   "size": 35430021
   },
   {
    "name": "seg_47",
-   "size": 31466806
+   "size": 39868071
   },
   {
    "name": "seg_48",
-   "size": 45878734
+   "size": 44584044
   },
   {
    "name": "seg_49",
-   "size": 43860544
+   "size": 40043490
   },
   {
    "name": "seg_50",
-   "size": 42165269
+   "size": 42970921
   },
   {
    "name": "seg_51",
-   "size": 36747123
+   "size": 20487075
   },
   {
    "name": "seg_52",
-   "size": 45507233
+   "size": 40022814
   },
   {
    "name": "seg_53",
-   "size": 15858073
+   "size": 39686820
   },
   {
    "name": "seg_54",
-   "size": 34373369
+   "size": 36460550
   },
   {
    "name": "seg_55",
-   "size": 14593033
+   "size": 28221644
+  },
+  {
+   "name": "seg_56",
+   "size": 31466806
+  },
+  {
+   "name": "seg_57",
+   "size": 45878734
+  },
+  {
+   "name": "seg_58",
+   "size": 40717277
+  },
+  {
+   "name": "seg_59",
+   "size": 33633585
+  },
+  {
+   "name": "seg_60",
+   "size": 34439546
+  },
+  {
+   "name": "seg_61",
+   "size": 36747123
+  },
+  {
+   "name": "seg_62",
+   "size": 33880288
+  },
+  {
+   "name": "seg_63",
+   "size": 33347013
+  },
+  {
+   "name": "seg_64",
+   "size": 15858073
+  },
+  {
+   "name": "seg_65",
+   "size": 34373369
+  },
+  {
+   "name": "seg_66",
+   "size": 38297239
+  },
+  {
+   "name": "seg_67",
+   "size": 39885657
+  },
+  {
+   "name": "seg_68",
+   "size": 43459526
+  },
+  {
+   "name": "seg_69",
+   "size": 11187463
   }
  ],
  "scripts": [
@@ -241,13 +297,25 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-akai-kungfu-panda",
+   "name": "Kungfu Panda",
+   "hero": "Akai",
+   "files": 32,
+   "size": 9900463,
+   "segment": "seg_00",
+   "offset": 11595042,
+   "length": 9900463,
+   "sha256": "689758c91495971103fd3378589f0dc35cf5ede67d12b4c0550eedcf3895b1c7",
+   "replaces": "basic"
+  },
+  {
    "id": "script-skin-aldous-collector",
    "name": "Collector",
    "hero": "Aldous",
    "files": 80,
    "size": 10283482,
    "segment": "seg_00",
-   "offset": 11595042,
+   "offset": 21495505,
    "length": 10283482,
    "sha256": "255958fd099a5fe8ac9b76e1d443f648c7dfe6363280a9756595ca8055c19611",
    "replaces": "basic"
@@ -259,7 +327,7 @@
    "files": 47,
    "size": 7061528,
    "segment": "seg_00",
-   "offset": 21878524,
+   "offset": 31778987,
    "length": 7061528,
    "sha256": "f1a96b404b1bee9207944ef80468e7dc3da9685c13e3470f426525f2aa6a14d1",
    "replaces": "basic"
@@ -301,12 +369,36 @@
    "replaces": "basic"
   },
   {
+   "id": "script-skin-alpha-collector",
+   "name": "Collector",
+   "hero": "Alpha",
+   "files": 101,
+   "size": 17937837,
+   "segment": "seg_02",
+   "offset": 0,
+   "length": 17937837,
+   "sha256": "adaa9301d2bb7c3135b8ea0fe533eeb102e328c2c90e8148b38a6c7ff3a322a7",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-alpha-legend-revenant-of-rose",
+   "name": "Legend Revenant Of Rose",
+   "hero": "Alpha",
+   "files": 126,
+   "size": 23126963,
+   "segment": "seg_02",
+   "offset": 17937837,
+   "length": 23126963,
+   "sha256": "7a1d641b03b7a6162d38b86294c4905d8a24fbad9c3114fed2f1c6ff0e6ca24b",
+   "replaces": "basic"
+  },
+  {
    "id": "script-skin-alpha-starlight",
    "name": "Starlight",
    "hero": "Alpha",
    "files": 95,
    "size": 12102086,
-   "segment": "seg_02",
+   "segment": "seg_03",
    "offset": 0,
    "length": 12102086,
    "sha256": "ee325f5d6bfc51fbb45addd1f7cf1b1438c38fbd298b1da658fecb67c1e031d1",
@@ -318,7 +410,7 @@
    "hero": "Alucard",
    "files": 64,
    "size": 9682433,
-   "segment": "seg_02",
+   "segment": "seg_03",
    "offset": 12102086,
    "length": 9682433,
    "sha256": "70e69203d5ba9d082a3a00aea02229f78239f441731f757a7929bc2048ecc8a2",
@@ -330,7 +422,7 @@
    "hero": "Alucard",
    "files": 31,
    "size": 7369116,
-   "segment": "seg_02",
+   "segment": "seg_03",
    "offset": 21784519,
    "length": 7369116,
    "sha256": "15e2a8e4a67d252b26b3ff24162244e50d251c25362ae0c113777f8f17324acb",
@@ -342,7 +434,7 @@
    "hero": "Alucard",
    "files": 61,
    "size": 14921550,
-   "segment": "seg_02",
+   "segment": "seg_03",
    "offset": 29153635,
    "length": 14921550,
    "sha256": "d18782eb96ee15800de491b691a7d429fc025d95b74cc2e9a50492c0310f9e2c",
@@ -354,7 +446,7 @@
    "hero": "Angela",
    "files": 86,
    "size": 12127771,
-   "segment": "seg_03",
+   "segment": "seg_04",
    "offset": 0,
    "length": 12127771,
    "sha256": "050f132d41d4f13674c81f0055f8542a0c815cd411c20483ec1f39640ccff2c3",
@@ -366,7 +458,7 @@
    "hero": "Angela",
    "files": 85,
    "size": 16932047,
-   "segment": "seg_03",
+   "segment": "seg_04",
    "offset": 12127771,
    "length": 16932047,
    "sha256": "e7b0afeebe26b430a54ce9bd2d84e0bcf0963c5aa2ed9bc7afa4a2e11781c25a",
@@ -378,7 +470,7 @@
    "hero": "Angela",
    "files": 43,
    "size": 10980250,
-   "segment": "seg_03",
+   "segment": "seg_04",
    "offset": 29059818,
    "length": 10980250,
    "sha256": "c3dbe6fbe7b34f47f92d0dbc3ed865433a4c873a2e030c81ec57b2495715ba10",
@@ -390,7 +482,7 @@
    "hero": "Argus",
    "files": 57,
    "size": 10406407,
-   "segment": "seg_04",
+   "segment": "seg_05",
    "offset": 0,
    "length": 10406407,
    "sha256": "84114dc2a755a8aa48e8e3609887e34b7667ec57e0d3f6fb1e0b5e4b6b4b32f1",
@@ -402,7 +494,7 @@
    "hero": "Arlott",
    "files": 90,
    "size": 24915235,
-   "segment": "seg_04",
+   "segment": "seg_05",
    "offset": 10406407,
    "length": 24915235,
    "sha256": "9f5ad5f2f7314f7db5411440c77e118ab85d746ae273eb70f8d028568bb9efe9",
@@ -414,10 +506,22 @@
    "hero": "Arlott",
    "files": 69,
    "size": 8919170,
-   "segment": "seg_04",
+   "segment": "seg_05",
    "offset": 35321642,
    "length": 8919170,
    "sha256": "98a53fa2bd9070ef123edd48235256e06b05823e37cda1a934f00dcd1ee84264",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-aurora-kof-revamp",
+   "name": "Kof Revamp",
+   "hero": "Aurora",
+   "files": 91,
+   "size": 6888652,
+   "segment": "seg_06",
+   "offset": 0,
+   "length": 6888652,
+   "sha256": "d4ccf69950899c78964a52afa519e506178f5eaae1369de7f901a6ec1c851d30",
    "replaces": "basic"
   },
   {
@@ -426,8 +530,8 @@
    "hero": "Badang",
    "files": 30,
    "size": 8446540,
-   "segment": "seg_05",
-   "offset": 0,
+   "segment": "seg_06",
+   "offset": 6888652,
    "length": 8446540,
    "sha256": "82d739be979669d051d3b163ca1dbb6735564bb0c1d2bab6156a11d7b7caceeb",
    "replaces": "basic"
@@ -438,10 +542,22 @@
    "hero": "Badang",
    "files": 34,
    "size": 6267133,
-   "segment": "seg_05",
-   "offset": 8446540,
+   "segment": "seg_06",
+   "offset": 15335192,
    "length": 6267133,
    "sha256": "68928bc433749ec3e4fda68111a7d171f058bc4efe098d4a25e9b725648d44fb",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-balmond-collector",
+   "name": "Collector",
+   "hero": "Balmond",
+   "files": 24,
+   "size": 9246155,
+   "segment": "seg_06",
+   "offset": 21602325,
+   "length": 9246155,
+   "sha256": "e01bd22e945b64b1fee9a9150aab462d6cab65b0b1266e28758f13dcb13ff0f6",
    "replaces": "basic"
   },
   {
@@ -450,10 +566,22 @@
    "hero": "Balmond",
    "files": 45,
    "size": 11812675,
-   "segment": "seg_05",
-   "offset": 14713673,
+   "segment": "seg_06",
+   "offset": 30848480,
    "length": 11812675,
    "sha256": "df0d43ef9e66ec89d26b43a903a000549abe372ffe9ced6528742a5f550ba170",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-bane-epic-soul-defiler",
+   "name": "Epic Soul Defiler",
+   "hero": "Bane",
+   "files": 95,
+   "size": 12030616,
+   "segment": "seg_07",
+   "offset": 0,
+   "length": 12030616,
+   "sha256": "587770748cdcb071a240b59d0bcbd7f20a7784d7a403d7364582474c35eb2fc0",
    "replaces": "basic"
   },
   {
@@ -462,8 +590,8 @@
    "hero": "Beatrix",
    "files": 72,
    "size": 22942487,
-   "segment": "seg_06",
-   "offset": 0,
+   "segment": "seg_07",
+   "offset": 12030616,
    "length": 22942487,
    "sha256": "2c4fc0a6dc5527b73394a1e3f6d2855d21020e53a0fa1da9f741e4933e1fe997",
    "replaces": "basic"
@@ -474,8 +602,8 @@
    "hero": "Beatrix",
    "files": 148,
    "size": 12451079,
-   "segment": "seg_06",
-   "offset": 22942487,
+   "segment": "seg_08",
+   "offset": 0,
    "length": 12451079,
    "sha256": "2c7fabf438f37fecfd1b22e25c05570be404a45eec52afb9b3513df950f9bd91",
    "replaces": "basic"
@@ -486,8 +614,8 @@
    "hero": "Benedetta",
    "files": 40,
    "size": 10492962,
-   "segment": "seg_06",
-   "offset": 35393566,
+   "segment": "seg_08",
+   "offset": 12451079,
    "length": 10492962,
    "sha256": "6ff2b3c634f59c51798eda1d73aa4218327926f632b93254ed13329f92fe9220",
    "replaces": "basic"
@@ -498,8 +626,8 @@
    "hero": "Benedetta",
    "files": 105,
    "size": 12133634,
-   "segment": "seg_07",
-   "offset": 0,
+   "segment": "seg_08",
+   "offset": 22944041,
    "length": 12133634,
    "sha256": "9bc17c02f9cdf44658d9737fe259515d745b3b5569a3a2c8bc9929f0ea3149e2",
    "replaces": "basic"
@@ -510,8 +638,8 @@
    "hero": "Benedetta",
    "files": 30,
    "size": 5565401,
-   "segment": "seg_07",
-   "offset": 12133634,
+   "segment": "seg_08",
+   "offset": 35077675,
    "length": 5565401,
    "sha256": "9e64daeec3a13408a42a90123a97bb36f73799d1806ff8d20262334e7f5168fd",
    "replaces": "basic"
@@ -522,8 +650,8 @@
    "hero": "Benedetta",
    "files": 39,
    "size": 9152342,
-   "segment": "seg_07",
-   "offset": 17699035,
+   "segment": "seg_09",
+   "offset": 0,
    "length": 9152342,
    "sha256": "b4f6f2b46e43624564a6264cd1284d0c39894183b7219f8135630963399373b6",
    "replaces": "basic"
@@ -534,8 +662,8 @@
    "hero": "Brody",
    "files": 85,
    "size": 14086119,
-   "segment": "seg_07",
-   "offset": 26851377,
+   "segment": "seg_09",
+   "offset": 9152342,
    "length": 14086119,
    "sha256": "4d65594bb93282dba588f1b1758e4fd734be079715b71225640b86af2e66d2eb",
    "replaces": "basic"
@@ -546,8 +674,8 @@
    "hero": "Brody",
    "files": 77,
    "size": 11103643,
-   "segment": "seg_08",
-   "offset": 0,
+   "segment": "seg_09",
+   "offset": 23238461,
    "length": 11103643,
    "sha256": "7f25b1b6652d7f37900898c6dd9eb53b8049e4313890e2b1d5b002dbfd3c10f9",
    "replaces": "basic"
@@ -558,8 +686,8 @@
    "hero": "Brody",
    "files": 38,
    "size": 7117033,
-   "segment": "seg_08",
-   "offset": 11103643,
+   "segment": "seg_09",
+   "offset": 34342104,
    "length": 7117033,
    "sha256": "94ef27539db90d9a308cdf65de1b08ec4ebb866446acf10f757170aab46f5a4a",
    "replaces": "basic"
@@ -570,8 +698,8 @@
    "hero": "Bruno",
    "files": 44,
    "size": 7017324,
-   "segment": "seg_08",
-   "offset": 18220676,
+   "segment": "seg_10",
+   "offset": 0,
    "length": 7017324,
    "sha256": "216a84ae53bf67a570b192ca36ae999aab29baff5ff8e882e2d8efdbe8ab87c3",
    "replaces": "basic"
@@ -582,10 +710,22 @@
    "hero": "Cecilion",
    "files": 66,
    "size": 10236914,
-   "segment": "seg_08",
-   "offset": 25238000,
+   "segment": "seg_10",
+   "offset": 7017324,
    "length": 10236914,
    "sha256": "ac78c3c48207ae03a3b65ef79f0d753f56e0389e969921cdecf28ec066c72c05",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-change-aspirant",
+   "name": "Aspirant",
+   "hero": "Change",
+   "files": 81,
+   "size": 13094764,
+   "segment": "seg_10",
+   "offset": 17254238,
+   "length": 13094764,
+   "sha256": "64b55708a1f88b83351c418e93a8e2c4c09c72871d3c45b103318cc868e2be34",
    "replaces": "basic"
   },
   {
@@ -594,8 +734,8 @@
    "hero": "Chou",
    "files": 31,
    "size": 8612625,
-   "segment": "seg_08",
-   "offset": 35474914,
+   "segment": "seg_10",
+   "offset": 30349002,
    "length": 8612625,
    "sha256": "c9613ec65082408db6438ad35a8cf3041edbc1a1c23d816d18285969e572b95c",
    "replaces": "basic"
@@ -606,7 +746,7 @@
    "hero": "Chou",
    "files": 72,
    "size": 12425713,
-   "segment": "seg_09",
+   "segment": "seg_11",
    "offset": 0,
    "length": 12425713,
    "sha256": "06c90f63da22132c06db7a2385a30f070824deb602bd46a6631d87e82e3f119b",
@@ -618,7 +758,7 @@
    "hero": "Chou",
    "files": 39,
    "size": 6807583,
-   "segment": "seg_09",
+   "segment": "seg_11",
    "offset": 12425713,
    "length": 6807583,
    "sha256": "d95d4a4ec1ab07328a2080b19cf511b681bf64b13514794f92530c31ae825c5a",
@@ -630,7 +770,7 @@
    "hero": "Chou",
    "files": 33,
    "size": 16619355,
-   "segment": "seg_09",
+   "segment": "seg_11",
    "offset": 19233296,
    "length": 16619355,
    "sha256": "b0032a12b1d0aa9652ca1d071f2f174457ca55fcab1005f36e2b47b68a3f5b69",
@@ -642,7 +782,7 @@
    "hero": "Chou",
    "files": 42,
    "size": 4596254,
-   "segment": "seg_09",
+   "segment": "seg_11",
    "offset": 35852651,
    "length": 4596254,
    "sha256": "50d670ee701eae97be0faebb31e4ed2aa4356633773dc53165b321f331a2beeb",
@@ -654,7 +794,7 @@
    "hero": "Chou",
    "files": 36,
    "size": 8275626,
-   "segment": "seg_10",
+   "segment": "seg_12",
    "offset": 0,
    "length": 8275626,
    "sha256": "3e3818ccf2d186fe8c49c96836f40f8cf500f7927a340bc463e1978664b3c5d5",
@@ -666,7 +806,7 @@
    "hero": "Claude",
    "files": 78,
    "size": 14414470,
-   "segment": "seg_10",
+   "segment": "seg_12",
    "offset": 8275626,
    "length": 14414470,
    "sha256": "39da2624338225f5ebe477f2edfeb9bcbc3776b322ba922708761a20ee20affd",
@@ -678,7 +818,7 @@
    "hero": "Claude",
    "files": 146,
    "size": 44767388,
-   "segment": "seg_11",
+   "segment": "seg_13",
    "offset": 0,
    "length": 44767388,
    "sha256": "be8d0827f5fcaba969ab5a9ee9e6f44c7294445785b8ecb0870c0ed44b9dd37f",
@@ -690,7 +830,7 @@
    "hero": "Claude",
    "files": 75,
    "size": 11396005,
-   "segment": "seg_12",
+   "segment": "seg_14",
    "offset": 0,
    "length": 11396005,
    "sha256": "99dab366d536540e4e13c086e33f377d7fe186c68467191b468912378105975a",
@@ -702,7 +842,7 @@
    "hero": "Claude",
    "files": 68,
    "size": 15113043,
-   "segment": "seg_12",
+   "segment": "seg_14",
    "offset": 11396005,
    "length": 15113043,
    "sha256": "522c40306c607e2d7a3f2b2cf9d7c8717c4cafbca4469189a6560f6b8e821b58",
@@ -714,10 +854,22 @@
    "hero": "Clint",
    "files": 42,
    "size": 10917298,
-   "segment": "seg_12",
+   "segment": "seg_14",
    "offset": 26509048,
    "length": 10917298,
    "sha256": "9820dc462ac8fb24c86a3f9f18cee04c4286fa02d54938c38fa7b56ee15b8e99",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-cyclops-collector",
+   "name": "Collector",
+   "hero": "Cyclops",
+   "files": 64,
+   "size": 16558835,
+   "segment": "seg_15",
+   "offset": 0,
+   "length": 16558835,
+   "sha256": "c41ad84a96800627a497edb050cd62e7933f16d09bbff841f1456ca23df7a7cc",
    "replaces": "basic"
   },
   {
@@ -726,8 +878,8 @@
    "hero": "Cyclops",
    "files": 90,
    "size": 29459326,
-   "segment": "seg_13",
-   "offset": 0,
+   "segment": "seg_15",
+   "offset": 16558835,
    "length": 29459326,
    "sha256": "fe8082c3ae3e908fd8f67b7aa5f3b65d011a579959c3ce1205e0734f69573614",
    "replaces": "basic"
@@ -738,10 +890,22 @@
    "hero": "Dyrroth",
    "files": 33,
    "size": 11461662,
-   "segment": "seg_13",
-   "offset": 29459326,
+   "segment": "seg_16",
+   "offset": 0,
    "length": 11461662,
    "sha256": "3ff1eafda3b87de80f8676546c229d548f78ccffbc0a09463d129140c7c04576",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-dyrroth-gon-hxh",
+   "name": "Gon Hxh",
+   "hero": "Dyrroth",
+   "files": 96,
+   "size": 21399160,
+   "segment": "seg_16",
+   "offset": 11461662,
+   "length": 21399160,
+   "sha256": "f223be9570e54bb303cb36ce1ea86eb1a70a9f969ac66fe6f530ebdf0c6fe06f",
    "replaces": "basic"
   },
   {
@@ -750,8 +914,8 @@
    "hero": "Dyrroth",
    "files": 39,
    "size": 6130496,
-   "segment": "seg_14",
-   "offset": 0,
+   "segment": "seg_16",
+   "offset": 32860822,
    "length": 6130496,
    "sha256": "629343700599f1b6a5b80f7a8f46d8d3c14e4f6dade26668a2a7d7d569d7cd4b",
    "replaces": "basic"
@@ -762,8 +926,8 @@
    "hero": "Dyrroth",
    "files": 40,
    "size": 10093592,
-   "segment": "seg_14",
-   "offset": 6130496,
+   "segment": "seg_17",
+   "offset": 0,
    "length": 10093592,
    "sha256": "6f77b296edf90febe1d795ff05be7e75000d5d386ae64df4f9a69854889e0bf1",
    "replaces": "basic"
@@ -774,8 +938,8 @@
    "hero": "Edith",
    "files": 106,
    "size": 18255646,
-   "segment": "seg_14",
-   "offset": 16224088,
+   "segment": "seg_17",
+   "offset": 10093592,
    "length": 18255646,
    "sha256": "ec931b8c89c7b6a45d70ec89ae7feee86ea51fd5ee3dda71084f612bbc1296e2",
    "replaces": "basic"
@@ -786,10 +950,22 @@
    "hero": "Edith",
    "files": 106,
    "size": 21074510,
-   "segment": "seg_15",
+   "segment": "seg_18",
    "offset": 0,
    "length": 21074510,
    "sha256": "5c7d172fa02ee0ab247f69cb363c59ed6edb856468a9b25757ec4530a4fa9577",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-esmeralda-collector-no-password",
+   "name": "Collector",
+   "hero": "Esmeralda",
+   "files": 94,
+   "size": 10639600,
+   "segment": "seg_18",
+   "offset": 21074510,
+   "length": 10639600,
+   "sha256": "02e4b20d70129cfbd21a13582d0902d9812cc09e0e6d9dc745acf891e6667f9c",
    "replaces": "basic"
   },
   {
@@ -798,8 +974,8 @@
    "hero": "Estes",
    "files": 68,
    "size": 9563789,
-   "segment": "seg_15",
-   "offset": 21074510,
+   "segment": "seg_18",
+   "offset": 31714110,
    "length": 9563789,
    "sha256": "b3192ff915c6d01bb1c6043bf557ecf6c75b6fe12f0c363d785cf54f8302a7a5",
    "replaces": "basic"
@@ -810,8 +986,8 @@
    "hero": "Fanny",
    "files": 35,
    "size": 10323925,
-   "segment": "seg_15",
-   "offset": 30638299,
+   "segment": "seg_19",
+   "offset": 0,
    "length": 10323925,
    "sha256": "72bc85ee746926b1e57e64ff30e3d09efd4f12c32094e506ee95be4db0b700d4",
    "replaces": "basic"
@@ -822,8 +998,8 @@
    "hero": "Fanny",
    "files": 75,
    "size": 13756830,
-   "segment": "seg_16",
-   "offset": 0,
+   "segment": "seg_19",
+   "offset": 10323925,
    "length": 13756830,
    "sha256": "3bfb29f15dba2c10b74ddd8d88f2d940ad59d1f1c8b6c392a239584fe8b6ab28",
    "replaces": "basic"
@@ -834,8 +1010,8 @@
    "hero": "Fanny",
    "files": 27,
    "size": 6396808,
-   "segment": "seg_16",
-   "offset": 13756830,
+   "segment": "seg_19",
+   "offset": 24080755,
    "length": 6396808,
    "sha256": "b6ef5cb93c971e2efa7b2d98978e44dc7bc73f9d0927a5efed6ce99c2043cb11",
    "replaces": "basic"
@@ -846,8 +1022,8 @@
    "hero": "Fanny",
    "files": 60,
    "size": 16847821,
-   "segment": "seg_16",
-   "offset": 20153638,
+   "segment": "seg_20",
+   "offset": 0,
    "length": 16847821,
    "sha256": "f3eed692f10e78cab9f4751d0f4aca6673ec53878d0c9d571241c48f789df411",
    "replaces": "basic"
@@ -858,8 +1034,8 @@
    "hero": "Franco",
    "files": 28,
    "size": 7017066,
-   "segment": "seg_16",
-   "offset": 37001459,
+   "segment": "seg_20",
+   "offset": 16847821,
    "length": 7017066,
    "sha256": "e12d4d6f55cc9149b14eb73f7037a0dc311cb77a05bd965413cb8907ee0ecf50",
    "replaces": "basic"
@@ -870,8 +1046,8 @@
    "hero": "Franco",
    "files": 28,
    "size": 7305539,
-   "segment": "seg_17",
-   "offset": 0,
+   "segment": "seg_20",
+   "offset": 23864887,
    "length": 7305539,
    "sha256": "da7c0227167086ff86b6bfe9b0d896075d4c1d7595f63167a12a6269dd4e3cc7",
    "replaces": "basic"
@@ -882,8 +1058,8 @@
    "hero": "Franco",
    "files": 50,
    "size": 26811667,
-   "segment": "seg_17",
-   "offset": 7305539,
+   "segment": "seg_21",
+   "offset": 0,
    "length": 26811667,
    "sha256": "982ea9c21f4505a230b7c94ef4335af6c0ca08bcd338880db48f9024b04ad206",
    "replaces": "basic"
@@ -894,7 +1070,7 @@
    "hero": "Fredrinn",
    "files": 82,
    "size": 23051771,
-   "segment": "seg_18",
+   "segment": "seg_22",
    "offset": 0,
    "length": 23051771,
    "sha256": "2363223017caae10dafa5879961be3cdfb71369bbcbe73130a79f6e666fd1cb3",
@@ -906,7 +1082,7 @@
    "hero": "Fredrinn",
    "files": 74,
    "size": 21874617,
-   "segment": "seg_18",
+   "segment": "seg_22",
    "offset": 23051771,
    "length": 21874617,
    "sha256": "8ca22f73e6e94821182138c9e1493931e056504813dac9053c66726d847d1aff",
@@ -918,7 +1094,7 @@
    "hero": "Freya",
    "files": 98,
    "size": 19527397,
-   "segment": "seg_19",
+   "segment": "seg_23",
    "offset": 0,
    "length": 19527397,
    "sha256": "c3f1bdd0c7dd2ecfba62f1fac115b579f391bb2148cb5267651c9f7945dfc049",
@@ -930,7 +1106,7 @@
    "hero": "Gloo",
    "files": 121,
    "size": 19795060,
-   "segment": "seg_19",
+   "segment": "seg_23",
    "offset": 19527397,
    "length": 19795060,
    "sha256": "1bd420847bfce11f6539b5261827c9f10f7fc9e995ca5a92d529e91b09c7cc04",
@@ -942,7 +1118,7 @@
    "hero": "Gloo",
    "files": 83,
    "size": 7253291,
-   "segment": "seg_20",
+   "segment": "seg_24",
    "offset": 0,
    "length": 7253291,
    "sha256": "1cf33140107009ce4880b8399cab80b6917afe38f340e8108493880577c9033a",
@@ -954,7 +1130,7 @@
    "hero": "Gord",
    "files": 24,
    "size": 9157535,
-   "segment": "seg_20",
+   "segment": "seg_24",
    "offset": 7253291,
    "length": 9157535,
    "sha256": "ebab11bcceda78efd076be0b51b7eafbce28c902711d743e736cd9f4bee7554b",
@@ -966,7 +1142,7 @@
    "hero": "Granger",
    "files": 28,
    "size": 6852306,
-   "segment": "seg_20",
+   "segment": "seg_24",
    "offset": 16410826,
    "length": 6852306,
    "sha256": "9e129fe6bc5001e17dc89e65826076a386668ebd2d5d0161ed17841362b05721",
@@ -978,7 +1154,7 @@
    "hero": "Granger",
    "files": 88,
    "size": 14561014,
-   "segment": "seg_20",
+   "segment": "seg_24",
    "offset": 23263132,
    "length": 14561014,
    "sha256": "3c4a6c2f341a203ad5018db0e4e393defd318c2b5e1e38f70254edc00d29c8fc",
@@ -990,7 +1166,7 @@
    "hero": "Granger",
    "files": 47,
    "size": 18889610,
-   "segment": "seg_21",
+   "segment": "seg_25",
    "offset": 0,
    "length": 18889610,
    "sha256": "c228db591413f981d5eb696427dc8ec8255bad0eefa99a64d8ebfdf2b21fb54f",
@@ -1002,7 +1178,7 @@
    "hero": "Granger",
    "files": 91,
    "size": 25882192,
-   "segment": "seg_21",
+   "segment": "seg_25",
    "offset": 18889610,
    "length": 25882192,
    "sha256": "f27cea6838c81fde5fd4276049c2f603ac1243be23712afb23e1891c1b9886a7",
@@ -1014,7 +1190,7 @@
    "hero": "Granger",
    "files": 83,
    "size": 12255994,
-   "segment": "seg_22",
+   "segment": "seg_26",
    "offset": 0,
    "length": 12255994,
    "sha256": "5512fabcb9556126fa9690ab9b78323e11c1d1f20b1ef07af84ce4e0f81aad54",
@@ -1026,7 +1202,7 @@
    "hero": "Guinevere",
    "files": 100,
    "size": 31060069,
-   "segment": "seg_22",
+   "segment": "seg_26",
    "offset": 12255994,
    "length": 31060069,
    "sha256": "42392147a6297a952375143c8a6a598dfa4569d7efb7d1f88fa09ff90d210151",
@@ -1038,7 +1214,7 @@
    "hero": "Guinevere",
    "files": 40,
    "size": 6661234,
-   "segment": "seg_23",
+   "segment": "seg_27",
    "offset": 0,
    "length": 6661234,
    "sha256": "3bca7f7c2424023dc25ea577d18dd7cccd8dbf895aa8245577ea8ccfcd846eca",
@@ -1050,7 +1226,7 @@
    "hero": "Guinevere",
    "files": 115,
    "size": 12749419,
-   "segment": "seg_23",
+   "segment": "seg_27",
    "offset": 6661234,
    "length": 12749419,
    "sha256": "6c86034211fb718c0dc34a1eeca4f6c100b45d223b3246920c0fcf33660dcea0",
@@ -1062,7 +1238,7 @@
    "hero": "Gusion",
    "files": 38,
    "size": 7497942,
-   "segment": "seg_23",
+   "segment": "seg_27",
    "offset": 19410653,
    "length": 7497942,
    "sha256": "9cb90c33d7078ab4ef2aaaa76841471a45852addf9459afe4f299950b8bf58b4",
@@ -1074,7 +1250,7 @@
    "hero": "Gusion",
    "files": 35,
    "size": 7851345,
-   "segment": "seg_23",
+   "segment": "seg_27",
    "offset": 26908595,
    "length": 7851345,
    "sha256": "b6e52a7af2478db68d0d29728080733a78c848752488f05a8317a2031fe85e2a",
@@ -1086,7 +1262,7 @@
    "hero": "Gusion",
    "files": 86,
    "size": 9107237,
-   "segment": "seg_23",
+   "segment": "seg_27",
    "offset": 34759940,
    "length": 9107237,
    "sha256": "1e38fd006dbd7a80d80da71805c86b0e618ab716b5b1f5b28c0c07b7cb8ec263",
@@ -1098,7 +1274,7 @@
    "hero": "Gusion",
    "files": 39,
    "size": 8802094,
-   "segment": "seg_24",
+   "segment": "seg_28",
    "offset": 0,
    "length": 8802094,
    "sha256": "0e29acd9431841cbaa2c972c29ccf43b9908ca05337b3afe82f622bffd651c6c",
@@ -1110,7 +1286,7 @@
    "hero": "Hanabi",
    "files": 72,
    "size": 19962971,
-   "segment": "seg_24",
+   "segment": "seg_28",
    "offset": 8802094,
    "length": 19962971,
    "sha256": "333c056bfc96f59d2bbfbee6c952a0124851f78dbfc4f9619f2b72cc9b28bef3",
@@ -1122,7 +1298,7 @@
    "hero": "Harith",
    "files": 81,
    "size": 13850602,
-   "segment": "seg_24",
+   "segment": "seg_28",
    "offset": 28765065,
    "length": 13850602,
    "sha256": "7ebd0c4aaec825f504cdead3503696b5cc897da837ea03af58833700aebb992d",
@@ -1134,7 +1310,7 @@
    "hero": "Harith",
    "files": 77,
    "size": 17582714,
-   "segment": "seg_25",
+   "segment": "seg_29",
    "offset": 0,
    "length": 17582714,
    "sha256": "a145a11b43d0d2fe883a1752062cd3c7e39338c02fabe9144ef7438af7da0ff5",
@@ -1146,7 +1322,7 @@
    "hero": "Harith",
    "files": 30,
    "size": 6368771,
-   "segment": "seg_25",
+   "segment": "seg_29",
    "offset": 17582714,
    "length": 6368771,
    "sha256": "198e8faddf2b7629743e6137fbfdd29d5a9dd0b95e757a8c6ff32a429f9ff37d",
@@ -1158,10 +1334,34 @@
    "hero": "Hayabusa",
    "files": 81,
    "size": 10002910,
-   "segment": "seg_25",
+   "segment": "seg_29",
    "offset": 23951485,
    "length": 10002910,
    "sha256": "293d2129a2e9abd26f07a7d5ce58d1fe677f62eb8f8d9615e1a3f25f609aee5f",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-hayabusa-exorcist",
+   "name": "Exorcist",
+   "hero": "Hayabusa",
+   "files": 92,
+   "size": 14865360,
+   "segment": "seg_30",
+   "offset": 0,
+   "length": 14865360,
+   "sha256": "d54ac85734b9329dd87b74b82b679016c11ea9e03e78515424c168f720689022",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-hayabusa-shura",
+   "name": "Shura",
+   "hero": "Hayabusa",
+   "files": 88,
+   "size": 14451295,
+   "segment": "seg_30",
+   "offset": 14865360,
+   "length": 14451295,
+   "sha256": "ec2b0af84d12550931e3633c17b0a894cfb3697bcfde6c9c1125d05aca308fd9",
    "replaces": "basic"
   },
   {
@@ -1170,10 +1370,22 @@
    "hero": "Hayabusha",
    "files": 62,
    "size": 15987407,
-   "segment": "seg_26",
-   "offset": 0,
+   "segment": "seg_30",
+   "offset": 29316655,
    "length": 15987407,
    "sha256": "77a189ac3e3cbf6310a9e274bc4941743bae6c4b1e574f8e65950f1ad6c5fa56",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-helcurt-starlight",
+   "name": "Starlight",
+   "hero": "Helcurt",
+   "files": 83,
+   "size": 5200971,
+   "segment": "seg_31",
+   "offset": 0,
+   "length": 5200971,
+   "sha256": "6934adbe80929e8d0192d1f3640c7d30cbf4d0be0c9b7d75ad396b7ac62062f9",
    "replaces": "basic"
   },
   {
@@ -1182,8 +1394,8 @@
    "hero": "Irithel",
    "files": 39,
    "size": 17689620,
-   "segment": "seg_26",
-   "offset": 15987407,
+   "segment": "seg_31",
+   "offset": 5200971,
    "length": 17689620,
    "sha256": "e9c01defdb0bf97e41c03f625b7a4ec5232bebb1dfb409d776695f82bff7568a",
    "replaces": "basic"
@@ -1194,10 +1406,22 @@
    "hero": "Irithel",
    "files": 46,
    "size": 6255442,
-   "segment": "seg_26",
-   "offset": 33677027,
+   "segment": "seg_31",
+   "offset": 22890591,
    "length": 6255442,
    "sha256": "0ecdb877bc8f7a36b128405301d84bf60f2884585264a1ddebd5e818d7d666f8",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-ixia-metro-zero-no-password",
+   "name": "Metro Zero",
+   "hero": "Ixia",
+   "files": 149,
+   "size": 27694251,
+   "segment": "seg_32",
+   "offset": 0,
+   "length": 27694251,
+   "sha256": "d188c324bb05c809df505c442d324546648db72382e3c0c9935218eb5be7c784",
    "replaces": "basic"
   },
   {
@@ -1206,7 +1430,7 @@
    "hero": "Johnson",
    "files": 171,
    "size": 21846295,
-   "segment": "seg_27",
+   "segment": "seg_33",
    "offset": 0,
    "length": 21846295,
    "sha256": "3d07d15ff9ee977417e651b4c9045fa62a2cb79fcf1e7756b0191f0598934aeb",
@@ -1218,7 +1442,7 @@
    "hero": "Joy",
    "files": 139,
    "size": 22787567,
-   "segment": "seg_27",
+   "segment": "seg_33",
    "offset": 21846295,
    "length": 22787567,
    "sha256": "1734c5659e7e9c1d4c0d6e4b439938b83d7893c530067d5693fa697083c8c37e",
@@ -1230,7 +1454,7 @@
    "hero": "Julian",
    "files": 139,
    "size": 30825680,
-   "segment": "seg_28",
+   "segment": "seg_34",
    "offset": 0,
    "length": 30825680,
    "sha256": "e16a7eb164215d20d6a193619670eba963fefc3168e643d2cdb521a084cf4b2b",
@@ -1242,7 +1466,7 @@
    "hero": "Julian",
    "files": 60,
    "size": 11456027,
-   "segment": "seg_28",
+   "segment": "seg_34",
    "offset": 30825680,
    "length": 11456027,
    "sha256": "6a5ce645bd86c52226ad16b273ea4d5fda4a7fe27654bf9c8cdbfc8c589865dc",
@@ -1254,7 +1478,7 @@
    "hero": "Kadita",
    "files": 123,
    "size": 13882906,
-   "segment": "seg_29",
+   "segment": "seg_35",
    "offset": 0,
    "length": 13882906,
    "sha256": "539aa233dd337cf610a423a5a9bcffe668d2633eb7be5ca868fd2b695f98e200",
@@ -1266,7 +1490,7 @@
    "hero": "Kagura",
    "files": 35,
    "size": 16489793,
-   "segment": "seg_29",
+   "segment": "seg_35",
    "offset": 13882906,
    "length": 16489793,
    "sha256": "35c1aef7b39b5f6b3f1ee25188a7abe5ad13f0a86bdcdb77920a778eddd4eef1",
@@ -1278,7 +1502,7 @@
    "hero": "Kagura",
    "files": 86,
    "size": 25038058,
-   "segment": "seg_30",
+   "segment": "seg_36",
    "offset": 0,
    "length": 25038058,
    "sha256": "b1980c3fc0ce77e53892a4f165b5f6052e1fa518c9fedec4a4397bdcfa703778",
@@ -1290,7 +1514,7 @@
    "hero": "Karrie",
    "files": 72,
    "size": 10269231,
-   "segment": "seg_30",
+   "segment": "seg_36",
    "offset": 25038058,
    "length": 10269231,
    "sha256": "466497819fc4420c057a9d674054f2142eccc67df8aca0b1277da80bddb3615f",
@@ -1302,10 +1526,22 @@
    "hero": "Karrie",
    "files": 94,
    "size": 21864759,
-   "segment": "seg_31",
+   "segment": "seg_37",
    "offset": 0,
    "length": 21864759,
    "sha256": "438a6133583fcb46036474c31d437c7fa7e1a7f73771f2d23db2165788726216",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-khaleed-epic",
+   "name": "Epic",
+   "hero": "Khaleed",
+   "files": 78,
+   "size": 12952038,
+   "segment": "seg_37",
+   "offset": 21864759,
+   "length": 12952038,
+   "sha256": "f74b20def9e59774b1616e1d8acac66f2b670568371ca3dbe3e851f4cdd3327b",
    "replaces": "basic"
   },
   {
@@ -1314,8 +1550,8 @@
    "hero": "Lancelot",
    "files": 29,
    "size": 6533190,
-   "segment": "seg_31",
-   "offset": 21864759,
+   "segment": "seg_37",
+   "offset": 34816797,
    "length": 6533190,
    "sha256": "1b4c6537aa53024593cd9e641f71e6b700af0f0baea3faeb49f0e57785241584",
    "replaces": "basic"
@@ -1326,8 +1562,8 @@
    "hero": "Lancelot",
    "files": 32,
    "size": 11968477,
-   "segment": "seg_31",
-   "offset": 28397949,
+   "segment": "seg_38",
+   "offset": 0,
    "length": 11968477,
    "sha256": "4091af987ebfe526b6296bcc70d978b74de6dbcc771df3ffe565d817949fae9f",
    "replaces": "basic"
@@ -1338,8 +1574,8 @@
    "hero": "Lancelot",
    "files": 34,
    "size": 8770182,
-   "segment": "seg_32",
-   "offset": 0,
+   "segment": "seg_38",
+   "offset": 11968477,
    "length": 8770182,
    "sha256": "fbdb9a3673c6b967b97a8790f020aa31ffa2f4cd3deef6870935d3ecf3def23b",
    "replaces": "basic"
@@ -1350,8 +1586,8 @@
    "hero": "Lancelot",
    "files": 362,
    "size": 21385869,
-   "segment": "seg_32",
-   "offset": 8770182,
+   "segment": "seg_38",
+   "offset": 20738659,
    "length": 21385869,
    "sha256": "d147dfbb6cf26d51638ea941b4cc5825d30066de53e674eb15a88f0393948f77",
    "replaces": "basic"
@@ -1362,8 +1598,8 @@
    "hero": "Lancelot",
    "files": 89,
    "size": 13982910,
-   "segment": "seg_32",
-   "offset": 30156051,
+   "segment": "seg_39",
+   "offset": 0,
    "length": 13982910,
    "sha256": "352e2c6f003db679fdc47c26db2b9cd50938b41ffa2704eb2080791c1e177e81",
    "replaces": "basic"
@@ -1374,8 +1610,8 @@
    "hero": "Lancelot",
    "files": 92,
    "size": 25245740,
-   "segment": "seg_33",
-   "offset": 0,
+   "segment": "seg_39",
+   "offset": 13982910,
    "length": 25245740,
    "sha256": "affab3b737901f924ce8dd6220173d019fe86049964669104d0c301be72e7111",
    "replaces": "basic"
@@ -1386,10 +1622,22 @@
    "hero": "Lapu",
    "files": 127,
    "size": 15592414,
-   "segment": "seg_33",
-   "offset": 25245740,
+   "segment": "seg_40",
+   "offset": 0,
    "length": 15592414,
    "sha256": "b6d7b9059170dd4de5dba0fd31960fd9879c3b57535f402bd7390feedf4f8a2b",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-layla-collector",
+   "name": "Collector",
+   "hero": "Layla",
+   "files": 92,
+   "size": 21532943,
+   "segment": "seg_40",
+   "offset": 15592414,
+   "length": 21532943,
+   "sha256": "3fc94cc48074c45e303f4504f7ae4296c88a196729ca82fe6013d6cf5c966b33",
    "replaces": "basic"
   },
   {
@@ -1398,7 +1646,7 @@
    "hero": "Layla",
    "files": 113,
    "size": 42435955,
-   "segment": "seg_34",
+   "segment": "seg_41",
    "offset": 0,
    "length": 42435955,
    "sha256": "cb51bd24d1a56d77d4aebe6e68212b142725f00b464d3f0ba7a923f39e000398",
@@ -1410,7 +1658,7 @@
    "hero": "Layla",
    "files": 87,
    "size": 8507837,
-   "segment": "seg_35",
+   "segment": "seg_42",
    "offset": 0,
    "length": 8507837,
    "sha256": "ba21db3b24ec8fafa0a6feedd7e60d8233b09d704f7bcac31bd6e61a2a029d80",
@@ -1422,7 +1670,7 @@
    "hero": "Layla",
    "files": 39,
    "size": 11050274,
-   "segment": "seg_35",
+   "segment": "seg_42",
    "offset": 8507837,
    "length": 11050274,
    "sha256": "4d820d93a30e8512f39b6feb9b634bc4754ee8cf54e5905bdf187ef1c98d6a71",
@@ -1434,7 +1682,7 @@
    "hero": "Leomord",
    "files": 43,
    "size": 14421903,
-   "segment": "seg_35",
+   "segment": "seg_42",
    "offset": 19558111,
    "length": 14421903,
    "sha256": "8454011c1a356004b2825eb6fec1dfe17e5fc0fb2fab1e194fda094a431aa876",
@@ -1446,7 +1694,7 @@
    "hero": "Leomord",
    "files": 98,
    "size": 13139679,
-   "segment": "seg_36",
+   "segment": "seg_43",
    "offset": 0,
    "length": 13139679,
    "sha256": "4c81bd5dd2cd3531d27f3557377e8410a8c2b565c4d61177cb5e6ecea78dbc7e",
@@ -1458,7 +1706,7 @@
    "hero": "Leomord",
    "files": 112,
    "size": 21882177,
-   "segment": "seg_36",
+   "segment": "seg_43",
    "offset": 13139679,
    "length": 21882177,
    "sha256": "9c7f045c41dcfd39af3e737459df03d404b941ce5bc35f355c3ebf366a0e39fa",
@@ -1470,7 +1718,7 @@
    "hero": "Lesley",
    "files": 108,
    "size": 17440772,
-   "segment": "seg_37",
+   "segment": "seg_44",
    "offset": 0,
    "length": 17440772,
    "sha256": "b8d797eba186d1d8a3399690c9f3c1eb982dd41c413db150074ff7881c2459f0",
@@ -1482,7 +1730,7 @@
    "hero": "Ling",
    "files": 36,
    "size": 13100915,
-   "segment": "seg_37",
+   "segment": "seg_44",
    "offset": 17440772,
    "length": 13100915,
    "sha256": "b4b4b24a1a6e3133432e298e6369a29b75aa6222d5c04d54d75c15db617dd504",
@@ -1494,7 +1742,7 @@
    "hero": "Ling",
    "files": 32,
    "size": 9425204,
-   "segment": "seg_37",
+   "segment": "seg_44",
    "offset": 30541687,
    "length": 9425204,
    "sha256": "1c39018477e3ec38f10e6082c0d12889a2dabf3a08dd04522855beb9c6c3e2df",
@@ -1506,7 +1754,7 @@
    "hero": "Ling",
    "files": 40,
    "size": 11783980,
-   "segment": "seg_38",
+   "segment": "seg_45",
    "offset": 0,
    "length": 11783980,
    "sha256": "c2eb10af5a5a1a4647165b52a8f67b70eccf47fcb1bb9905fe02cf8e6afbb347",
@@ -1518,7 +1766,7 @@
    "hero": "Ling",
    "files": 31,
    "size": 10486768,
-   "segment": "seg_38",
+   "segment": "seg_45",
    "offset": 11783980,
    "length": 10486768,
    "sha256": "15df76b21a739ee700df202f8cf4bef08467879e7cf99e3d4ad3905e9cb037ef",
@@ -1530,7 +1778,7 @@
    "hero": "Ling",
    "files": 50,
    "size": 4096658,
-   "segment": "seg_38",
+   "segment": "seg_45",
    "offset": 22270748,
    "length": 4096658,
    "sha256": "2e3a27d9b7d175d38efd85e1e1a84ced2fbf3e2c468f0fc6344097e61ef60a0c",
@@ -1542,7 +1790,7 @@
    "hero": "Lunox",
    "files": 149,
    "size": 21546121,
-   "segment": "seg_39",
+   "segment": "seg_46",
    "offset": 0,
    "length": 21546121,
    "sha256": "180fe782a8f470fa0d63e1d14d0395de99cef222c9dc991ab68d38b0171bbe24",
@@ -1554,7 +1802,7 @@
    "hero": "Luo",
    "files": 111,
    "size": 13883900,
-   "segment": "seg_39",
+   "segment": "seg_46",
    "offset": 21546121,
    "length": 13883900,
    "sha256": "e70d7262c7812e075f51da9abf60d0382b42494760757be8272d5ee953dfc24d",
@@ -1566,7 +1814,7 @@
    "hero": "Lylia",
    "files": 89,
    "size": 13004671,
-   "segment": "seg_40",
+   "segment": "seg_47",
    "offset": 0,
    "length": 13004671,
    "sha256": "1974bc9b70d0cfc3113f82c7f6fe1a025bc0ada5b5ab5357d57d22812fa1661e",
@@ -1578,7 +1826,7 @@
    "hero": "Martis",
    "files": 75,
    "size": 10540735,
-   "segment": "seg_40",
+   "segment": "seg_47",
    "offset": 13004671,
    "length": 10540735,
    "sha256": "0c9fa548c84dbe4519608410c27e957d3deec01165ec5a7a67fd67e7996e5207",
@@ -1590,7 +1838,7 @@
    "hero": "Martis",
    "files": 69,
    "size": 16322665,
-   "segment": "seg_40",
+   "segment": "seg_47",
    "offset": 23545406,
    "length": 16322665,
    "sha256": "e3fc922b1701d3a3022329205045a8b2776f101ea445844c583d981fc4a478f3",
@@ -1602,7 +1850,7 @@
    "hero": "Martis",
    "files": 25,
    "size": 8781165,
-   "segment": "seg_41",
+   "segment": "seg_48",
    "offset": 0,
    "length": 8781165,
    "sha256": "01f992beb94e1fd7eddd80101c34f3806ab4d1a6ab238c03b49d58b65d944f0e",
@@ -1614,7 +1862,7 @@
    "hero": "Martis",
    "files": 53,
    "size": 9856947,
-   "segment": "seg_41",
+   "segment": "seg_48",
    "offset": 8781165,
    "length": 9856947,
    "sha256": "0afcb408b2c3fbd8bbaf3a834a0ce49963e79336aac5e16535b59a0724c3ddcd",
@@ -1626,7 +1874,7 @@
    "hero": "Martis",
    "files": 50,
    "size": 9743097,
-   "segment": "seg_41",
+   "segment": "seg_48",
    "offset": 18638112,
    "length": 9743097,
    "sha256": "0e00791531b38fd6e8a1a8ed08a322f542323000c02fc0495ff8ca9f30a61933",
@@ -1638,7 +1886,7 @@
    "hero": "Masha",
    "files": 116,
    "size": 16202835,
-   "segment": "seg_41",
+   "segment": "seg_48",
    "offset": 28381209,
    "length": 16202835,
    "sha256": "5e487db6a24704ebe016013d2d6d67dd4ff150bcd9d455f09cd1de6e84e5dcc6",
@@ -1650,7 +1898,7 @@
    "hero": "Melissa",
    "files": 127,
    "size": 16211136,
-   "segment": "seg_42",
+   "segment": "seg_49",
    "offset": 0,
    "length": 16211136,
    "sha256": "75b39d74f958822a66d62137452adb7598fe59c11a7d1ff0bd2547e3e81d7637",
@@ -1662,7 +1910,7 @@
    "hero": "Melissa",
    "files": 119,
    "size": 16616037,
-   "segment": "seg_42",
+   "segment": "seg_49",
    "offset": 16211136,
    "length": 16616037,
    "sha256": "89e6bd0fb249acd141dc96c3d667d52c773162c4ede53585c05650d72a7fabf4",
@@ -1674,7 +1922,7 @@
    "hero": "Melissa",
    "files": 100,
    "size": 7216317,
-   "segment": "seg_42",
+   "segment": "seg_49",
    "offset": 32827173,
    "length": 7216317,
    "sha256": "3a2fbf32f26671e4f10421f0a1a6d34ae5eab636b4667e51b81550361e88031d",
@@ -1686,7 +1934,7 @@
    "hero": "Minssithar",
    "files": 91,
    "size": 8308035,
-   "segment": "seg_43",
+   "segment": "seg_50",
    "offset": 0,
    "length": 8308035,
    "sha256": "ce96e89fa24b4f7d5fca77480ead9ccd69262bad6de37ae202afbaa2646f182f",
@@ -1698,7 +1946,7 @@
    "hero": "Miya",
    "files": 84,
    "size": 15991779,
-   "segment": "seg_43",
+   "segment": "seg_50",
    "offset": 8308035,
    "length": 15991779,
    "sha256": "f01c3c72944cac9c9e02899a6b23cc463194306b7fd4259cc51f050b1fc99988",
@@ -1710,7 +1958,7 @@
    "hero": "Miya",
    "files": 33,
    "size": 10441839,
-   "segment": "seg_43",
+   "segment": "seg_50",
    "offset": 24299814,
    "length": 10441839,
    "sha256": "8c92461e1bceed0a104950e81f7d71cc50d351600bce2e51bfb0631c4b86dd48",
@@ -1722,7 +1970,7 @@
    "hero": "Moskov",
    "files": 41,
    "size": 8229268,
-   "segment": "seg_43",
+   "segment": "seg_50",
    "offset": 34741653,
    "length": 8229268,
    "sha256": "61ca490ea7e000f2e638888e9e239889e5e2433f51116c4e59d4c01ff3e55cbd",
@@ -1734,10 +1982,22 @@
    "hero": "Moskov",
    "files": 133,
    "size": 20487075,
-   "segment": "seg_44",
+   "segment": "seg_51",
    "offset": 0,
    "length": 20487075,
    "sha256": "319108af756e4dc2fff39c1b8ba3cd36cb75cb99fea865ab9e4a7f71c6d4ef86",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-moskov-collector",
+   "name": "Collector",
+   "hero": "Moskov",
+   "files": 122,
+   "size": 30297748,
+   "segment": "seg_52",
+   "offset": 0,
+   "length": 30297748,
+   "sha256": "5ccc038d242ccaae8d9303f04fb410540d9dae417ff62319633db81d656347bd",
    "replaces": "basic"
   },
   {
@@ -1746,8 +2006,8 @@
    "hero": "Moskov",
    "files": 84,
    "size": 9725066,
-   "segment": "seg_44",
-   "offset": 20487075,
+   "segment": "seg_52",
+   "offset": 30297748,
    "length": 9725066,
    "sha256": "08b939c573ddfda569e37c58ff8d6fb28ad798f1fca84c1afd083b53b55ccb4b",
    "replaces": "basic"
@@ -1758,8 +2018,8 @@
    "hero": "Nana",
    "files": 70,
    "size": 15109565,
-   "segment": "seg_44",
-   "offset": 30212141,
+   "segment": "seg_53",
+   "offset": 0,
    "length": 15109565,
    "sha256": "73c1b47c282ba3586f59beef28fae1dd50d36ee276cb6c81a289b2ad9b9c6d07",
    "replaces": "basic"
@@ -1770,8 +2030,8 @@
    "hero": "Natan",
    "files": 128,
    "size": 24577255,
-   "segment": "seg_45",
-   "offset": 0,
+   "segment": "seg_53",
+   "offset": 15109565,
    "length": 24577255,
    "sha256": "682b25f0086480ce4498071e32d580cb6cb0b113b700b89520c061622fc7dcaa",
    "replaces": "basic"
@@ -1782,8 +2042,8 @@
    "hero": "Natan",
    "files": 124,
    "size": 11698531,
-   "segment": "seg_45",
-   "offset": 24577255,
+   "segment": "seg_54",
+   "offset": 0,
    "length": 11698531,
    "sha256": "c3c99b0ec05b1628e8f5fccc1828fb3743932c5ad01650ddfbbb331d07015e50",
    "replaces": "basic"
@@ -1794,8 +2054,8 @@
    "hero": "Nolan",
    "files": 63,
    "size": 9525967,
-   "segment": "seg_45",
-   "offset": 36275786,
+   "segment": "seg_54",
+   "offset": 11698531,
    "length": 9525967,
    "sha256": "d50ce7f3e3daed079a583fd39c1d885008d408560e46d77eac6a58bbe796f4e1",
    "replaces": "basic"
@@ -1806,10 +2066,22 @@
    "hero": "Nolan",
    "files": 67,
    "size": 9159371,
-   "segment": "seg_46",
-   "offset": 0,
+   "segment": "seg_54",
+   "offset": 21224498,
    "length": 9159371,
    "sha256": "5380e60a35c4aacd763a1e7fd7dbf155340a3a0c26cc6ab0710565d86cd2b8dc",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-novaria-starlight",
+   "name": "Starlight",
+   "hero": "Novaria",
+   "files": 93,
+   "size": 6076681,
+   "segment": "seg_54",
+   "offset": 30383869,
+   "length": 6076681,
+   "sha256": "0a561a2b26117ec7880a2f1b40271ddabf9be5a6b632a83916207913a85c4015",
    "replaces": "basic"
   },
   {
@@ -1818,8 +2090,8 @@
    "hero": "Odette",
    "files": 78,
    "size": 17503710,
-   "segment": "seg_46",
-   "offset": 9159371,
+   "segment": "seg_55",
+   "offset": 0,
    "length": 17503710,
    "sha256": "4627fd473bde49ae0ebe4c9c6794a102d6c1c79852365f8acb41e9e5c9cd5614",
    "replaces": "basic"
@@ -1830,8 +2102,8 @@
    "hero": "Odette",
    "files": 77,
    "size": 10717934,
-   "segment": "seg_46",
-   "offset": 26663081,
+   "segment": "seg_55",
+   "offset": 17503710,
    "length": 10717934,
    "sha256": "fdba18866745479f01edc1be273e34ab07f0d953bc705b17d3a731d20b2aa266",
    "replaces": "basic"
@@ -1842,7 +2114,7 @@
    "hero": "Paquito",
    "files": 85,
    "size": 18007590,
-   "segment": "seg_47",
+   "segment": "seg_56",
    "offset": 0,
    "length": 18007590,
    "sha256": "21a96ca0d53569633b850cb032c45ef3b4bb92c082239fd2d9a41e439f79be2f",
@@ -1854,7 +2126,7 @@
    "hero": "Paquito",
    "files": 88,
    "size": 13459216,
-   "segment": "seg_47",
+   "segment": "seg_56",
    "offset": 18007590,
    "length": 13459216,
    "sha256": "f5afb33d05fda807cb16d4db5d1de2f16ff48ba3731e56efa63afa50c9b7ef08",
@@ -1866,7 +2138,7 @@
    "hero": "Pharsa",
    "files": 85,
    "size": 22936901,
-   "segment": "seg_48",
+   "segment": "seg_57",
    "offset": 0,
    "length": 22936901,
    "sha256": "347a24ae69f9665266afe90199e46cb7d2937cd77e7f1b9ed4b6123996603134",
@@ -1878,7 +2150,7 @@
    "hero": "Popol",
    "files": 120,
    "size": 14552323,
-   "segment": "seg_48",
+   "segment": "seg_57",
    "offset": 22936901,
    "length": 14552323,
    "sha256": "51978003261f7b91180de7859f531694f250734d19c9bebf393db008be9f4441",
@@ -1890,7 +2162,7 @@
    "hero": "Roger",
    "files": 43,
    "size": 8389510,
-   "segment": "seg_48",
+   "segment": "seg_57",
    "offset": 37489224,
    "length": 8389510,
    "sha256": "a7b8cd8bbd7e09847f0e2931c7176d5178e08aed9e33ba483f310ac28e5d9406",
@@ -1902,7 +2174,7 @@
    "hero": "Roger",
    "files": 29,
    "size": 4243899,
-   "segment": "seg_49",
+   "segment": "seg_58",
    "offset": 0,
    "length": 4243899,
    "sha256": "b5980bbc1acd29de102743c38b21ef319458c722c1c3b8b4f34949513c153bbc",
@@ -1914,10 +2186,22 @@
    "hero": "Roger",
    "files": 123,
    "size": 15967733,
-   "segment": "seg_49",
+   "segment": "seg_58",
    "offset": 4243899,
    "length": 15967733,
    "sha256": "403dfb18560a668a507e7ca4594bc390a79e2f0721677ffb1e208e3be1329741",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-roger-transformers",
+   "name": "Transformers",
+   "hero": "Roger",
+   "files": 39,
+   "size": 8459965,
+   "segment": "seg_58",
+   "offset": 20211632,
+   "length": 8459965,
+   "sha256": "f83d83b4dce2103dd0a4577042877c88b785cad35b3c174fea728f78d498a407",
    "replaces": "basic"
   },
   {
@@ -1926,8 +2210,8 @@
    "hero": "Ruby",
    "files": 49,
    "size": 12045680,
-   "segment": "seg_49",
-   "offset": 20211632,
+   "segment": "seg_58",
+   "offset": 28671597,
    "length": 12045680,
    "sha256": "7b49aa205ad6000e8fb15863ca5f4d93bf08b7d70bbac5b4c616517863f8b4ff",
    "replaces": "basic"
@@ -1938,8 +2222,8 @@
    "hero": "Ruby",
    "files": 47,
    "size": 11603232,
-   "segment": "seg_49",
-   "offset": 32257312,
+   "segment": "seg_59",
+   "offset": 0,
    "length": 11603232,
    "sha256": "bc35fcb8008cf3aa7fa48e80cb5a959d6e2146bfdbd6b8d7ac3ddab23848a34a",
    "replaces": "basic"
@@ -1950,8 +2234,8 @@
    "hero": "Saber",
    "files": 30,
    "size": 6185138,
-   "segment": "seg_50",
-   "offset": 0,
+   "segment": "seg_59",
+   "offset": 11603232,
    "length": 6185138,
    "sha256": "15eb05596c70e9913eb15372183dbc46fd06ea260c60f1e802a8a581c864c396",
    "replaces": "basic"
@@ -1962,8 +2246,8 @@
    "hero": "Selena",
    "files": 85,
    "size": 15845215,
-   "segment": "seg_50",
-   "offset": 6185138,
+   "segment": "seg_59",
+   "offset": 17788370,
    "length": 15845215,
    "sha256": "1b05fa2b31fe02da02ebc395ebb52b75f4a3d65bc93fe1528cfca63188662a30",
    "replaces": "basic"
@@ -1974,10 +2258,22 @@
    "hero": "Selena",
    "files": 95,
    "size": 20134916,
-   "segment": "seg_50",
-   "offset": 22030353,
+   "segment": "seg_60",
+   "offset": 0,
    "length": 20134916,
    "sha256": "cd1c20fc79c00030d3cc2a0d975a7b5d3c520ed2363a0a1e78bbedc3596f8850",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-silvanna-valentine",
+   "name": "Valentine",
+   "hero": "Silvanna",
+   "files": 83,
+   "size": 14304630,
+   "segment": "seg_60",
+   "offset": 20134916,
+   "length": 14304630,
+   "sha256": "7ce56507e8f399779b9b6e86d19c506ec79ecb91c915d8f9aa8c1576ab185eee",
    "replaces": "basic"
   },
   {
@@ -1986,7 +2282,7 @@
    "hero": "Sun",
    "files": 65,
    "size": 18320470,
-   "segment": "seg_51",
+   "segment": "seg_61",
    "offset": 0,
    "length": 18320470,
    "sha256": "a645745226d955e48812bfbb536ffabec8542ef65117d9bf6f6f3830ef9ec8f3",
@@ -1998,7 +2294,7 @@
    "hero": "Terizla",
    "files": 83,
    "size": 18426653,
-   "segment": "seg_51",
+   "segment": "seg_61",
    "offset": 18320470,
    "length": 18426653,
    "sha256": "690f047c8df660ce075de4ffcbe6d649e21099c3c080a862c1b15acf81b59adb",
@@ -2010,7 +2306,7 @@
    "hero": "Terizla",
    "files": 80,
    "size": 12504607,
-   "segment": "seg_52",
+   "segment": "seg_62",
    "offset": 0,
    "length": 12504607,
    "sha256": "8fa50887e43a69f2d79437cb826fd37235a541ba0b339c48e12b8cb8a1f04a51",
@@ -2022,10 +2318,22 @@
    "hero": "Thamuz",
    "files": 72,
    "size": 14179349,
-   "segment": "seg_52",
+   "segment": "seg_62",
    "offset": 12504607,
    "length": 14179349,
    "sha256": "3d60e95f81231858f0e89f3bb33efb06b5b080fcdaa7c61969cf60150927ff0f",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-tigreal-lightborn",
+   "name": "Lightborn",
+   "hero": "Tigreal",
+   "files": 25,
+   "size": 7196332,
+   "segment": "seg_62",
+   "offset": 26683956,
+   "length": 7196332,
+   "sha256": "22418175e8b1d4e5771964b6a20f53a7f3de731eccc8c1e063ba4e43526ad1bb",
    "replaces": "basic"
   },
   {
@@ -2034,8 +2342,8 @@
    "hero": "Vale",
    "files": 100,
    "size": 16765790,
-   "segment": "seg_52",
-   "offset": 26683956,
+   "segment": "seg_63",
+   "offset": 0,
    "length": 16765790,
    "sha256": "b7207635360cfd7eaf75fa555f0153ebfd54cb31778178fb5a14a9d7d6a201f4",
    "replaces": "basic"
@@ -2046,10 +2354,22 @@
    "hero": "Vale",
    "files": 20,
    "size": 2057487,
-   "segment": "seg_52",
-   "offset": 43449746,
+   "segment": "seg_63",
+   "offset": 16765790,
    "length": 2057487,
    "sha256": "2eaf85fb382ef0e075f40fd52d9f9922141515e0885df0e961b2cc1884915ee6",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-valir-kof",
+   "name": "Kof",
+   "hero": "Valir",
+   "files": 94,
+   "size": 14523736,
+   "segment": "seg_63",
+   "offset": 18823277,
+   "length": 14523736,
+   "sha256": "5fe3deb29a4c471f170f62a5f64da45eae4a8892476522acdacd920f4e9089d5",
    "replaces": "basic"
   },
   {
@@ -2058,7 +2378,7 @@
    "hero": "Valir",
    "files": 90,
    "size": 15858073,
-   "segment": "seg_53",
+   "segment": "seg_64",
    "offset": 0,
    "length": 15858073,
    "sha256": "1d4bb3a2d3f95900b1620949413510c5ecb8bc1a1246dc091bd77ceaca88a5d6",
@@ -2070,7 +2390,7 @@
    "hero": "Vexana",
    "files": 137,
    "size": 34373369,
-   "segment": "seg_54",
+   "segment": "seg_65",
    "offset": 0,
    "length": 34373369,
    "sha256": "56a98116139ee387f05a06e9dfe9f1742e79a13db71610cda7ebd955a1758d10",
@@ -2082,10 +2402,118 @@
    "hero": "Vexana",
    "files": 93,
    "size": 14593033,
-   "segment": "seg_55",
+   "segment": "seg_66",
    "offset": 0,
    "length": 14593033,
    "sha256": "95ae9241ec02233b912f52c40e016e0bfcc05d97f6ab95b9a31df2cf95d5c09c",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-xavier-clouds",
+   "name": "Clouds",
+   "hero": "Xavier",
+   "files": 107,
+   "size": 17376405,
+   "segment": "seg_66",
+   "offset": 14593033,
+   "length": 17376405,
+   "sha256": "5dd7397e8cbed4254049035120f87794a1fbba7cbd94c4ed23cbb12193ca5595",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-xavier-starlight",
+   "name": "Starlight",
+   "hero": "Xavier",
+   "files": 103,
+   "size": 6327801,
+   "segment": "seg_66",
+   "offset": 31969438,
+   "length": 6327801,
+   "sha256": "5695c42aab3516099bc08b3224cf05416c00c17f76f8da6dc0516825b16d2b76",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-yin-jujutsu-kaisen",
+   "name": "Jujutsu Kaisen",
+   "hero": "Yin",
+   "files": 104,
+   "size": 12089888,
+   "segment": "seg_67",
+   "offset": 0,
+   "length": 12089888,
+   "sha256": "4967ae926d8bdba69ffb3395edd7fa55132c264fdc7523839db9358723335f05",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-yss-collector",
+   "name": "Collector",
+   "hero": "Yss",
+   "files": 35,
+   "size": 10578347,
+   "segment": "seg_67",
+   "offset": 12089888,
+   "length": 10578347,
+   "sha256": "4d1a8990b715167efb5d73b3adcfe6f2ac86aa6cc7c870ad23d18d149dbbb36b",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-yss-epic",
+   "name": "Epic",
+   "hero": "Yss",
+   "files": 93,
+   "size": 17217422,
+   "segment": "seg_67",
+   "offset": 22668235,
+   "length": 17217422,
+   "sha256": "67fd017a51bed9ab2625701284a87d2d128a04d12581a97971933b0c8be14331",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-yuzhong-m5",
+   "name": "M5",
+   "hero": "Yuzhong",
+   "files": 116,
+   "size": 24746488,
+   "segment": "seg_68",
+   "offset": 0,
+   "length": 24746488,
+   "sha256": "0650c48731838afe17903f5fd6a8daaca00c6a6c45a81deaa265a4831901d9cd",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-zhuxin-starlight",
+   "name": "Starlight",
+   "hero": "Zhuxin",
+   "files": 51,
+   "size": 2121598,
+   "segment": "seg_68",
+   "offset": 24746488,
+   "length": 2121598,
+   "sha256": "3f3457bfc5d852d80018e0af14e72d0f1f5c18468c5bfabbe9dd9a55c8603b93",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-zilong-collector",
+   "name": "Collector",
+   "hero": "Zilong",
+   "files": 48,
+   "size": 16591440,
+   "segment": "seg_68",
+   "offset": 26868086,
+   "length": 16591440,
+   "sha256": "988626c06f990150745d51bfa73876678b420a02b7c2178ed185373451e97e20",
+   "replaces": "basic"
+  },
+  {
+   "id": "script-skin-zilong-lunar-fest",
+   "name": "Lunar Fest",
+   "hero": "Zilong",
+   "files": 57,
+   "size": 11187463,
+   "segment": "seg_69",
+   "offset": 0,
+   "length": 11187463,
+   "sha256": "06414e2efd1b2b52ad3356a011e0df3eeffec751c3dee29c7236dc31e701c8bf",
    "replaces": "basic"
   }
  ]
