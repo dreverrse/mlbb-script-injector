@@ -326,6 +326,8 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                         sha256 = o.optString("sha256"),
                     )
                 } else null
+                val replaces =
+                    SkinSlots.normalize(o.optString("replaces").ifBlank { SkinSlots.BASIC })
                 out.add(
                     BuiltinEntry(
                         id = id,
@@ -336,7 +338,7 @@ class BuiltinIndex(val entries: List<BuiltinEntry>) {
                         zip = o.optString("zip").ifBlank { "library/$id.zip" },
                         password = o.optString("password"),
                         blob = blob,
-                        replaces = SkinSlots.normalize(o.optString("replaces").ifBlank { SkinSlots.BASIC }),
+                        replaces = replaces,
                         supportedSlots = parseSlots(o, replaces),
                         skinId = o.optString("skinId"),
                     )
