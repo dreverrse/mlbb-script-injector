@@ -32,7 +32,7 @@ concurrency:
 env:
   # Where the APK looks for library segments at runtime. Tagged with the run id so a
   # re-upload can never be served stale from a CDN: every build points at its own copy.
-  LIBRARY_TAG: ${{ github.run_id }}
+  LIBRARY_RELEASE: library
   LIBRARY_DIR: ${{ github.workspace }}/.library
 
 jobs:
@@ -111,7 +111,7 @@ jobs:
           gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon --stacktrace \
             -Pvname=${{ github.event.inputs.vname || '3.0.0' }} \
             -Pvcode=${{ github.event.inputs.vcode || '3' }} \
-            -PlibraryBase="https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_TAG}/"
+            -PlibraryBase="https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_RELEASE}/"
 
       - name: Verify release APK
         run: |-
@@ -170,15 +170,15 @@ jobs:
             echo "::error::no segments staged — nothing to publish"
             exit 1
           fi
-          if ! gh release view "$LIBRARY_TAG" >/dev/null 2>&1; then
-            gh release create "$LIBRARY_TAG" --title "Library ${GITHUB_RUN_NUMBER}" \
+          if ! gh release view "$LIBRARY_RELEASE" >/dev/null 2>&1; then
+            gh release create "$LIBRARY_RELEASE" --title "Shura script library" \
               --notes "Skin script segments for build ${GITHUB_SHA} (catalog ${COUNT} parts)."
           fi
           for f in "$LIBRARY_DIR"/seg_*; do
-            gh release upload "$LIBRARY_TAG" "$f" --clobber
+            gh release upload "$LIBRARY_RELEASE" "$f" --clobber
             echo "uploaded $(basename "$f") $(stat -c %s "$f")"
           done
-          echo "::notice::library base = https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_TAG}/"
+          echo "::notice::library base = https://github.com/${GITHUB_REPOSITORY}/releases/download/${LIBRARY_RELEASE}/"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -195,7 +195,7 @@ jobs:
           VNAME="${{ github.event.inputs.vname || '3.0.0' }}"
           TAG="v${VNAME}"
           APK="shura-script-v${VNAME}.apk"
-          NOTES=$(printf 'Shura Script %s\n\nSkin archives are fetched on demand from the %s release, so the APK stays under 50 MB. Install/restore still goes through Shizuku into Mobile Legends dragon2017/assets.' "$TAG" "$LIBRARY_TAG")
+          NOTES=$(printf 'Shura Script %s\n\nSkin archives are fetched on demand from the %s release, so the APK stays under 50 MB. Install/restore still goes through Shizuku into Mobile Legends dragon2017/assets.' "$TAG" "$LIBRARY_RELEASE")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
