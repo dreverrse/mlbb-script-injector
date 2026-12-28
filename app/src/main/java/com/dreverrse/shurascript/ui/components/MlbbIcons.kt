@@ -81,7 +81,8 @@ fun ShuraBrandLogo(
 }
 
 /**
- * Latest Mobile Legends: Bang Bang role emblems (Tank, Fighter, Assassin, Mage, Marksman, Support).
+ * Exact latest MLBB 5-lane role emblems (Jungler, EXP Lane, Mid Lane, Gold Lane, Roam)
+ * styled after the official blue-to-white MLBB lane selection symbols.
  */
 @Composable
 fun MlbbRoleIcon(
@@ -94,190 +95,123 @@ fun MlbbRoleIcon(
     Canvas(modifier = modifier.size(size).iconSemantics(contentDescription)) {
         val w = this.size.width
         val h = this.size.height
-        val sw = this.size.minDimension * 0.095f
+        val sw = this.size.minDimension * 0.115f
 
         when (role) {
-            MlbbRole.TANK -> {
-                // Modern MLBB beveled fortress shield with center ridge
-                val shield = Path().apply {
-                    moveTo(w * 0.50f, h * 0.09f)
-                    lineTo(w * 0.85f, h * 0.22f)
-                    lineTo(w * 0.81f, h * 0.56f)
-                    lineTo(w * 0.50f, h * 0.92f)
-                    lineTo(w * 0.19f, h * 0.56f)
-                    lineTo(w * 0.15f, h * 0.22f)
+            MlbbRole.JUNGLER -> {
+                // Iconic MLBB Jungler feral beast-head / claw silhouette facing left
+                val beast = Path().apply {
+                    moveTo(w * 0.42f, h * 0.12f)
+                    lineTo(w * 0.84f, h * 0.12f)
+                    lineTo(w * 0.78f, h * 0.36f)
+                    lineTo(w * 0.88f, h * 0.56f)
+                    lineTo(w * 0.78f, h * 0.80f)
+                    lineTo(w * 0.58f, h * 0.80f)
+                    quadraticTo(w * 0.66f, h * 0.62f, w * 0.52f, h * 0.54f)
+                    quadraticTo(w * 0.36f, h * 0.54f, w * 0.30f, h * 0.70f)
+                    lineTo(w * 0.42f, h * 0.86f)
+                    lineTo(w * 0.22f, h * 0.84f)
+                    quadraticTo(w * 0.10f, h * 0.64f, w * 0.18f, h * 0.46f)
+                    lineTo(w * 0.12f, h * 0.38f)
+                    lineTo(w * 0.28f, h * 0.26f)
                     close()
                 }
-                drawPath(shield, color = tint)
-                val innerCut = Path().apply {
-                    moveTo(w * 0.50f, h * 0.23f)
-                    lineTo(w * 0.69f, h * 0.30f)
-                    lineTo(w * 0.66f, h * 0.52f)
-                    lineTo(w * 0.50f, h * 0.72f)
-                    lineTo(w * 0.34f, h * 0.52f)
-                    lineTo(w * 0.31f, h * 0.30f)
-                    close()
+                drawPath(beast, color = tint)
+            }
+
+            MlbbRole.EXP_LANE -> {
+                // Iconic MLBB rounded geometric "E" EXP lane emblem
+                val outerC = Path().apply {
+                    moveTo(w * 0.84f, h * 0.16f)
+                    lineTo(w * 0.44f, h * 0.16f)
+                    cubicTo(w * 0.16f, h * 0.16f, w * 0.14f, h * 0.84f, w * 0.44f, h * 0.84f)
+                    lineTo(w * 0.84f, h * 0.84f)
                 }
-                drawPath(innerCut, color = Color(0xFF0E1528).copy(alpha = 0.45f))
+                drawPath(
+                    outerC,
+                    color = tint,
+                    style = Stroke(width = sw * 1.45f, cap = StrokeCap.Butt, join = StrokeJoin.Round),
+                )
+                // Inner horizontal E bar
                 drawLine(
                     color = tint,
-                    start = Offset(w * 0.50f, h * 0.22f),
-                    end = Offset(w * 0.50f, h * 0.74f),
-                    strokeWidth = sw * 1.1f,
-                    cap = StrokeCap.Round,
+                    start = Offset(w * 0.38f, h * 0.50f),
+                    end = Offset(w * 0.84f, h * 0.50f),
+                    strokeWidth = sw * 1.45f,
+                    cap = StrokeCap.Butt,
                 )
             }
 
-            MlbbRole.FIGHTER -> {
-                // Modern MLBB heavy warblade / broadsword crest
-                val blade = Path().apply {
-                    moveTo(w * 0.84f, h * 0.12f)
-                    lineTo(w * 0.78f, h * 0.42f)
-                    lineTo(w * 0.44f, h * 0.74f)
-                    lineTo(w * 0.28f, h * 0.58f)
-                    lineTo(w * 0.58f, h * 0.22f)
+            MlbbRole.MID_LANE -> {
+                // Iconic MLBB Mid Lane diagonal slash flanked by top-left & bottom-right corners
+                // Top-left L-bracket
+                val topLeft = Path().apply {
+                    moveTo(w * 0.16f, h * 0.48f)
+                    lineTo(w * 0.16f, h * 0.16f)
+                    lineTo(w * 0.48f, h * 0.16f)
+                }
+                drawPath(topLeft, color = tint.copy(alpha = 0.72f), style = Stroke(width = sw * 1.15f, cap = StrokeCap.Square, join = StrokeJoin.Miter))
+
+                // Bottom-right L-bracket
+                val botRight = Path().apply {
+                    moveTo(w * 0.84f, h * 0.52f)
+                    lineTo(w * 0.84f, h * 0.84f)
+                    lineTo(w * 0.52f, h * 0.84f)
+                }
+                drawPath(botRight, color = tint.copy(alpha = 0.72f), style = Stroke(width = sw * 1.15f, cap = StrokeCap.Square, join = StrokeJoin.Miter))
+
+                // Bold center diagonal mid-lane ribbon
+                val slash = Path().apply {
+                    moveTo(w * 0.74f, h * 0.14f)
+                    lineTo(w * 0.88f, h * 0.14f)
+                    lineTo(w * 0.26f, h * 0.86f)
+                    lineTo(w * 0.12f, h * 0.86f)
                     close()
                 }
-                drawPath(blade, color = tint)
-                // Crossguard
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.20f, h * 0.48f),
-                    end = Offset(w * 0.52f, h * 0.80f),
-                    strokeWidth = sw * 1.4f,
-                    cap = StrokeCap.Round,
-                )
-                // Hilt
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.34f, h * 0.66f),
-                    end = Offset(w * 0.16f, h * 0.84f),
-                    strokeWidth = sw * 1.4f,
-                    cap = StrokeCap.Round,
-                )
-                // Subtle fuller gleam
-                drawLine(
-                    color = Color(0xFF0E1528).copy(alpha = 0.45f),
-                    start = Offset(w * 0.72f, h * 0.26f),
-                    end = Offset(w * 0.42f, h * 0.56f),
-                    strokeWidth = sw * 0.8f,
-                    cap = StrokeCap.Round,
-                )
+                drawPath(slash, color = tint)
             }
 
-            MlbbRole.ASSASSIN -> {
-                // Modern MLBB twin crossed assassin daggers
-                val daggerA = Path().apply {
-                    moveTo(w * 0.84f, h * 0.14f)
-                    lineTo(w * 0.62f, h * 0.54f)
-                    lineTo(w * 0.48f, h * 0.44f)
-                    close()
+            MlbbRole.GOLD_LANE -> {
+                // Iconic MLBB stylized "$" Gold Lane emblem
+                val sCurve = Path().apply {
+                    moveTo(w * 0.78f, h * 0.30f)
+                    cubicTo(w * 0.74f, h * 0.14f, w * 0.24f, h * 0.14f, w * 0.24f, h * 0.34f)
+                    cubicTo(w * 0.24f, h * 0.52f, w * 0.78f, h * 0.48f, w * 0.78f, h * 0.68f)
+                    cubicTo(w * 0.78f, h * 0.86f, w * 0.26f, h * 0.86f, w * 0.22f, h * 0.70f)
                 }
-                val daggerB = Path().apply {
-                    moveTo(w * 0.16f, h * 0.14f)
-                    lineTo(w * 0.52f, h * 0.44f)
-                    lineTo(w * 0.38f, h * 0.54f)
-                    close()
-                }
-                drawPath(daggerA, color = tint)
-                drawPath(daggerB, color = tint)
-                // Crossed handles + guards
-                drawLine(tint, Offset(w * 0.56f, h * 0.48f), Offset(w * 0.24f, h * 0.84f), strokeWidth = sw * 1.25f, cap = StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.44f, h * 0.48f), Offset(w * 0.76f, h * 0.84f), strokeWidth = sw * 1.25f, cap = StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.28f, h * 0.62f), Offset(w * 0.44f, h * 0.76f), strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
-                drawLine(tint, Offset(w * 0.72f, h * 0.62f), Offset(w * 0.56f, h * 0.76f), strokeWidth = sw * 1.1f, cap = StrokeCap.Round)
+                drawPath(sCurve, color = tint, style = Stroke(width = sw * 1.35f, cap = StrokeCap.Round))
+                // Top & bottom vertical coin ticks
+                drawLine(tint, Offset(w * 0.50f, h * 0.08f), Offset(w * 0.50f, h * 0.22f), strokeWidth = sw * 1.2f, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.50f, h * 0.78f), Offset(w * 0.50f, h * 0.92f), strokeWidth = sw * 1.2f, cap = StrokeCap.Round)
             }
 
-            MlbbRole.MAGE -> {
-                // Modern MLBB arcane mage staff with twin crescent prongs & core orb
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.18f, h * 0.86f),
-                    end = Offset(w * 0.58f, h * 0.46f),
-                    strokeWidth = sw * 1.35f,
-                    cap = StrokeCap.Round,
-                )
-                val crown = Path().apply {
-                    moveTo(w * 0.44f, h * 0.22f)
-                    quadraticTo(w * 0.52f, h * 0.48f, w * 0.58f, h * 0.46f)
-                    quadraticTo(w * 0.56f, h * 0.52f, w * 0.82f, h * 0.58f)
-                    quadraticTo(w * 0.68f, h * 0.64f, w * 0.50f, h * 0.54f)
-                    quadraticTo(w * 0.38f, h * 0.36f, w * 0.44f, h * 0.22f)
+            MlbbRole.ROAM -> {
+                // Iconic MLBB Roam split geometric box-arrow emblem (5th icon)
+                val upper = Path().apply {
+                    moveTo(w * 0.14f, h * 0.68f)
+                    lineTo(w * 0.14f, h * 0.32f)
+                    lineTo(w * 0.32f, h * 0.14f)
+                    lineTo(w * 0.84f, h * 0.14f)
+                    lineTo(w * 0.68f, h * 0.30f)
+                    lineTo(w * 0.38f, h * 0.30f)
+                    lineTo(w * 0.30f, h * 0.38f)
+                    lineTo(w * 0.30f, h * 0.52f)
+                    lineTo(w * 0.56f, h * 0.52f)
+                    lineTo(w * 0.40f, h * 0.68f)
                     close()
                 }
-                drawPath(crown, color = tint)
-                // Glowing arcane orb diamond
-                val orb = Path().apply {
-                    moveTo(w * 0.74f, h * 0.12f)
-                    lineTo(w * 0.88f, h * 0.28f)
-                    lineTo(w * 0.72f, h * 0.42f)
-                    lineTo(w * 0.58f, h * 0.26f)
+                val lower = Path().apply {
+                    moveTo(w * 0.86f, h * 0.34f)
+                    lineTo(w * 0.86f, h * 0.72f)
+                    lineTo(w * 0.72f, h * 0.86f)
+                    lineTo(w * 0.22f, h * 0.86f)
+                    lineTo(w * 0.38f, h * 0.70f)
+                    lineTo(w * 0.68f, h * 0.70f)
+                    lineTo(w * 0.68f, h * 0.52f)
                     close()
                 }
-                drawPath(orb, color = tint)
-            }
-
-            MlbbRole.MARKSMAN -> {
-                // Modern MLBB precision bow & arrow aiming top-right
-                val bow = Path().apply {
-                    moveTo(w * 0.24f, h * 0.22f)
-                    cubicTo(w * 0.56f, h * 0.14f, w * 0.86f, h * 0.44f, w * 0.78f, h * 0.76f)
-                }
-                drawPath(bow, color = tint, style = Stroke(width = sw * 1.3f, cap = StrokeCap.Round))
-                // Bowstring
-                drawLine(
-                    color = tint.copy(alpha = 0.7f),
-                    start = Offset(w * 0.24f, h * 0.22f),
-                    end = Offset(w * 0.78f, h * 0.76f),
-                    strokeWidth = sw * 0.7f,
-                    cap = StrokeCap.Round,
-                )
-                // Arrow shaft
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.20f, h * 0.80f),
-                    end = Offset(w * 0.80f, h * 0.20f),
-                    strokeWidth = sw * 1.15f,
-                    cap = StrokeCap.Round,
-                )
-                // Arrowhead
-                val tip = Path().apply {
-                    moveTo(w * 0.86f, h * 0.14f)
-                    lineTo(w * 0.64f, h * 0.20f)
-                    lineTo(w * 0.80f, h * 0.36f)
-                    close()
-                }
-                drawPath(tip, color = tint)
-            }
-
-            MlbbRole.SUPPORT -> {
-                // Modern MLBB winged support emblem with center healing diamond
-                val leftWing = Path().apply {
-                    moveTo(w * 0.44f, h * 0.44f)
-                    lineTo(w * 0.10f, h * 0.26f)
-                    lineTo(w * 0.16f, h * 0.50f)
-                    lineTo(w * 0.28f, h * 0.64f)
-                    lineTo(w * 0.44f, h * 0.58f)
-                    close()
-                }
-                val rightWing = Path().apply {
-                    moveTo(w * 0.56f, h * 0.44f)
-                    lineTo(w * 0.90f, h * 0.26f)
-                    lineTo(w * 0.84f, h * 0.50f)
-                    lineTo(w * 0.72f, h * 0.64f)
-                    lineTo(w * 0.56f, h * 0.58f)
-                    close()
-                }
-                val core = Path().apply {
-                    moveTo(w * 0.50f, h * 0.18f)
-                    lineTo(w * 0.62f, h * 0.50f)
-                    lineTo(w * 0.50f, h * 0.86f)
-                    lineTo(w * 0.38f, h * 0.50f)
-                    close()
-                }
-                drawPath(leftWing, color = tint)
-                drawPath(rightWing, color = tint)
-                drawPath(core, color = tint)
+                drawPath(upper, color = tint)
+                drawPath(lower, color = tint)
             }
         }
     }
@@ -294,6 +228,30 @@ fun AllRolesGridIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 18.
         drawRoundRect(color, Offset(w * 0.54f, h * 0.12f), Size(s, s), r)
         drawRoundRect(color, Offset(w * 0.12f, h * 0.54f), Size(s, s), r)
         drawRoundRect(color, Offset(w * 0.54f, h * 0.54f), Size(s, s), r)
+    }
+}
+
+@Composable
+fun ExpandPreviewIcon(color: Color, modifier: Modifier = Modifier, size: Dp = 16.dp) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = this.size.minDimension * 0.11f
+        val st = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val tr = Path().apply {
+            moveTo(w * 0.56f, h * 0.18f)
+            lineTo(w * 0.82f, h * 0.18f)
+            lineTo(w * 0.82f, h * 0.44f)
+        }
+        val bl = Path().apply {
+            moveTo(w * 0.44f, h * 0.82f)
+            lineTo(w * 0.18f, h * 0.82f)
+            lineTo(w * 0.18f, h * 0.56f)
+        }
+        drawPath(tr, color = color, style = st)
+        drawPath(bl, color = color, style = st)
+        drawLine(color, Offset(w * 0.80f, h * 0.20f), Offset(w * 0.54f, h * 0.46f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(color, Offset(w * 0.20f, h * 0.80f), Offset(w * 0.46f, h * 0.54f), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 

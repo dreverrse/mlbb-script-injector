@@ -78,6 +78,25 @@ class ScriptLayoutTest {
     }
 
     @Test
+    fun lowercaseAssetFoldersAreDetectedAndCanonicalised() {
+        val paths = listOf(
+            "Deafult - Ruby Aspirant/art/android/h/hero_ruby.unity3d",
+            "Deafult - Ruby Aspirant/audio/android/sfx.bnk",
+        )
+        val root = ScriptLayout.detectRoot(paths)
+        assertEquals("Deafult - Ruby Aspirant/", root)
+        val plan = ScriptLayout.deployPlan(paths, root, "basic")
+        assertEquals(
+            listOf(
+                "art/android/h/hero_ruby.unity3d" to "Art/android/h/hero_ruby.unity3d",
+                "audio/android/sfx.bnk" to "Audio/android/sfx.bnk",
+            ),
+            plan,
+        )
+        assertEquals(paths, plan.map { (src, _) -> root + src })
+    }
+
+    @Test
     fun unsafePathsAreRejected() {
         assertNull(ScriptLayout.normalize("../escape.unity3d"))
         assertNull(ScriptLayout.normalize("/system/x"))

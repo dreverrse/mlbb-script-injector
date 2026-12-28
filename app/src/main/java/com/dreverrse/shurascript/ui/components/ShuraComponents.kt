@@ -99,7 +99,7 @@ fun ShuraAuroraBackground(modifier: Modifier = Modifier) {
             brush = Brush.radialGradient(
                 colors = listOf(
                     ShuraColors.AccentSky.copy(alpha = 0.20f),
-                    MlbbRole.SUPPORT.primary.copy(alpha = 0.08f),
+                    MlbbRole.ROAM.primary.copy(alpha = 0.08f),
                     Color.Transparent,
                 ),
                 center = Offset(w * 0.05f, h * 0.44f),
@@ -114,7 +114,7 @@ fun ShuraAuroraBackground(modifier: Modifier = Modifier) {
             brush = Brush.radialGradient(
                 colors = listOf(
                     ShuraColors.AccentGold.copy(alpha = 0.16f),
-                    MlbbRole.FIGHTER.primary.copy(alpha = 0.07f),
+                    MlbbRole.EXP_LANE.primary.copy(alpha = 0.07f),
                     Color.Transparent,
                 ),
                 center = Offset(w * 0.88f, h * 0.88f),

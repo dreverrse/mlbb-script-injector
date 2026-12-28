@@ -6,7 +6,12 @@ package com.dreverrse.shurascript
  */
 object ScriptLayout {
     private val MLBB_PACKAGES = listOf("com.mobile.legends", "com.mobilelegends.mi")
-    private val CONTENT_DIRS = setOf("Art", "UI", "Audio", "Scenes")
+    private val CONTENT_DIRS_CANONICAL = mapOf(
+        "art" to "Art",
+        "ui" to "UI",
+        "audio" to "Audio",
+        "scenes" to "Scenes",
+    )
 
     /** Normalised candidate path, or null when it is absolute or climbs out of the tree. */
     fun normalize(path: String): String? {
@@ -27,14 +32,17 @@ object ScriptLayout {
 
         for (pkg in MLBB_PACKAGES) {
             val marker = "Android/data/$pkg/files/dragon2017/assets/"
-            val hit = norm.firstOrNull { it.contains(marker) }
-            if (hit != null) return hit.substring(0, hit.indexOf(marker) + marker.length)
+            val hit = norm.firstOrNull { it.contains(marker, ignoreCase = true) }
+            if (hit != null) {
+                val idx = hit.indexOf(marker, ignoreCase = true)
+                return hit.substring(0, idx + marker.length)
+            }
         }
 
         val counts = LinkedHashMap<String, Int>()
         for (p in norm) {
             val segs = p.split('/')
-            val i = segs.indexOfFirst { it in CONTENT_DIRS }
+            val i = segs.indexOfFirst { it.lowercase() in CONTENT_DIRS_CANONICAL }
             if (i >= 0) {
                 val candidate = if (i == 0) "" else segs.subList(0, i).joinToString("/") + "/"
                 counts[candidate] = (counts[candidate] ?: 0) + 1
@@ -54,17 +62,31 @@ object ScriptLayout {
             .sorted()
 
     /**
+     * Canonicalises the top-level MLBB asset directory casing (`art/` -> `Art/`, `ui/` -> `UI/`,
+     * `audio/` -> `Audio/`, `scenes/` -> `Scenes/`) so archives created on case-insensitive OSes
+     * land in the exact directory Android's case-sensitive filesystem expects.
+     */
+    fun canonicalizeAssetDir(relPath: String): String {
+        val slash = relPath.indexOf('/')
+        if (slash <= 0) return relPath
+        val first = relPath.substring(0, slash)
+        val canonical = CONTENT_DIRS_CANONICAL[first.lowercase()] ?: return relPath
+        return if (first == canonical) relPath else canonical + relPath.substring(slash)
+    }
+
+    /**
      * Remap deploy paths onto the skin variant for [slot]. The base slot keeps the archive's own
      * names; other slots get the skin token appended before the file extension so the mod's assets
      * land on that variant — e.g. `Art/android/h/hero_kongfu_skin.unity3d` becomes
      * `Art/android/h/hero_kongfu_skin_starlight.unity3d` for the Starlight slot.
      */
     fun remapForSlot(paths: List<String>, slot: String): List<String> {
+        val canonical = paths.map(::canonicalizeAssetDir)
         val s = SkinSlots.normalize(slot)
-        if (s == SkinSlots.BASIC) return paths
+        if (s == SkinSlots.BASIC) return canonical
         val token = SkinSlots.skinCode(s)
-        if (token.isBlank()) return paths
-        return paths.map { remapName(it, token) }
+        if (token.isBlank()) return canonical
+        return canonical.map { remapName(it, token) }
     }
 
     /**

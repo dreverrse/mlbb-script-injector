@@ -1370,11 +1370,11 @@ private fun SettingsTab(
                 )
                 ShuraOutlineButton(
                     text = "Import Folder",
-                    accentColor = MlbbRole.SUPPORT.primary,
+                    accentColor = MlbbRole.ROAM.primary,
                     onClick = onImportFolder,
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
-                    leadingIcon = { FolderIcon(MlbbRole.SUPPORT.glow, size = 15.dp) },
+                    leadingIcon = { FolderIcon(MlbbRole.ROAM.glow, size = 15.dp) },
                 )
             }
         }

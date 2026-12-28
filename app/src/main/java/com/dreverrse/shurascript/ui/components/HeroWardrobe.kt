@@ -42,10 +42,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.dreverrse.shurascript.HeroReplaceSlot
 import com.dreverrse.shurascript.ScriptSafety
 import com.dreverrse.shurascript.ShuraApi
@@ -69,12 +72,18 @@ fun HeroGridCard(
     modifier: Modifier = Modifier,
 ) {
     val role = wardrobe.role
-    val artwork = rememberSkinArtwork(wardrobe.showcaseScript.id, wardrobe.rawHero)
+    val ctx = LocalContext.current
+    val artwork = rememberSkinArtwork(
+        scriptId = wardrobe.showcaseScript.id,
+        hero = wardrobe.rawHero,
+        preferHeroPortrait = !wardrobe.hasInstalled,
+    )
+    val heroSubtitle = remember(wardrobe.rawHero) { HeroArtLoader.heroTitle(ctx, wardrobe.rawHero) }
 
     ShuraGlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .height(210.dp),
+            .height(228.dp),
         borderColor = if (wardrobe.hasInstalled) ShuraColors.Success.copy(alpha = 0.7f) else role.primary.copy(alpha = 0.42f),
         cornerRadius = 20.dp,
         containerBrush = Brush.verticalGradient(
@@ -171,10 +180,10 @@ fun HeroGridCard(
                 )
                 val active = wardrobe.activeScript
                 Text(
-                    text = if (active != null) {
-                        "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
-                    } else {
-                        MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
+                    text = when {
+                        active != null -> "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
+                        heroSubtitle.isNotBlank() -> heroSubtitle
+                        else -> MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (active != null) ShuraColors.Success else role.glow,
@@ -217,7 +226,17 @@ fun HeroReplaceSheet(
 
     val selectedScript = wardrobe.scripts.firstOrNull { it.id == selectedTargetId }
     val previewScript = selectedScript ?: wardrobe.showcaseScript
-    val previewArtwork = rememberSkinArtwork(previewScript.id, wardrobe.rawHero)
+    val ctx = LocalContext.current
+    val previewArtwork = rememberSkinArtwork(
+        scriptId = previewScript.id,
+        hero = wardrobe.rawHero,
+        preferHeroPortrait = selectedScript == null,
+    )
+    val officialSkinTitle = remember(selectedScript?.id) {
+        selectedScript?.let { HeroArtLoader.officialSkinName(ctx, it.id) }.orEmpty()
+    }
+    val heroTitle = remember(wardrobe.rawHero) { HeroArtLoader.heroTitle(ctx, wardrobe.rawHero) }
+    var showFullPreview by remember { mutableStateOf(false) }
     val role = wardrobe.role
 
     var safetyReport by remember(selectedScript?.id) { mutableStateOf<ScriptSafety.Report?>(null) }
@@ -265,13 +284,14 @@ fun HeroReplaceSheet(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Full-bleed skin artwork preview header
+                // Full-bleed HD skin artwork preview header (tap to inspect full-screen HD)
                 ShuraGlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(188.dp),
-                    borderColor = role.primary.copy(alpha = 0.55f),
+                        .height(222.dp),
+                    borderColor = role.primary.copy(alpha = 0.6f),
                     cornerRadius = 20.dp,
+                    onClick = { showFullPreview = true },
                 ) {
                     if (previewArtwork != null) {
                         Image(
@@ -286,9 +306,9 @@ fun HeroReplaceSheet(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x280C1022),
-                                            Color(0x550C1022),
-                                            Color(0xF00B0F20),
+                                            Color(0x260C1022),
+                                            Color(0x3D0C1022),
+                                            Color(0xEE0B0F20),
                                         ),
                                     ),
                                 ),
@@ -313,12 +333,24 @@ fun HeroReplaceSheet(
                                 borderColor = role.primary.copy(alpha = 0.55f),
                                 leadingIcon = { MlbbRoleIcon(role = role, size = 13.dp, tint = role.glow) },
                             )
-                            if (wardrobe.hasInstalled) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (wardrobe.hasInstalled) {
+                                    ShuraBadge(
+                                        text = "Aktif",
+                                        backgroundColor = ShuraColors.SuccessBg.copy(alpha = 0.94f),
+                                        contentColor = ShuraColors.Success,
+                                        leadingIcon = { CheckIcon(ShuraColors.Success, size = 11.dp) },
+                                    )
+                                }
                                 ShuraBadge(
-                                    text = "Aktif: ${wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: ""}",
-                                    backgroundColor = ShuraColors.SuccessBg.copy(alpha = 0.94f),
-                                    contentColor = ShuraColors.Success,
-                                    leadingIcon = { CheckIcon(ShuraColors.Success, size = 11.dp) },
+                                    text = "Preview HD",
+                                    backgroundColor = Color(0xCC12172C),
+                                    contentColor = ShuraColors.TextPrimary,
+                                    borderColor = ShuraColors.BorderSubtle,
+                                    leadingIcon = { ExpandPreviewIcon(color = ShuraColors.TextPrimary, size = 11.dp) },
                                 )
                             }
                         }
@@ -329,6 +361,21 @@ fun HeroReplaceSheet(
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = ShuraColors.TextPrimary,
                             )
+                            val subTitle = when {
+                                officialSkinTitle.isNotBlank() && selectedScript != null ->
+                                    "${MlbbCatalogMeta.displaySkinName(selectedScript)} · $officialSkinTitle"
+                                heroTitle.isNotBlank() -> heroTitle
+                                else -> ""
+                            }
+                            if (subTitle.isNotBlank()) {
+                                Text(
+                                    text = subTitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ShuraColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                             val fromLabel = wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) }
                                 ?: (selectedSlot?.label ?: "Basic")
                             val toLabel = selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
@@ -531,6 +578,88 @@ fun HeroReplaceSheet(
                             leadingIcon = { TrashIcon(ShuraColors.Danger, size = 15.dp) },
                         )
                     }
+                }
+            }
+        }
+    }
+
+    if (showFullPreview && previewArtwork != null) {
+        Dialog(
+            onDismissRequest = { showFullPreview = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xF5080B18))
+                    .clickable { showFullPreview = false },
+            ) {
+                Image(
+                    bitmap = previewArtwork,
+                    contentDescription = "${wardrobe.displayName} HD Preview",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp, vertical = 56.dp),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 18.dp, vertical = 22.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ShuraBadge(
+                        text = role.label,
+                        backgroundColor = Color(0xCC12172C),
+                        contentColor = role.onBadge,
+                        borderColor = role.primary.copy(alpha = 0.6f),
+                        leadingIcon = { MlbbRoleIcon(role = role, size = 14.dp, tint = role.glow) },
+                    )
+                    Surface(
+                        onClick = { showFullPreview = false },
+                        shape = CircleShape,
+                        color = Color(0xCC18203B),
+                        border = BorderStroke(1.dp, ShuraColors.BorderSubtle),
+                    ) {
+                        Box(modifier = Modifier.padding(10.dp)) {
+                            CloseIcon(color = ShuraColors.TextPrimary, size = 18.dp)
+                        }
+                    }
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomStart)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color(0xF0080B18)),
+                            ),
+                        )
+                        .navigationBarsPadding()
+                        .padding(horizontal = 22.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = wardrobe.displayName,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = ShuraColors.TextPrimary,
+                    )
+                    val labelLine = buildString {
+                        if (selectedScript != null) {
+                            append(MlbbCatalogMeta.displaySkinName(selectedScript))
+                            if (officialSkinTitle.isNotBlank()) append(" · $officialSkinTitle")
+                        } else {
+                            append("Skin Asli")
+                            if (heroTitle.isNotBlank()) append(" · $heroTitle")
+                        }
+                    }
+                    Text(
+                        text = labelLine,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = role.glow,
+                    )
                 }
             }
         }
