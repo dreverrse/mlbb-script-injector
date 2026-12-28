@@ -24,7 +24,8 @@ object OtaLibrary {
 
     fun baseUrl(): String {
         val stored = runCatching { BuildConfig.LIBRARY_BASE_URL }.getOrNull()
-        return if (!stored.isNullOrBlank()) stored else DEFAULT_BASE
+        val base = if (!stored.isNullOrBlank()) stored else DEFAULT_BASE
+        return if (base.endsWith("/")) base else "$base/"
     }
 
     fun sha256(bytes: ByteArray): String {
@@ -35,20 +36,40 @@ object OtaLibrary {
     /** Full script archive for [entry], from cache, from a local segment, or from HTTP. */
     fun fetch(ctx: Context, entry: BuiltinEntry, onLog: (String) -> Unit = {}): ByteArray? {
         val blob = entry.blob ?: return null
-        val bytes = readRange(ctx, blob.segment, blob.offset, blob.length)
-        if (bytes == null) {
-            onLog("Gagal unduh segmen ${blob.segment}")
+        val want = blob.length.toInt()
+        if (want <= 0 || blob.length > Int.MAX_VALUE) {
+            onLog("Ukuran arsip tidak masuk akal: ${blob.length}")
             return null
         }
-        if (bytes.size.toLong() != blob.length) {
-            onLog("Ukuran tidak cocok: ${bytes.size} != ${blob.length}")
-            return null
+        val bytes = ByteArray(want)
+        var got = 0
+        while (got < want) {
+            val chunk = mutableChunk(want - got)
+            val n = readChunk(ctx, blob, got.toLong(), chunk)
+            if (n <= 0) {
+                onLog("Unduhan terputus di ${got}/${want} byte (${blob.segment})")
+                return null
+            }
+            System.arraycopy(chunk, 0, bytes, got, n)
+            got += n
         }
         if (blob.sha256.isNotBlank() && sha256(bytes) != blob.sha256) {
             onLog("Checksum gagal untuk ${entry.hero} ${entry.name}")
             return null
         }
         return bytes
+    }
+
+    /**
+     * One slice of an archive as an HTTP range. A segment is served whole (chunk of [want] bytes,
+     * or the rest of the archive when that is shorter); [offsetDelta] is how much of the archive
+     * has already been downloaded, so a retry resumes instead of starting over.
+     */
+    fun rangeFor(blob: SegmentBlob, segmentSize: Long, offsetDelta: Long, want: Long): LongRange {
+        val start = blob.offset + offsetDelta.coerceAtLeast(0L)
+        val last = blob.offset + blob.length - 1
+        val end = minOf(start + want.coerceAtLeast(1L) - 1L, last)
+        return start..minOf(end, segmentSize - 1L)
     }
 
     /** Reads a range, preferring a complete cached segment and falling back to an HTTP range. */
@@ -66,6 +87,29 @@ object OtaLibrary {
         }
         return httpRange(segment, offset, length)
     }
+
+    /** Same as [readRange] but appends into a caller buffer, so big archives stay chunked. */
+    fun readChunk(ctx: Context, blob: SegmentBlob, offsetDelta: Long, into: ByteArray): Int {
+        val segmentSize = blob.offset + blob.length
+        val range = rangeFor(blob, segmentSize, offsetDelta, into.size.toLong())
+        if (range.isEmpty()) return 0
+        val want = (range.last - range.first + 1).toInt()
+        val f = File(cacheDir(ctx), blob.segment)
+        if (f.isFile && f.length() > range.last) {
+            return runCatching {
+                RandomAccessFile(f, "r").use { raf ->
+                    raf.seek(range.first)
+                    raf.readFully(into, 0, want)
+                    want
+                }
+            }.getOrDefault(0)
+        }
+        val bytes = httpRange(blob.segment, range.first, want.toLong()) ?: return 0
+        System.arraycopy(bytes, 0, into, 0, bytes.size)
+        return bytes.size
+    }
+
+    private fun mutableChunk(size: Int): ByteArray = ByteArray(size.coerceIn(1, 4 * 1024 * 1024))
 
     private fun httpRange(segment: String, offset: Long, length: Long): ByteArray? {
         val url = URL(baseUrl() + segment)

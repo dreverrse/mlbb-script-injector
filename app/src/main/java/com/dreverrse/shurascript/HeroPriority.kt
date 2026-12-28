@@ -1,6 +1,7 @@
 package com.dreverrse.shurascript
 
-import org.json.JSONObject
+import android.content.Context
+import java.io.File
 
 /**
  * Priority order and quality ranking. The filtered library offers one best pick per hero;
@@ -77,34 +78,30 @@ object HeroPriority {
     }
 }
 
-/** Optional network-backed library listing. Downloaded only when the build is online. */
+/**
+ * Catalog refresh: a fetched index is written to disk and preferred over the bundled one on the
+ * next launch, which lets the script list grow without shipping a new APK.
+ */
 object LibraryCatalog {
     private const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
 
-    fun load(ctx: android.content.Context): BuiltinIndex = runCatching {
-        val f = java.io.File(ctx.filesDir, "catalog.json")
+    private fun file(ctx: Context) = File(ctx.filesDir, "catalog.json")
+
+    fun load(ctx: Context): BuiltinIndex = runCatching {
+        val f = file(ctx)
         if (!f.exists()) return@runCatching BuiltinIndex(emptyList())
-        val fresh = System.currentTimeMillis() - f.lastModified() < MAX_AGE_MS
-        require(fresh) { "catalog kedaluwarsa" }
+        require(System.currentTimeMillis() - f.lastModified() < MAX_AGE_MS) { "katalog kedaluwarsa" }
         BuiltinIndex.parse(f.readText())
     }.getOrDefault(BuiltinIndex(emptyList()))
 
-    fun store(ctx: android.content.Context, body: String): Boolean = runCatching {
-        val parsed = BuiltinIndex.parse(body)
-        require(parsed.entries.isNotEmpty()) { "katalog kosong" }
-        java.io.File(ctx.filesDir, "catalog.json").writeText(body)
+    fun store(ctx: Context, body: String): Boolean = runCatching {
+        require(BuiltinIndex.parse(body).entries.isNotEmpty()) { "katalog kosong" }
+        file(ctx).writeText(body)
         true
     }.getOrDefault(false)
+
+    fun clear(ctx: Context) {
+        file(ctx).delete()
+    }
 }
 
-/** One entry as the index file carries it (segment offset for the on-demand library). */
-internal fun BuiltinEntry.toJson(): JSONObject = JSONObject()
-    .put("id", id)
-    .put("name", name)
-    .put("hero", hero)
-    .put("files", fileCount)
-    .put("size", sizeBytes)
-    .put("segment", segment)
-    .put("offset", offset)
-    .put("length", length)
-    .put("sha256", sha256)
