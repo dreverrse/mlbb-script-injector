@@ -12,6 +12,9 @@
 -keep class com.dreverrse.shurascript.HeroReplaceSlot { *; }
 -keep class com.dreverrse.shurascript.SkinScript { *; }
 -keep class com.dreverrse.shurascript.SkinSlots { *; }
+# The safety layer's public API (scan/banRisk/advice + Report/Risk/Finding) is consumed by the UI.
+-keep class com.dreverrse.shurascript.ScriptSafety { *; }
+-keep class com.dreverrse.shurascript.ScriptSafety$* { *; }
 
 # org.json is part of the platform; nothing to keep, but kotlinx metadata warnings stay quiet.
 -dontwarn org.json.**
