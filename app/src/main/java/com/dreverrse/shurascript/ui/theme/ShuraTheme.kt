@@ -6,9 +6,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.dreverrse.shurascript.R
 
 /**
  * Colorful, vibrant dark-glass visual system for Shura Script.
@@ -52,6 +54,32 @@ object ShuraColors {
     val DangerBg = Color(0xFF3C1826)
 }
 
+/**
+ * Three-voice typography pairing so headings, body text, and gaming tags feel distinct and vivid:
+ * - Oxanium: sharp futuristic gaming display font for brand, hero names, and category titles
+ * - Plus Jakarta Sans: crisp geometric sans for skin names, actions, and readable body copy
+ * - Chakra Petch: technical esports font for role chips, metrics, and badges
+ */
+object ShuraFonts {
+    val Display = FontFamily(
+        Font(R.font.oxanium_semibold, FontWeight.SemiBold),
+        Font(R.font.oxanium_bold, FontWeight.Bold),
+        Font(R.font.oxanium_extrabold, FontWeight.ExtraBold),
+    )
+
+    val Body = FontFamily(
+        Font(R.font.jakarta_regular, FontWeight.Normal),
+        Font(R.font.jakarta_medium, FontWeight.Medium),
+        Font(R.font.jakarta_semibold, FontWeight.SemiBold),
+        Font(R.font.jakarta_bold, FontWeight.Bold),
+    )
+
+    val Tag = FontFamily(
+        Font(R.font.chakra_semibold, FontWeight.SemiBold),
+        Font(R.font.chakra_bold, FontWeight.Bold),
+    )
+}
+
 private val ShuraColorScheme = darkColorScheme(
     primary = ShuraColors.BrandPinkGlow,
     onPrimary = Color.White,
@@ -77,66 +105,70 @@ private val ShuraColorScheme = darkColorScheme(
 
 private val ShuraTypography = Typography(
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Display,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 25.sp,
+        lineHeight = 31.sp,
+        letterSpacing = 0.2.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Display,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.2).sp,
+        fontSize = 21.sp,
+        lineHeight = 27.sp,
+        letterSpacing = 0.3.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Display,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
+        letterSpacing = 0.2.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Body,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
+        fontFamily = ShuraFonts.Body,
+        fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 19.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontFamily = ShuraFonts.Body,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 17.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Body,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
+        letterSpacing = 0.15.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ShuraFonts.Tag,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 15.sp,
+        letterSpacing = 0.35.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = ShuraFonts.Tag,
+        fontWeight = FontWeight.Bold,
         fontSize = 10.sp,
         lineHeight = 14.sp,
+        letterSpacing = 0.4.sp,
     ),
 )
 

@@ -141,7 +141,7 @@ private data class HeroSheetTarget(
 )
 
 private fun scriptTitle(s: SkinScript): String =
-    if (s.hero.isBlank()) s.name else "${MlbbCatalogMeta.displayHeroName(s.hero)} · ${s.name}"
+    if (s.hero.isBlank()) s.name else "${MlbbCatalogMeta.displayHeroName(s.hero)} · ${MlbbCatalogMeta.displaySkinName(s)}"
 
 private fun resolveFileName(ctx: Context, uri: Uri): String? = runCatching {
     ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
@@ -165,6 +165,7 @@ fun ShuraAppScreen() {
     var activeSlots by remember { mutableStateOf<Map<String, Pair<String, String>>>(emptyMap()) }
     var storageUsed by remember { mutableLongStateOf(0L) }
     var apkSize by remember { mutableLongStateOf(0L) }
+    var mlbbAssetsReady by remember { mutableStateOf<Boolean?>(null) }
     var loaded by remember { mutableStateOf(false) }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -224,6 +225,14 @@ fun ShuraAppScreen() {
     LaunchedEffect(Unit) {
         api.refreshShizuku()
         refreshData()
+    }
+
+    LaunchedEffect(shizuku.bound) {
+        mlbbAssetsReady = if (shizuku.bound) {
+            withContext(Dispatchers.IO) { api.assetsReady() }
+        } else {
+            null
+        }
     }
 
     fun runTask(label: String, block: () -> Boolean) {
@@ -305,7 +314,7 @@ fun ShuraAppScreen() {
     val customScripts = remember(catalog) { catalog.filter { !it.builtin } }
 
     fun openScript(script: SkinScript) {
-        val key = script.hero.trim().lowercase()
+        val key = MlbbCatalogMeta.canonicalHeroKey(script.hero)
         if (key.isNotEmpty() && wardrobeByKey.containsKey(key)) {
             sheetTarget = HeroSheetTarget(heroKey = key, initialScriptId = script.id)
         } else {
@@ -368,6 +377,8 @@ fun ShuraAppScreen() {
                                 loaded = loaded,
                                 query = searchQuery,
                                 onQueryChange = { searchQuery = it },
+                                selectedRole = selectedRole,
+                                onRoleChange = { selectedRole = it },
                                 selectedHero = selectedHeroFilter,
                                 onHeroChange = { selectedHeroFilter = it },
                                 tierFilter = tierFilter,
@@ -401,6 +412,7 @@ fun ShuraAppScreen() {
                             AppTab.SETTINGS -> SettingsTab(
                                 shizuku = shizuku,
                                 api = api,
+                                assetsReady = mlbbAssetsReady,
                                 storageUsed = storageUsed,
                                 apkSize = apkSize,
                                 installedCount = installedScripts.size,
@@ -457,8 +469,8 @@ fun ShuraAppScreen() {
                     busy = busy,
                     onDismiss = { sheetTarget = null },
                     onConfirmReplace = { slot, skin ->
-                        runTask("Pasang ${fresh.displayName} · ${skin.name}") {
-                            SkinWardrobeStore.replaceSkin(api, slot.id, skin, ::pushLog)
+                        runTask("Pasang ${fresh.displayName} · ${MlbbCatalogMeta.displaySkinName(skin)}") {
+                            SkinWardrobeStore.replaceSkin(api, fresh, slot.id, skin, ::pushLog)
                         }
                     },
                     onConfirmRestoreHero = {
@@ -641,9 +653,19 @@ private fun HeroListTab(
             val matchQuery = query.isBlank() ||
                 w.displayName.contains(query, ignoreCase = true) ||
                 w.rawHero.contains(query, ignoreCase = true) ||
-                w.scripts.any { it.name.contains(query, ignoreCase = true) }
+                w.role.label.contains(query, ignoreCase = true) ||
+                w.scripts.any {
+                    it.name.contains(query, ignoreCase = true) ||
+                        MlbbCatalogMeta.displaySkinName(it).contains(query, ignoreCase = true)
+                }
             val matchRole = selectedRole == null || w.role == selectedRole
             matchQuery && matchRole
+        }
+    }
+    val groupedByRole = remember(filtered) {
+        MlbbRole.entries.mapNotNull { role ->
+            val list = filtered.filter { it.role == role }
+            if (list.isEmpty()) null else role to list
         }
     }
     val rows = remember(filtered) { filtered.chunked(2) }
@@ -657,7 +679,7 @@ private fun HeroListTab(
             ShuraSearchBar(
                 query = query,
                 onQueryChange = onQueryChange,
-                placeholder = "Cari hero atau nama skin…",
+                placeholder = "Cari hero, role, atau nama skin…",
             )
         }
 
@@ -680,12 +702,6 @@ private fun HeroListTab(
             }
         }
 
-        item(key = "hero_grid_title") {
-            ShuraSectionTitle(
-                title = selectedRole?.let { "Hero ${it.label}" } ?: "Daftar Hero",
-            )
-        }
-
         if (!loaded) {
             item(key = "hero_loading") {
                 EmptyStateCard(
@@ -697,10 +713,56 @@ private fun HeroListTab(
             item(key = "hero_empty") {
                 EmptyStateCard(
                     title = "Hero tidak ditemukan",
-                    subtitle = "Coba kata pencarian lain atau ubah filter role.",
+                    subtitle = "Coba kata pencarian lain atau ubah kategori role.",
                 )
             }
+        } else if (selectedRole == null && query.isBlank()) {
+            // Grouped by MLBB Role Categories (Assassin, Fighter, Mage, Marksman, Tank, Support)
+            groupedByRole.forEach { (role, list) ->
+                item(key = "role_hdr_${role.name}") {
+                    RoleCategoryHeader(
+                        role = role,
+                        heroCount = list.size,
+                        showViewAll = list.size > 4,
+                        onViewAll = { onRoleChange(role) },
+                    )
+                }
+                val previewRows = list.take(4).chunked(2)
+                items(previewRows, key = { pair -> "role_${role.name}_" + pair.joinToString("_") { it.heroKey } }) { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        HeroGridCard(
+                            wardrobe = pair[0],
+                            onClick = { onOpenWardrobe(pair[0]) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (pair.size > 1) {
+                            HeroGridCard(
+                                wardrobe = pair[1],
+                                onClick = { onOpenWardrobe(pair[1]) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
         } else {
+            item(key = "hero_grid_title") {
+                if (selectedRole != null) {
+                    RoleCategoryHeader(
+                        role = selectedRole,
+                        heroCount = filtered.size,
+                        showViewAll = false,
+                        onViewAll = {},
+                    )
+                } else {
+                    ShuraSectionTitle(title = "Hasil Pencarian", trailing = "${filtered.size} hero")
+                }
+            }
             items(rows, key = { pair -> pair.joinToString("_") { it.heroKey } }) { pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -727,12 +789,65 @@ private fun HeroListTab(
 }
 
 @Composable
+private fun RoleCategoryHeader(
+    role: MlbbRole,
+    heroCount: Int,
+    showViewAll: Boolean,
+    onViewAll: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(role.surfaceTint)
+                .border(1.dp, role.primary.copy(alpha = 0.6f), RoundedCornerShape(9.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            MlbbRoleIcon(role = role, size = 16.dp, tint = role.glow)
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = role.label,
+            style = MaterialTheme.typography.titleMedium,
+            color = ShuraColors.TextPrimary,
+        )
+        Spacer(Modifier.width(8.dp))
+        ShuraBadge(
+            text = "$heroCount",
+            backgroundColor = role.surfaceTint,
+            contentColor = role.glow,
+        )
+        Spacer(Modifier.weight(1f))
+        if (showViewAll) {
+            TextButton(
+                onClick = onViewAll,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = "Lihat semua",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = role.glow,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun AllSkinsTab(
     catalog: List<SkinScript>,
     heroes: List<Pair<String, Int>>,
     loaded: Boolean,
     query: String,
     onQueryChange: (String) -> Unit,
+    selectedRole: MlbbRole?,
+    onRoleChange: (MlbbRole?) -> Unit,
     selectedHero: String,
     onHeroChange: (String) -> Unit,
     tierFilter: SkinTierFilter,
@@ -741,20 +856,35 @@ private fun AllSkinsTab(
     onSelectScript: (SkinScript) -> Unit,
     onRestoreScript: (SkinScript) -> Unit,
 ) {
-    val filtered = remember(catalog, query, selectedHero, tierFilter) {
+    val dedupHeroes = remember(heroes, selectedRole) {
+        val seen = LinkedHashSet<String>()
+        heroes.mapNotNull { (hero, _) ->
+            val key = MlbbCatalogMeta.canonicalHeroKey(hero)
+            val role = MlbbCatalogMeta.roleFor(hero)
+            if (selectedRole != null && role != selectedRole) return@mapNotNull null
+            if (!seen.add(key)) return@mapNotNull null
+            key to MlbbCatalogMeta.displayHeroName(hero)
+        }
+    }
+
+    val filtered = remember(catalog, query, selectedRole, selectedHero, tierFilter) {
         catalog.filter { s ->
-            val matchHero = selectedHero.isBlank() || s.hero.equals(selectedHero, ignoreCase = true)
+            val role = MlbbCatalogMeta.roleFor(s.hero, s.id)
+            val matchRole = selectedRole == null || role == selectedRole
+            val matchHero = selectedHero.isBlank() ||
+                MlbbCatalogMeta.canonicalHeroKey(s.hero) == selectedHero
             val matchQuery = query.isBlank() ||
                 s.hero.contains(query, ignoreCase = true) ||
                 MlbbCatalogMeta.displayHeroName(s.hero).contains(query, ignoreCase = true) ||
-                s.name.contains(query, ignoreCase = true)
+                s.name.contains(query, ignoreCase = true) ||
+                MlbbCatalogMeta.displaySkinName(s).contains(query, ignoreCase = true)
             val matchTier = when (tierFilter) {
                 SkinTierFilter.ALL -> true
                 SkinTierFilter.LEGEND -> MlbbCatalogMeta.tierFor(s) == SkinTier.LEGEND
                 SkinTierFilter.EPIC -> MlbbCatalogMeta.tierFor(s) == SkinTier.EPIC
                 SkinTierFilter.ACTIVE -> s.installed
             }
-            matchHero && matchQuery && matchTier
+            matchRole && matchHero && matchQuery && matchTier
         }
     }
 
@@ -767,7 +897,17 @@ private fun AllSkinsTab(
             ShuraSearchBar(
                 query = query,
                 onQueryChange = onQueryChange,
-                placeholder = "Cari skin…",
+                placeholder = "Cari skin atau hero…",
+            )
+        }
+
+        item(key = "skin_roles") {
+            MlbbRoleFilterStrip(
+                selectedRole = selectedRole,
+                onSelect = {
+                    onRoleChange(it)
+                    onHeroChange("")
+                },
             )
         }
 
@@ -814,7 +954,7 @@ private fun AllSkinsTab(
             }
         }
 
-        if (heroes.isNotEmpty()) {
+        if (dedupHeroes.isNotEmpty()) {
             item(key = "skin_hero_ribbon") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item(key = "hero_chip_all") {
@@ -825,14 +965,14 @@ private fun AllSkinsTab(
                             onClick = { onHeroChange("") },
                         )
                     }
-                    items(heroes, key = { it.first }) { (hero, _) ->
-                        val role = MlbbCatalogMeta.roleFor(hero)
+                    items(dedupHeroes, key = { it.first }) { (key, display) ->
+                        val role = MlbbCatalogMeta.roleFor(key)
                         HeroQuickChip(
-                            label = MlbbCatalogMeta.displayHeroName(hero),
+                            label = display,
                             role = role,
-                            selected = selectedHero.equals(hero, ignoreCase = true),
+                            selected = selectedHero == key,
                             onClick = {
-                                onHeroChange(if (selectedHero.equals(hero, ignoreCase = true)) "" else hero)
+                                onHeroChange(if (selectedHero == key) "" else key)
                             },
                         )
                     }
@@ -1087,7 +1227,7 @@ private fun ActiveHeroCard(
                         color = ShuraColors.TextPrimary,
                     )
                     Text(
-                        text = "$slotLabel → ${active.name}",
+                        text = "$slotLabel → ${MlbbCatalogMeta.displaySkinName(active)}",
                         style = MaterialTheme.typography.labelLarge,
                         color = ShuraColors.Success,
                     )
@@ -1124,6 +1264,7 @@ private fun ActiveHeroCard(
 private fun SettingsTab(
     shizuku: ShizukuBridge.State,
     api: ShuraApi,
+    assetsReady: Boolean?,
     storageUsed: Long,
     apkSize: Long,
     installedCount: Int,
@@ -1149,6 +1290,7 @@ private fun SettingsTab(
                 state = shizuku,
                 api = api,
                 onLog = onLog,
+                assetsReady = assetsReady,
                 compact = false,
             )
         }

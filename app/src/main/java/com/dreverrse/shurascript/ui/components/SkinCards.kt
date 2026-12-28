@@ -176,7 +176,7 @@ private fun SpotlightSkinBanner(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = script.name,
+                        text = MlbbCatalogMeta.displaySkinName(script),
                         style = MaterialTheme.typography.titleSmall,
                         color = role.glow,
                         maxLines = 1,
@@ -446,7 +446,7 @@ fun SkinItemCard(
                     }
                 }
                 Text(
-                    text = script.name,
+                    text = MlbbCatalogMeta.displaySkinName(script),
                     style = MaterialTheme.typography.titleSmall,
                     color = role.glow,
                     maxLines = 1,
@@ -585,7 +585,7 @@ fun CustomScriptDetailSheet(
                         color = ShuraColors.TextPrimary,
                     )
                     Text(
-                        text = script.name,
+                        text = MlbbCatalogMeta.displaySkinName(script),
                         style = MaterialTheme.typography.titleMedium,
                         color = role.glow,
                     )
@@ -679,7 +679,8 @@ fun SafetyVerdictRow(
     report: ScriptSafety.Report,
     modifier: Modifier = Modifier,
 ) {
-    val (accent, bg) = when (report.risk) {
+    val effective = SkinWardrobeStore.effectiveRisk(report)
+    val (accent, bg) = when (effective) {
         ScriptSafety.Risk.LOW -> ShuraColors.Success to ShuraColors.SuccessBg
         ScriptSafety.Risk.MEDIUM -> ShuraColors.Warning to ShuraColors.WarningBg
         ScriptSafety.Risk.HIGH -> ShuraColors.Danger to ShuraColors.DangerBg

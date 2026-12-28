@@ -172,9 +172,9 @@ fun HeroGridCard(
                 val active = wardrobe.activeScript
                 Text(
                     text = if (active != null) {
-                        "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${active.name}"
+                        "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
                     } else {
-                        wardrobe.showcaseScript.name
+                        MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (active != null) ShuraColors.Success else role.glow,
@@ -315,7 +315,7 @@ fun HeroReplaceSheet(
                             )
                             if (wardrobe.hasInstalled) {
                                 ShuraBadge(
-                                    text = "Aktif: ${wardrobe.activeScript?.name}",
+                                    text = "Aktif: ${wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: ""}",
                                     backgroundColor = ShuraColors.SuccessBg.copy(alpha = 0.94f),
                                     contentColor = ShuraColors.Success,
                                     leadingIcon = { CheckIcon(ShuraColors.Success, size = 11.dp) },
@@ -329,9 +329,9 @@ fun HeroReplaceSheet(
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = ShuraColors.TextPrimary,
                             )
-                            val fromLabel = wardrobe.activeScript?.name
+                            val fromLabel = wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) }
                                 ?: (selectedSlot?.label ?: "Basic")
-                            val toLabel = selectedScript?.name ?: "Skin Asli"
+                            val toLabel = selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = Color(0xCC11172B),
@@ -455,7 +455,7 @@ fun HeroReplaceSheet(
 
                 if (isSwap) {
                     Text(
-                        text = "${activeOnHero?.name} akan otomatis dikembalikan dulu sebelum memasang ${selectedScript?.name}.",
+                        text = "${activeOnHero?.let { MlbbCatalogMeta.displaySkinName(it) }} akan otomatis dikembalikan dulu sebelum memasang ${selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) }}.",
                         style = MaterialTheme.typography.labelSmall,
                         color = ShuraColors.Success,
                     )
@@ -483,11 +483,12 @@ fun HeroReplaceSheet(
                     )
                 } else {
                     val slotToUse = selectedSlot?.takeIf { it.supported }
+                    val selectedDisplay = MlbbCatalogMeta.displaySkinName(selectedScript)
                     val ctaLabel = when {
                         isBlocked -> "Skin Diblokir (Tidak Aman)"
-                        selectedScript.installed -> "Pasang Ulang ${selectedScript.name}"
-                        activeOnHero != null -> "Ganti ke ${selectedScript.name}"
-                        else -> "Pasang ${wardrobe.displayName} · ${selectedScript.name}"
+                        selectedScript.installed -> "Pasang Ulang $selectedDisplay"
+                        activeOnHero != null -> "Ganti ke $selectedDisplay"
+                        else -> "Pasang ${wardrobe.displayName} · $selectedDisplay"
                     }
                     ShuraPrimaryButton(
                         text = ctaLabel,
@@ -637,7 +638,7 @@ private fun HeroSkinRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = script.name,
+                        text = MlbbCatalogMeta.displaySkinName(script),
                         style = MaterialTheme.typography.titleSmall,
                         color = ShuraColors.TextPrimary,
                         maxLines = 1,

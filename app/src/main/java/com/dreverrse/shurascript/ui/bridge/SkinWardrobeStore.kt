@@ -10,6 +10,7 @@ import com.dreverrse.shurascript.ui.theme.SkinTier
 
 /**
  * Clean per-hero wardrobe model organized by MLBB role and active replacement state.
+ * Merges duplicate catalog spellings (e.g. Hayabusa + Hayabusha) into one canonical hero.
  */
 data class HeroWardrobe(
     val heroKey: String,
@@ -40,29 +41,38 @@ object SkinWardrobeStore {
     ): List<HeroWardrobe> {
         val rankMap = HashMap<String, Int>(heroOrder.size)
         heroOrder.forEachIndexed { index, (heroName, _) ->
-            rankMap[heroName.trim().lowercase()] = index
+            val key = MlbbCatalogMeta.canonicalHeroKey(heroName)
+            rankMap.putIfAbsent(key, index)
         }
-        val shelfByHero = shelf
-            .filter { it.hero.isNotBlank() }
-            .associateBy { it.hero.trim().lowercase() }
+        val shelfByHero = LinkedHashMap<String, SkinScript>()
+        for (s in shelf) {
+            if (s.hero.isBlank()) continue
+            val key = MlbbCatalogMeta.canonicalHeroKey(s.hero)
+            shelfByHero.putIfAbsent(key, s)
+        }
 
         val grouped = LinkedHashMap<String, MutableList<SkinScript>>()
         for (script in catalog) {
             if (script.hero.isBlank()) continue
-            val key = script.hero.trim().lowercase()
+            val key = MlbbCatalogMeta.canonicalHeroKey(script.hero)
             grouped.getOrPut(key) { mutableListOf() }.add(script)
         }
 
         return grouped.entries.map { (key, list) ->
-            val rawHero = list.first().hero.trim()
-            val display = MlbbCatalogMeta.displayHeroName(rawHero)
+            // Prefer canonical spelling if present (e.g., "Hayabusa" over "Hayabusha")
+            val primaryRaw = list.firstOrNull { it.hero.trim().lowercase() == key }?.hero?.trim()
+                ?: list.first().hero.trim()
+            val display = MlbbCatalogMeta.displayHeroName(primaryRaw)
             val sortedSkins = list.sortedWith(
                 compareByDescending<SkinScript> { it.installed }
                     .thenByDescending { MlbbCatalogMeta.tierFor(it).rank }
-                    .thenBy { it.name.lowercase() },
+                    .thenBy { MlbbCatalogMeta.displaySkinName(it).lowercase() },
             )
             val installed = sortedSkins.filter { it.installed }
-            val activePair = activeSlots[key]
+            val activePair = list
+                .map { it.hero.trim().lowercase() }
+                .distinct()
+                .firstNotNullOfOrNull { activeSlots[it] }
             val showcase = installed.firstOrNull()
                 ?: shelfByHero[key]
                 ?: sortedSkins.first()
@@ -73,9 +83,9 @@ object SkinWardrobeStore {
 
             HeroWardrobe(
                 heroKey = key,
-                rawHero = rawHero,
+                rawHero = primaryRaw,
                 displayName = display,
-                role = MlbbCatalogMeta.roleFor(rawHero, showcase.id),
+                role = MlbbCatalogMeta.roleFor(primaryRaw, showcase.id),
                 scripts = sortedSkins,
                 installedScripts = installed,
                 activeSlotId = activePair?.first,
@@ -95,19 +105,45 @@ object SkinWardrobeStore {
 
     fun replaceSkin(
         api: ShuraApi,
+        wardrobe: HeroWardrobe,
         slotId: String,
         target: SkinScript,
         onLog: (String) -> Unit,
-    ): Boolean = api.replace(slotId, target, onLog)
+    ): Boolean {
+        // Restore any installed skin on merged spellings (e.g. Hayabusha vs Hayabusa) first
+        val otherAliasInstalled = wardrobe.installedScripts.filter {
+            it.id != target.id && !it.hero.equals(target.hero, ignoreCase = true)
+        }
+        for (old in otherAliasInstalled) {
+            if (!api.restore(old, onLog)) return false
+        }
+        return api.replace(slotId, target, onLog)
+    }
 
     fun restoreHero(
         api: ShuraApi,
         wardrobe: HeroWardrobe,
         onLog: (String) -> Unit,
-    ): Boolean = api.restoreHero(wardrobe.rawHero, onLog)
+    ): Boolean {
+        val rawHeroes = wardrobe.installedScripts
+            .map { it.hero.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .ifEmpty { listOf(wardrobe.rawHero) }
+        var ok = true
+        for (h in rawHeroes) {
+            ok = api.restoreHero(h, onLog) && ok
+        }
+        return ok
+    }
 
     fun safetyFor(api: ShuraApi, script: SkinScript): ScriptSafety.Report =
         api.safetyReport(script)
+
+    fun effectiveRisk(report: ScriptSafety.Report): ScriptSafety.Risk {
+        val br = ScriptSafety.banRisk(report)
+        return if (br.ordinal > report.risk.ordinal) br else report.risk
+    }
 
     fun slotDisplayLabel(slotId: String?): String = when (slotId?.lowercase()) {
         null, "", "basic", "default" -> "Basic"

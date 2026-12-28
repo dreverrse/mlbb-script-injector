@@ -102,15 +102,68 @@ enum class SkinTier(
 }
 
 object MlbbCatalogMeta {
+    /**
+     * Merges alternate spellings from the catalog (e.g. "Hayabusha" -> "hayabusa")
+     * so every hero appears once cleanly in the UI.
+     */
+    private val canonicalHeroAliases: Map<String, String> = mapOf(
+        "hayabusha" to "hayabusa",
+        "minssithar" to "minsitthar",
+        "lapu" to "lapu-lapu",
+        "luo" to "luo yi",
+        "popol" to "popol and kupa",
+        "change" to "chang'e",
+        "yss" to "yi sun-shin",
+        "yuzhong" to "yu zhong",
+    )
+
     private val heroDisplayNames: Map<String, String> = mapOf(
+        "chang'e" to "Chang'e",
         "change" to "Chang'e",
+        "hayabusa" to "Hayabusa",
         "hayabusha" to "Hayabusa",
+        "lapu-lapu" to "Lapu-Lapu",
         "lapu" to "Lapu-Lapu",
+        "luo yi" to "Luo Yi",
         "luo" to "Luo Yi",
+        "minsitthar" to "Minsitthar",
         "minssithar" to "Minsitthar",
+        "popol and kupa" to "Popol & Kupa",
         "popol" to "Popol & Kupa",
+        "yi sun-shin" to "Yi Sun-shin",
         "yss" to "Yi Sun-shin",
+        "yu zhong" to "Yu Zhong",
         "yuzhong" to "Yu Zhong",
+    )
+
+    /**
+     * Exact polished skin names for catalog entries with raw slug artifacts.
+     */
+    private val skinNameOverrides: Map<String, String> = mapOf(
+        "script-skin-luo-yi-epic" to "Epic",
+        "script-skin-lapu-lapu-collector" to "Collector",
+        "script-skin-popol-kupa-collector" to "Collector",
+        "script-skin-gloo-patrick-no-password-mediafire" to "Patrick",
+        "kumpulan-script-skin-badang" to "Paket Skin",
+        "script-skin-hayabusha-kakashi" to "Kakashi Hatake",
+        "script-skin-layla-unity2019" to "Unity",
+        "script-skin-joy-onic-ph-m6-world-championship" to "ONIC PH M6",
+        "script-skin-lancelot-bren-esport" to "Bren Esports",
+        "script-skin-dyrroth-v-e-n-o-m" to "V.E.N.O.M.",
+        "script-skin-dyrroth-gon-hxh" to "HxH Gon",
+        "script-skin-julian-hxh-kurapika" to "HxH Kurapika",
+        "script-skin-harith-killua-hunter-x-hunter" to "HxH Killua",
+        "script-skin-cecilion-hisoka" to "HxH Hisoka",
+        "script-skin-gusion-11-11" to "11.11",
+        "script-skin-hayabusa-shura" to "Shura (11.11)",
+        "script-skin-fanny-attack-on-titan-mikasa" to "AoT Mikasa",
+        "script-skin-martis-levi" to "AoT Levi",
+        "script-skin-aurora-kof-revamp" to "KOF Revamp",
+        "script-skin-alpha-legend-revenant-of-rose" to "Legend Revenant of Rose",
+        "script-skin-bane-epic-soul-defiler" to "Epic Soul Defiler",
+        "script-skin-ling-kungfu-panda-lord-shen" to "Kung Fu Panda",
+        "script-skin-akai-kungfu-panda" to "Kung Fu Panda",
+        "script-skin-selena-butterfly" to "Gothic Butterfly",
     )
 
     private val heroRoleMap: Map<String, MlbbRole> = mapOf(
@@ -223,6 +276,7 @@ object MlbbCatalogMeta {
         "moskov" to MlbbRole.MARKSMAN,
         "natan" to MlbbRole.MARKSMAN,
         "popol" to MlbbRole.MARKSMAN,
+        "popol and kupa" to MlbbRole.MARKSMAN,
         "wanwan" to MlbbRole.MARKSMAN,
 
         // Tank
@@ -277,18 +331,44 @@ object MlbbCatalogMeta {
         "bren", "onic", "mpl", "nexus", "ice talon", "butterfly", "lunar", "lifeguard",
     )
 
+    fun canonicalHeroKey(rawHero: String): String {
+        val clean = rawHero.trim().lowercase()
+        return canonicalHeroAliases[clean] ?: clean
+    }
+
     fun displayHeroName(rawHero: String): String {
         val clean = rawHero.trim()
         if (clean.isEmpty()) return "Custom"
-        return heroDisplayNames[clean.lowercase()] ?: clean
+        val key = canonicalHeroKey(clean)
+        return heroDisplayNames[key] ?: heroDisplayNames[clean.lowercase()] ?: clean
+    }
+
+    fun displaySkinName(script: SkinScript): String {
+        skinNameOverrides[script.id]?.let { return it }
+        return when (script.name.trim().lowercase()) {
+            "kof" -> "KOF"
+            "zodiak" -> "Zodiac"
+            "allstar", "all star" -> "ALLSTAR"
+            "mpl" -> "MPL"
+            "mpl hydromancer" -> "MPL Hydromancer"
+            "neobeast", "neo beast" -> "NeoBeast"
+            "stun" -> "S.T.U.N."
+            "venom", "v e n o m" -> "V.E.N.O.M."
+            "legends" -> "Legend"
+            else -> script.name.trim()
+        }
     }
 
     fun roleFor(hero: String, fallbackKey: String = ""): MlbbRole {
+        val key = canonicalHeroKey(hero)
+        if (key.isNotEmpty()) {
+            heroRoleMap[key]?.let { return it }
+        }
         val clean = hero.trim().lowercase()
         if (clean.isNotEmpty()) {
             heroRoleMap[clean]?.let { return it }
         }
-        val seed = (clean.ifEmpty { fallbackKey.lowercase() }).hashCode()
+        val seed = (key.ifEmpty { fallbackKey.lowercase() }).hashCode()
         val roles = MlbbRole.entries
         val idx = ((seed % roles.size) + roles.size) % roles.size
         return roles[idx]

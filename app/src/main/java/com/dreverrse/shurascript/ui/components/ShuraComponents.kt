@@ -367,6 +367,7 @@ fun ShizukuStatusBanner(
     state: ShizukuBridge.State,
     api: ShuraApi,
     onLog: (String) -> Unit,
+    assetsReady: Boolean? = null,
     compact: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -374,9 +375,16 @@ fun ShizukuStatusBanner(
     if (compact && state.bound) return
 
     val (title, subtitle, accent, containerBg) = when {
+        state.bound && assetsReady == false -> Quad(
+            "Shizuku terhubung · MLBB belum terdeteksi",
+            "Pastikan Mobile Legends sudah terpasang di perangkat ini",
+            ShuraColors.Warning,
+            ShuraColors.WarningBg,
+        )
         state.bound -> Quad(
             "Shizuku terhubung",
-            "Siap memasang dan mengembalikan skin MLBB",
+            if (assetsReady == true) "Folder MLBB terdeteksi · Siap pasang dan restore skin"
+            else "Siap memasang dan mengembalikan skin MLBB",
             ShuraColors.Success,
             ShuraColors.SuccessBg,
         )
