@@ -1,5 +1,7 @@
 package com.dreverrse.shurascript.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,13 +37,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -58,6 +63,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private val SkinFaceFocus = BiasAlignment(0f, -0.58f)
 
 /**
  * Horizontal featured hero-skin spotlight carousel modeled after the reference's
@@ -89,28 +96,30 @@ private fun SpotlightSkinBanner(
     script: SkinScript,
     onClick: () -> Unit,
 ) {
+    val ctx = LocalContext.current
     val role = MlbbCatalogMeta.roleFor(script.hero, script.id)
-    val tier = MlbbCatalogMeta.tierFor(script)
     val heroTitle = MlbbCatalogMeta.displayHeroName(script.hero)
-    val skinTitle = MlbbCatalogMeta.displaySkinName(script)
+    val dedicated = remember(script.id) { MlbbCatalogMeta.parseDedicatedReplace(script) }
+    val skinTitle = dedicated?.second ?: MlbbCatalogMeta.displaySkinName(script)
+    val officialTitle = remember(script.id) { HeroArtLoader.officialSkinName(ctx, script.id) }
     val artwork = rememberSkinArtwork(script.id, script.hero)
     val cardHaze = remember { HazeState() }
     val cardShape = RoundedCornerShape(30.dp)
 
     Box(
         modifier = Modifier
-            .width(304.dp)
-            .height(216.dp)
+            .width(308.dp)
+            .height(220.dp)
             .shadow(
-                elevation = 12.dp,
+                elevation = 14.dp,
                 shape = cardShape,
-                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.20f),
-                spotColor = ShuraColors.LavenderDeep.copy(alpha = 0.24f),
+                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.22f),
+                spotColor = ShuraColors.LavenderDeep.copy(alpha = 0.26f),
             )
             .clip(cardShape)
+            .border(1.dp, Color.White.copy(alpha = 0.55f), cardShape)
             .clickable(onClick = onClick),
     ) {
-        // Backdrop layer blurred by frosted pills via Haze
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -130,27 +139,27 @@ private fun SpotlightSkinBanner(
                     bitmap = artwork,
                     contentDescription = "$heroTitle $skinTitle",
                     contentScale = ContentScale.Crop,
+                    alignment = SkinFaceFocus,
+                    filterQuality = FilterQuality.High,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            // Soft lavender-tinted bottom scrim for crisp white typography
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                ShuraColors.LavenderLight.copy(alpha = 0.14f),
-                                Color(0x14171230),
-                                Color(0x8A1D1542),
-                                Color(0xD4140F30),
+                                ShuraColors.LavenderLight.copy(alpha = 0.12f),
+                                Color(0x10171230),
+                                Color(0x821B143D),
+                                Color(0xD6120D2A),
                             ),
                         ),
                     ),
             )
         }
 
-        // Foreground controls & real-time frosted glass pills
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -166,7 +175,6 @@ private fun SpotlightSkinBanner(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    // Crisp white circular role badge (mirrors the white circle badge in reference)
                     Box(
                         modifier = Modifier
                             .size(36.dp)
@@ -177,12 +185,11 @@ private fun SpotlightSkinBanner(
                         MlbbRoleIcon(role = role, size = 18.dp, tint = ShuraColors.PitchBlack)
                     }
 
-                    // Frosted blurred pill showing role + tier
                     ShuraFrostedPill(
                         hazeState = cardHaze,
-                        tintColor = Color(0x40FFFFFF),
+                        tintColor = Color(0x42FFFFFF),
                         fallbackColor = Color(0x99282052),
-                        borderColor = Color(0x70FFFFFF),
+                        borderColor = Color(0x75FFFFFF),
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -193,18 +200,19 @@ private fun SpotlightSkinBanner(
                                 color = Color.White,
                                 maxLines = 1,
                             )
-                            Text(
-                                text = tier.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 9.sp,
-                                color = Color.White.copy(alpha = 0.85f),
-                                maxLines = 1,
-                            )
+                            if (script.sizeBytes > 0) {
+                                Text(
+                                    text = formatBytes(script.sizeBytes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 9.sp,
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
 
-                // Top-right frosted circular indicator
                 ShuraFrostedPill(
                     hazeState = cardHaze,
                     modifier = Modifier.size(36.dp),
@@ -234,7 +242,6 @@ private fun SpotlightSkinBanner(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    // Bottom-left frosted glass pill (mirrors "Current Price / 8.40 ETH" pill)
                     ShuraFrostedPill(
                         hazeState = cardHaze,
                         tintColor = Color(0x48FFFFFF),
@@ -246,11 +253,16 @@ private fun SpotlightSkinBanner(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                         ) {
                             Text(
-                                text = if (script.installed) "Skin Aktif" else "Skin Pilihan",
+                                text = when {
+                                    script.installed -> "Skin Aktif"
+                                    officialTitle.isNotBlank() -> officialTitle
+                                    else -> "Skin Pilihan"
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 9.sp,
-                                color = Color.White.copy(alpha = 0.82f),
+                                color = Color.White.copy(alpha = 0.84f),
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = skinTitle,
@@ -264,7 +276,6 @@ private fun SpotlightSkinBanner(
 
                     Spacer(Modifier.width(10.dp))
 
-                    // Iconic crisp white circular arrow CTA button (matches bottom-right "→")
                     Box(
                         modifier = Modifier
                             .size(46.dp)
@@ -282,8 +293,8 @@ private fun SpotlightSkinBanner(
 }
 
 /**
- * Minimalist pill role filter strip matching the reference:
- * Active = Pitch Black pill with white icon & text; Inactive = Soft Light Grey pill.
+ * Clean MLBB 5-role pill filter strip (the only tag filter — no tier or hero clutter):
+ * Active = Pitch Black pill with white role icon & text; Inactive = Soft Light Grey pill.
  */
 @Composable
 fun MlbbRoleFilterStrip(
@@ -319,7 +330,7 @@ fun MlbbRoleFilterStrip(
                     MlbbRoleIcon(
                         role = role,
                         size = 15.dp,
-                        tint = if (active) Color.White else ShuraColors.PitchBlack.copy(alpha = 0.78f),
+                        tint = if (active) Color.White else ShuraColors.PitchBlack.copy(alpha = 0.80f),
                     )
                 },
             )
@@ -334,8 +345,16 @@ private fun RoleChipItem(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
-    val bg = if (selected) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated
-    val textColor = if (selected) Color.White else ShuraColors.TextSecondary
+    val bg by animateColorAsState(
+        targetValue = if (selected) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated,
+        animationSpec = tween(180),
+        label = "role_chip_bg",
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (selected) Color.White else ShuraColors.TextSecondary,
+        animationSpec = tween(180),
+        label = "role_chip_fg",
+    )
     Row(
         modifier = Modifier
             .clip(CircleShape)
@@ -356,7 +375,7 @@ private fun RoleChipItem(
 }
 
 /**
- * Clean MLBB Hero/Skin portrait thumbnail with crisp light-mode framing & role badge.
+ * Clean face-centered MLBB Hero/Skin portrait thumbnail with role badge.
  */
 @Composable
 fun HeroPortraitFrame(
@@ -364,11 +383,11 @@ fun HeroPortraitFrame(
     role: MlbbRole,
     installed: Boolean,
     artwork: ImageBitmap? = null,
-    size: Dp = 62.dp,
+    size: Dp = 64.dp,
     modifier: Modifier = Modifier,
 ) {
     val initial = hero.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "S"
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(17.dp)
     Box(modifier = modifier.size(size)) {
         Box(
             modifier = Modifier
@@ -388,6 +407,8 @@ fun HeroPortraitFrame(
                     bitmap = artwork,
                     contentDescription = hero,
                     contentScale = ContentScale.Crop,
+                    alignment = SkinFaceFocus,
+                    filterQuality = FilterQuality.High,
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
@@ -441,6 +462,8 @@ fun SkinItemCard(
 ) {
     val role = MlbbCatalogMeta.roleFor(script.hero, script.id)
     val heroTitle = MlbbCatalogMeta.displayHeroName(script.hero)
+    val dedicated = remember(script.id) { MlbbCatalogMeta.parseDedicatedReplace(script) }
+    val skinDisplay = dedicated?.second ?: MlbbCatalogMeta.displaySkinName(script)
     val artwork = rememberSkinArtwork(script.id, script.hero)
 
     ShuraGlassCard(
@@ -461,7 +484,7 @@ fun SkinItemCard(
                 role = role,
                 installed = script.installed,
                 artwork = artwork,
-                size = 62.dp,
+                size = 64.dp,
             )
             Spacer(Modifier.width(12.dp))
             Column(
@@ -489,7 +512,7 @@ fun SkinItemCard(
                     }
                 }
                 Text(
-                    text = MlbbCatalogMeta.displaySkinName(script),
+                    text = skinDisplay,
                     style = MaterialTheme.typography.titleSmall,
                     color = ShuraColors.LavenderDeep,
                     maxLines = 1,
@@ -498,6 +521,7 @@ fun SkinItemCard(
                 Text(
                     text = buildString {
                         append(role.label)
+                        if (dedicated != null) append(" · dari ${dedicated.first}")
                         if (script.scriptType.isNotBlank() && script.scriptType != "skin") {
                             append(" · ${MlbbCatalogMeta.scriptTypeLabel(script.scriptType)}")
                         }
@@ -568,7 +592,7 @@ fun CustomScriptDetailSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val role = MlbbCatalogMeta.roleFor(script.hero, script.id)
     val titleHero = MlbbCatalogMeta.displayHeroName(script.hero)
-    val artwork = rememberSkinArtwork(script.id, script.hero)
+    val artwork = rememberSkinArtwork(script.id, script.hero, highRes = true)
     var safety by remember(script.id) { mutableStateOf<ScriptSafety.Report?>(null) }
 
     LaunchedEffect(script.id, script.ready) {
@@ -602,7 +626,7 @@ fun CustomScriptDetailSheet(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(176.dp)
+                    .height(182.dp)
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         Brush.linearGradient(
@@ -615,6 +639,8 @@ fun CustomScriptDetailSheet(
                         bitmap = artwork,
                         contentDescription = script.name,
                         contentScale = ContentScale.Crop,
+                        alignment = SkinFaceFocus,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier.fillMaxSize(),
                     )
                     Box(

@@ -1,13 +1,17 @@
 package com.dreverrse.shurascript.ui.screens
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -21,17 +25,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,9 +54,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,16 +71,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dreverrse.shurascript.BuildConfig
 import com.dreverrse.shurascript.ShizukuBridge
 import com.dreverrse.shurascript.Shura
 import com.dreverrse.shurascript.SkinScript
+import com.dreverrse.shurascript.ui.bridge.AppUpdater
 import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
 import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
 import com.dreverrse.shurascript.ui.components.CloseIcon
@@ -98,6 +113,7 @@ import com.dreverrse.shurascript.ui.components.ShuraOutlineButton
 import com.dreverrse.shurascript.ui.components.ShuraPrimaryButton
 import com.dreverrse.shurascript.ui.components.ShuraProgressBanner
 import com.dreverrse.shurascript.ui.components.ShuraSectionTitle
+import com.dreverrse.shurascript.ui.components.ShuraUpdateBanner
 import com.dreverrse.shurascript.ui.components.SkinItemCard
 import com.dreverrse.shurascript.ui.components.TrashIcon
 import com.dreverrse.shurascript.ui.components.ZipIcon
@@ -106,7 +122,6 @@ import com.dreverrse.shurascript.ui.theme.MlbbCatalogMeta
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
 import com.dreverrse.shurascript.ui.theme.ShuraTheme
-import com.dreverrse.shurascript.ui.theme.SkinTier
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -115,19 +130,13 @@ import dev.chrisbanes.haze.hazeChild
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 private enum class AppTab(val label: String) {
     HERO("Hero"),
     SKINS("Skin"),
     INSTALLED("Terpasang"),
     SETTINGS("Pengaturan"),
-}
-
-private enum class SkinTierFilter(val label: String) {
-    ALL("Semua"),
-    LEGEND("Legend"),
-    EPIC("Epic"),
-    ACTIVE("Aktif"),
 }
 
 private data class CatalogSnapshot(
@@ -156,6 +165,7 @@ private fun resolveFileName(ctx: Context, uri: Uri): String? = runCatching {
 @Composable
 fun ShuraAppScreen() {
     val ctx = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val api = remember { Shura.get(ctx) }
     val shizuku by ShizukuBridge.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -163,7 +173,20 @@ fun ShuraAppScreen() {
     val snackbarHostState = remember { SnackbarHostState() }
     val mainHazeState = remember { HazeState() }
 
+    // Responsive navigation bar insets across 3-button nav, gesture bar, and tablets
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val dockBottomMargin = if (navBarBottom >= 28.dp) 8.dp else 12.dp
+    val dockHorizontalPadding = when {
+        screenWidthDp < 360 -> 12.dp
+        screenWidthDp >= 600 -> 28.dp
+        else -> 16.dp
+    }
+    val listBottomPadding = navBarBottom + dockBottomMargin + 86.dp
+
     var activeTab by remember { mutableStateOf(AppTab.HERO) }
+    val tabHistory = remember { mutableStateListOf<AppTab>() }
+
     var shelf by remember { mutableStateOf(emptyList<SkinScript>()) }
     var catalog by remember { mutableStateOf(emptyList<SkinScript>()) }
     var heroes by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
@@ -171,22 +194,30 @@ fun ShuraAppScreen() {
     var storageUsed by remember { mutableLongStateOf(0L) }
     var apkSize by remember { mutableLongStateOf(0L) }
     var mlbbAssetsReady by remember { mutableStateOf<Boolean?>(null) }
-    var assetsRecheckTick by remember { mutableLongStateOf(0L) }
+    var shizukuChecking by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf<MlbbRole?>(null) }
-    var selectedHeroFilter by remember { mutableStateOf("") }
-    var tierFilter by remember { mutableStateOf(SkinTierFilter.ALL) }
 
     var busy by remember { mutableStateOf(false) }
     var liveStatus by remember { mutableStateOf("") }
     val logs = remember { mutableStateListOf<String>() }
 
+    // App update state
+    var availableUpdate by remember { mutableStateOf<AppUpdater.UpdateInfo?>(null) }
+    var dismissUpdateBanner by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var downloadingUpdate by remember { mutableStateOf(false) }
+    var updateProgress by remember { mutableFloatStateOf(0f) }
+    var pendingInstallApk by remember { mutableStateOf<File?>(null) }
+
     var sheetTarget by remember { mutableStateOf<HeroSheetTarget?>(null) }
     var customDetail by remember { mutableStateOf<SkinScript?>(null) }
     var confirmResetGame by remember { mutableStateOf(false) }
     var confirmClearCache by remember { mutableStateOf(false) }
+    var confirmExitApp by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<SkinScript?>(null) }
 
     fun pushLog(msg: String) {
@@ -204,6 +235,13 @@ fun ShuraAppScreen() {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(msg)
         }
+    }
+
+    fun navigateToTab(target: AppTab) {
+        if (target == activeTab) return
+        tabHistory.add(activeTab)
+        while (tabHistory.size > 20) tabHistory.removeAt(0)
+        activeTab = target
     }
 
     fun refreshData() {
@@ -228,12 +266,161 @@ fun ShuraAppScreen() {
         }
     }
 
+    fun performShizukuRecheck(showResultToast: Boolean) {
+        if (shizukuChecking) return
+        scope.launch {
+            shizukuChecking = true
+            api.refreshShizuku()
+            val finalState = withContext(Dispatchers.IO) { ShizukuBridge.await() }
+            val ready = if (finalState.bound) {
+                withContext(Dispatchers.IO) { api.assetsReady() }
+            } else {
+                null
+            }
+            mlbbAssetsReady = ready
+            shizukuChecking = false
+            if (showResultToast) {
+                val msg = when {
+                    finalState.bound && ready == true -> "Shizuku terhubung · Folder MLBB siap digunakan"
+                    finalState.bound && ready == false -> "Shizuku terhubung · Buka MLBB sekali agar folder game terbuat"
+                    finalState.available && !finalState.granted -> "Shizuku aktif · Ketuk Izinkan untuk memberi akses"
+                    finalState.granted -> "Menyambungkan layanan Shizuku… coba lagi sebentar"
+                    else -> "Shizuku belum aktif · Buka aplikasi Shizuku lalu mulai layanan"
+                }
+                pushLog(msg)
+                showToast(msg)
+            }
+        }
+    }
+
+    fun handleOpenShizuku() {
+        val opened = api.openShizukuManager()
+        if (opened) {
+            pushLog("Membuka aplikasi Shizuku…")
+            showToast("Membuka Shizuku — jalankan layanan lalu kembali ke sini")
+        } else {
+            pushLog("Aplikasi Shizuku belum terpasang — membuka halaman unduhan")
+            showToast("Shizuku belum terpasang · Membuka Play Store…")
+            AppUpdater.openShizukuStore(ctx)
+        }
+    }
+
+    fun handleRequestShizukuPermission() {
+        api.refreshShizuku()
+        api.requestShizuku()
+        pushLog("Meminta izin Shizuku…")
+        showToast("Meminta izin Shizuku…")
+    }
+
+    fun checkAppUpdate(manual: Boolean) {
+        if (checkingUpdate || downloadingUpdate) return
+        scope.launch {
+            checkingUpdate = true
+            val res = withContext(Dispatchers.IO) { AppUpdater.checkForUpdate() }
+            checkingUpdate = false
+            when (res) {
+                is AppUpdater.CheckResult.Available -> {
+                    availableUpdate = res.info
+                    dismissUpdateBanner = false
+                    if (manual) {
+                        showUpdateDialog = true
+                    } else {
+                        showToast("Pembaruan ${res.info.versionTag} tersedia")
+                    }
+                }
+                is AppUpdater.CheckResult.UpToDate -> {
+                    if (manual) showToast("Aplikasi sudah versi terbaru (v${res.currentVersion})")
+                }
+                is AppUpdater.CheckResult.Error -> {
+                    if (manual) showToast("Gagal cek update: ${res.message}")
+                }
+            }
+        }
+    }
+
+    fun startApkUpdate(info: AppUpdater.UpdateInfo) {
+        if (downloadingUpdate) return
+        scope.launch {
+            downloadingUpdate = true
+            updateProgress = 0f
+            showUpdateDialog = false
+            pushLog("Mengunduh pembaruan ${info.versionTag}…")
+            val result = withContext(Dispatchers.IO) {
+                AppUpdater.downloadApk(ctx, info) { p ->
+                    mainHandler.post { updateProgress = p }
+                }
+            }
+            downloadingUpdate = false
+            result
+                .onSuccess { apkFile ->
+                    pendingInstallApk = apkFile
+                    when (val outcome = AppUpdater.launchApkInstaller(ctx, apkFile)) {
+                        is AppUpdater.InstallOutcome.LaunchedInstaller -> {
+                            pushLog("Membuka installer untuk ${info.versionTag}")
+                            showToast("Silakan konfirmasi pemasangan pembaruan")
+                        }
+                        is AppUpdater.InstallOutcome.NeedsInstallPermission -> {
+                            pushLog("Perlu izin pasang aplikasi tidak dikenal")
+                            showToast("Aktifkan izin 'Pasang aplikasi' lalu kembali — pemasangan akan lanjut")
+                        }
+                        is AppUpdater.InstallOutcome.Failed -> {
+                            pushLog("Installer gagal: ${outcome.message} — membuka unduhan browser")
+                            showToast("Membuka tautan unduhan pembaruan di browser…")
+                            AppUpdater.openExternalUrl(ctx, info.downloadUrl)
+                        }
+                    }
+                }
+                .onFailure { err ->
+                    pushLog("Gagal unduh update: ${err.message}")
+                    showToast("Gagal unduh otomatis — membuka tautan browser…")
+                    AppUpdater.openExternalUrl(ctx, info.downloadUrl)
+                }
+        }
+    }
+
+    // Automatically re-check Shizuku, MLBB folder, and any pending APK update install when returning to the app
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                performShizukuRecheck(showResultToast = false)
+                pendingInstallApk?.let { apkFile ->
+                    if (apkFile.isFile) {
+                        val outcome = AppUpdater.launchApkInstaller(ctx, apkFile)
+                        if (outcome is AppUpdater.InstallOutcome.LaunchedInstaller) {
+                            pendingInstallApk = null
+                        }
+                    } else {
+                        pendingInstallApk = null
+                    }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Smart Back navigation: undo filters -> pop previous tab -> confirm exit (never abrupt exit!)
+    BackHandler(enabled = true) {
+        when {
+            showUpdateDialog -> showUpdateDialog = false
+            confirmExitApp -> confirmExitApp = false
+            searchQuery.isNotEmpty() -> searchQuery = ""
+            selectedRole != null -> selectedRole = null
+            tabHistory.isNotEmpty() -> {
+                activeTab = tabHistory.removeAt(tabHistory.lastIndex)
+            }
+            activeTab != AppTab.HERO -> activeTab = AppTab.HERO
+            else -> confirmExitApp = true
+        }
+    }
+
     LaunchedEffect(Unit) {
         api.refreshShizuku()
         refreshData()
+        checkAppUpdate(manual = false)
     }
 
-    LaunchedEffect(shizuku.bound, assetsRecheckTick) {
+    LaunchedEffect(shizuku.bound) {
         mlbbAssetsReady = if (shizuku.bound) {
             withContext(Dispatchers.IO) { api.assetsReady() }
         } else {
@@ -330,7 +517,7 @@ fun ShuraAppScreen() {
 
     ShuraTheme {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Haze source layer: background + scrolling content blurred in real time behind bottom navigation
+            // Haze source layer: background + scrolling content blurred behind the responsive bottom dock
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -346,14 +533,34 @@ fun ShuraAppScreen() {
                 ) {
                     Spacer(Modifier.height(10.dp))
                     ShuraTopHeader(
-                        shizukuBound = shizuku.bound,
                         settingsActive = activeTab == AppTab.SETTINGS,
                         onToggleSettings = {
-                            activeTab = if (activeTab == AppTab.SETTINGS) AppTab.HERO else AppTab.SETTINGS
+                            if (activeTab == AppTab.SETTINGS) {
+                                activeTab = if (tabHistory.isNotEmpty()) {
+                                    tabHistory.removeAt(tabHistory.lastIndex)
+                                } else {
+                                    AppTab.HERO
+                                }
+                            } else {
+                                navigateToTab(AppTab.SETTINGS)
+                            }
                         },
                     )
 
                     Spacer(Modifier.height(10.dp))
+
+                    val upd = availableUpdate
+                    if (upd != null && !dismissUpdateBanner) {
+                        ShuraUpdateBanner(
+                            versionTag = upd.versionTag,
+                            sizeBytes = upd.sizeBytes,
+                            downloading = downloadingUpdate,
+                            progress = updateProgress,
+                            onUpdateClick = { showUpdateDialog = true },
+                            onDismiss = { dismissUpdateBanner = true },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
 
                     ShuraProgressBanner(
                         visible = busy,
@@ -363,9 +570,11 @@ fun ShuraAppScreen() {
                     if (activeTab != AppTab.SETTINGS && !shizuku.bound) {
                         ShizukuStatusBanner(
                             state = shizuku,
-                            api = api,
-                            onLog = ::pushLog,
-                            onRecheck = { assetsRecheckTick++ },
+                            assetsReady = mlbbAssetsReady,
+                            checking = shizukuChecking,
+                            onOpenShizuku = ::handleOpenShizuku,
+                            onRequestPermission = ::handleRequestShizukuPermission,
+                            onRecheck = { performShizukuRecheck(showResultToast = true) },
                             compact = true,
                         )
                         Spacer(Modifier.height(10.dp))
@@ -374,7 +583,7 @@ fun ShuraAppScreen() {
                     Box(modifier = Modifier.weight(1f)) {
                         AnimatedContent(
                             targetState = activeTab,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(150)) },
                             label = "main_tabs",
                         ) { tab ->
                             when (tab) {
@@ -386,23 +595,20 @@ fun ShuraAppScreen() {
                                     onQueryChange = { searchQuery = it },
                                     selectedRole = selectedRole,
                                     onRoleChange = { selectedRole = it },
+                                    bottomPadding = listBottomPadding,
                                     onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
                                     onSelectSpotlight = { s -> openScript(s) },
                                 )
 
                                 AppTab.SKINS -> AllSkinsTab(
                                     catalog = catalog,
-                                    heroes = heroes,
                                     loaded = loaded,
                                     query = searchQuery,
                                     onQueryChange = { searchQuery = it },
                                     selectedRole = selectedRole,
                                     onRoleChange = { selectedRole = it },
-                                    selectedHero = selectedHeroFilter,
-                                    onHeroChange = { selectedHeroFilter = it },
-                                    tierFilter = tierFilter,
-                                    onTierChange = { tierFilter = it },
                                     busy = busy,
+                                    bottomPadding = listBottomPadding,
                                     onSelectScript = { s -> openScript(s) },
                                     onRestoreScript = { s -> runTask("Restore ${scriptTitle(s)}") { api.restore(s, ::pushLog) } },
                                 )
@@ -412,6 +618,7 @@ fun ShuraAppScreen() {
                                     installed = installedScripts,
                                     customImports = customScripts,
                                     busy = busy,
+                                    bottomPadding = listBottomPadding,
                                     onOpenWardrobe = { w -> sheetTarget = HeroSheetTarget(heroKey = w.heroKey) },
                                     onRestoreHero = { w ->
                                         runTask("Kembalikan ${w.displayName} ke Asli") {
@@ -425,20 +632,27 @@ fun ShuraAppScreen() {
                                     },
                                     onImportFolder = { folderPicker.launch(null) },
                                     onRequestResetGame = { confirmResetGame = true },
-                                    onExploreHeroes = { activeTab = AppTab.HERO },
+                                    onExploreHeroes = { navigateToTab(AppTab.HERO) },
                                 )
 
                                 AppTab.SETTINGS -> SettingsTab(
                                     shizuku = shizuku,
-                                    api = api,
                                     assetsReady = mlbbAssetsReady,
-                                    onRecheckAssets = { assetsRecheckTick++ },
+                                    shizukuChecking = shizukuChecking,
                                     storageUsed = storageUsed,
                                     apkSize = apkSize,
                                     installedCount = installedScripts.size,
                                     busy = busy,
                                     logs = logs,
-                                    onLog = ::pushLog,
+                                    availableUpdate = availableUpdate,
+                                    checkingUpdate = checkingUpdate,
+                                    downloadingUpdate = downloadingUpdate,
+                                    bottomPadding = listBottomPadding,
+                                    onOpenShizuku = ::handleOpenShizuku,
+                                    onRequestShizuku = ::handleRequestShizukuPermission,
+                                    onRecheckShizuku = { performShizukuRecheck(showResultToast = true) },
+                                    onCheckUpdate = { checkAppUpdate(manual = true) },
+                                    onOpenUpdateDialog = { showUpdateDialog = true },
                                     onImportZip = {
                                         zipPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                                     },
@@ -457,8 +671,11 @@ fun ShuraAppScreen() {
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 92.dp, start = 16.dp, end = 16.dp),
+                    .padding(
+                        bottom = navBarBottom + dockBottomMargin + 78.dp,
+                        start = 16.dp,
+                        end = 16.dp,
+                    ),
             ) { data ->
                 Snackbar(
                     snackbarData = data,
@@ -468,16 +685,20 @@ fun ShuraAppScreen() {
                 )
             }
 
-            // Real-time frosted glass blurred floating bottom navigation dock
+            // Responsive frosted blurred floating navigation dock adapted to every screen & nav-bar type
             ShuraBottomDock(
                 activeTab = activeTab,
                 installedCount = installedScripts.size,
                 hazeState = mainHazeState,
-                onSelect = { activeTab = it },
+                onSelect = ::navigateToTab,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(
+                        start = dockHorizontalPadding,
+                        end = dockHorizontalPadding,
+                        bottom = navBarBottom + dockBottomMargin,
+                    )
+                    .widthIn(max = 420.dp),
             )
         }
 
@@ -519,6 +740,69 @@ fun ShuraAppScreen() {
                 onInstall = { runTask("Pasang ${scriptTitle(fresh)}") { api.install(fresh, ::pushLog) } },
                 onRestore = { runTask("Restore ${scriptTitle(fresh)}") { api.restore(fresh, ::pushLog) } },
                 onRequestDelete = { pendingDelete = fresh },
+            )
+        }
+
+        // Update confirmation dialog
+        val updDialogInfo = availableUpdate
+        if (showUpdateDialog && updDialogInfo != null) {
+            AlertDialog(
+                onDismissRequest = { showUpdateDialog = false },
+                containerColor = ShuraColors.SurfaceCard,
+                titleContentColor = ShuraColors.TextPrimary,
+                textContentColor = ShuraColors.TextSecondary,
+                shape = RoundedCornerShape(26.dp),
+                title = {
+                    Text(
+                        text = "Pembaruan ${updDialogInfo.versionTag}",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = updDialogInfo.notes.take(360),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (updDialogInfo.sizeBytes > 0L) {
+                            Text(
+                                text = "Ukuran unduhan: ${formatBytes(updDialogInfo.sizeBytes)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ShuraColors.LavenderDeep,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    ShuraPrimaryButton(
+                        text = "Update Sekarang",
+                        onClick = { startApkUpdate(updDialogInfo) },
+                    )
+                },
+                dismissButton = {
+                    TextButton(onClick = { showUpdateDialog = false }) {
+                        Text(
+                            text = "Nanti",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = ShuraColors.TextSecondary,
+                        )
+                    }
+                },
+            )
+        }
+
+        // Exit confirmation dialog
+        if (confirmExitApp) {
+            ShuraConfirmDialog(
+                title = "Keluar Aplikasi?",
+                body = "Apakah kamu yakin ingin keluar dari Shura Script?",
+                confirmLabel = "Keluar",
+                accent = ShuraColors.PitchBlack,
+                onDismiss = { confirmExitApp = false },
+                onConfirm = {
+                    confirmExitApp = false
+                    (ctx as? Activity)?.finish()
+                },
             )
         }
 
@@ -583,11 +867,10 @@ fun ShuraAppScreen() {
 
 /**
  * Pure minimal top bar: standalone Shura logo ONLY (no text, no container background)
- * paired with the Settings gear toggle on the top-right.
+ * paired with a clean Settings gear icon on the top-right (no indicator dot).
  */
 @Composable
 private fun ShuraTopHeader(
-    shizukuBound: Boolean,
     settingsActive: Boolean,
     onToggleSettings: () -> Unit,
 ) {
@@ -610,16 +893,6 @@ private fun ShuraTopHeader(
                 color = if (settingsActive) Color.White else ShuraColors.PitchBlack,
                 size = 22.dp,
             )
-            if (!settingsActive) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 7.dp, end = 7.dp)
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(if (shizukuBound) ShuraColors.LavenderDeep else ShuraColors.Danger),
-                )
-            }
         }
     }
 }
@@ -673,13 +946,14 @@ private fun HeroListTab(
     onQueryChange: (String) -> Unit,
     selectedRole: MlbbRole?,
     onRoleChange: (MlbbRole?) -> Unit,
+    bottomPadding: Dp,
     onOpenWardrobe: (HeroWardrobe) -> Unit,
     onSelectSpotlight: (SkinScript) -> Unit,
 ) {
     val spotlight = remember(shelf) {
         shelf
             .sortedByDescending { MlbbCatalogMeta.tierFor(it).rank }
-            .take(8)
+            .take(10)
     }
 
     val filtered = remember(wardrobes, query, selectedRole) {
@@ -707,7 +981,7 @@ private fun HeroListTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-        contentPadding = PaddingValues(bottom = 112.dp),
+        contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         item(key = "hero_headline") {
             Text(
@@ -879,131 +1153,61 @@ private fun RoleCategoryHeader(
     }
 }
 
+/**
+ * Clean Skins tab with ONLY search bar + MLBB Role filter tags (no Epic/Legend/Aktif or hero name tags).
+ */
 @Composable
 private fun AllSkinsTab(
     catalog: List<SkinScript>,
-    heroes: List<Pair<String, Int>>,
     loaded: Boolean,
     query: String,
     onQueryChange: (String) -> Unit,
     selectedRole: MlbbRole?,
     onRoleChange: (MlbbRole?) -> Unit,
-    selectedHero: String,
-    onHeroChange: (String) -> Unit,
-    tierFilter: SkinTierFilter,
-    onTierChange: (SkinTierFilter) -> Unit,
     busy: Boolean,
+    bottomPadding: Dp,
     onSelectScript: (SkinScript) -> Unit,
     onRestoreScript: (SkinScript) -> Unit,
 ) {
-    val dedupHeroes = remember(heroes, selectedRole) {
-        val seen = LinkedHashSet<String>()
-        heroes.mapNotNull { (hero, _) ->
-            val key = MlbbCatalogMeta.canonicalHeroKey(hero)
-            val role = MlbbCatalogMeta.roleFor(hero)
-            if (selectedRole != null && role != selectedRole) return@mapNotNull null
-            if (!seen.add(key)) return@mapNotNull null
-            key to MlbbCatalogMeta.displayHeroName(hero)
-        }
-    }
-
-    val filtered = remember(catalog, query, selectedRole, selectedHero, tierFilter) {
+    val filtered = remember(catalog, query, selectedRole) {
         catalog.filter { s ->
             val role = MlbbCatalogMeta.roleFor(s.hero, s.id)
             val matchRole = selectedRole == null || role == selectedRole
-            val matchHero = selectedHero.isBlank() ||
-                MlbbCatalogMeta.canonicalHeroKey(s.hero) == selectedHero
             val matchQuery = query.isBlank() ||
                 s.hero.contains(query, ignoreCase = true) ||
                 MlbbCatalogMeta.displayHeroName(s.hero).contains(query, ignoreCase = true) ||
                 s.name.contains(query, ignoreCase = true) ||
                 MlbbCatalogMeta.displaySkinName(s).contains(query, ignoreCase = true)
-            val matchTier = when (tierFilter) {
-                SkinTierFilter.ALL -> true
-                SkinTierFilter.LEGEND -> MlbbCatalogMeta.tierFor(s) == SkinTier.LEGEND
-                SkinTierFilter.EPIC -> MlbbCatalogMeta.tierFor(s) == SkinTier.EPIC
-                SkinTierFilter.ACTIVE -> s.installed
-            }
-            matchRole && matchHero && matchQuery && matchTier
+            matchRole && matchQuery
         }
     }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp),
+        contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
+        item(key = "skin_headline") {
+            Text(
+                text = "KOLEKSI SKIN",
+                style = MaterialTheme.typography.headlineMedium,
+                color = ShuraColors.TextPrimary,
+            )
+        }
+
         item(key = "skin_search") {
             ShuraSearchBar(
                 query = query,
                 onQueryChange = onQueryChange,
-                placeholder = "Cari skin atau hero…",
+                placeholder = "Cari nama skin atau hero…",
             )
         }
 
         item(key = "skin_roles") {
             MlbbRoleFilterStrip(
                 selectedRole = selectedRole,
-                onSelect = {
-                    onRoleChange(it)
-                    onHeroChange("")
-                },
+                onSelect = onRoleChange,
             )
-        }
-
-        item(key = "skin_tiers") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SkinTierFilter.entries.forEach { f ->
-                    val active = tierFilter == f
-                    Surface(
-                        onClick = { onTierChange(f) },
-                        shape = CircleShape,
-                        color = if (active) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(vertical = 9.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = f.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (active) Color.White else ShuraColors.TextSecondary,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (dedupHeroes.isNotEmpty()) {
-            item(key = "skin_hero_ribbon") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item(key = "hero_chip_all") {
-                        HeroQuickChip(
-                            label = "Semua Hero",
-                            role = null,
-                            selected = selectedHero.isBlank(),
-                            onClick = { onHeroChange("") },
-                        )
-                    }
-                    items(dedupHeroes, key = { it.first }) { (key, display) ->
-                        val role = MlbbCatalogMeta.roleFor(key)
-                        HeroQuickChip(
-                            label = display,
-                            role = role,
-                            selected = selectedHero == key,
-                            onClick = {
-                                onHeroChange(if (selectedHero == key) "" else key)
-                            },
-                        )
-                    }
-                }
-            }
         }
 
         if (!loaded) {
@@ -1012,7 +1216,7 @@ private fun AllSkinsTab(
             }
         } else if (filtered.isEmpty()) {
             item(key = "skin_empty") {
-                EmptyStateCard(title = "Skin tidak ditemukan", subtitle = "Coba ubah filter atau kata kunci.")
+                EmptyStateCard(title = "Skin tidak ditemukan", subtitle = "Coba ubah role atau kata kunci pencarian.")
             }
         } else {
             items(filtered, key = { it.id }) { script ->
@@ -1028,43 +1232,12 @@ private fun AllSkinsTab(
 }
 
 @Composable
-private fun HeroQuickChip(
-    label: String,
-    role: MlbbRole?,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(if (selected) ShuraColors.LavenderDeep else ShuraColors.SurfaceElevated)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (role != null) {
-            MlbbRoleIcon(
-                role = role,
-                size = 13.dp,
-                tint = if (selected) Color.White else ShuraColors.PitchBlack.copy(alpha = 0.72f),
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) Color.White else ShuraColors.TextSecondary,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-        )
-    }
-}
-
-@Composable
 private fun InstalledTab(
     activeWardrobes: List<HeroWardrobe>,
     installed: List<SkinScript>,
     customImports: List<SkinScript>,
     busy: Boolean,
+    bottomPadding: Dp,
     onOpenWardrobe: (HeroWardrobe) -> Unit,
     onRestoreHero: (HeroWardrobe) -> Unit,
     onSelectScript: (SkinScript) -> Unit,
@@ -1077,7 +1250,7 @@ private fun InstalledTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 112.dp),
+        contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         item(key = "inst_import") {
             ShuraGlassCard(
@@ -1134,7 +1307,7 @@ private fun InstalledTab(
             item(key = "inst_empty") {
                 EmptyStateCard(
                     title = "Belum ada skin terpasang",
-                    subtitle = "Pilih hero di tab Hero, lalu pilih skin yang ingin dipasang.",
+                    subtitle = "Pilih hero di tab Hero, lalu geser untuk memasang skin.",
                     actionLabel = "Pilih Hero",
                     onAction = onExploreHeroes,
                 )
@@ -1220,7 +1393,10 @@ private fun ActiveHeroCard(
     onRestoreHero: () -> Unit,
 ) {
     val active = wardrobe.activeScript ?: return
-    val slotLabel = SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)
+    val dedicated = MlbbCatalogMeta.parseDedicatedReplace(active)
+    val slotLabel = dedicated?.first ?: SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)
+    val targetLabel = dedicated?.second ?: MlbbCatalogMeta.displaySkinName(active)
+
     ShuraGlassCard(
         modifier = Modifier.fillMaxWidth(),
         borderColor = ShuraColors.Success.copy(alpha = 0.35f),
@@ -1252,7 +1428,7 @@ private fun ActiveHeroCard(
                         color = ShuraColors.TextPrimary,
                     )
                     Text(
-                        text = "$slotLabel → ${MlbbCatalogMeta.displaySkinName(active)}",
+                        text = "$slotLabel → $targetLabel",
                         style = MaterialTheme.typography.labelLarge,
                         color = ShuraColors.Success,
                     )
@@ -1288,15 +1464,22 @@ private fun ActiveHeroCard(
 @Composable
 private fun SettingsTab(
     shizuku: ShizukuBridge.State,
-    api: com.dreverrse.shurascript.ShuraApi,
     assetsReady: Boolean?,
-    onRecheckAssets: () -> Unit,
+    shizukuChecking: Boolean,
     storageUsed: Long,
     apkSize: Long,
     installedCount: Int,
     busy: Boolean,
     logs: List<String>,
-    onLog: (String) -> Unit,
+    availableUpdate: AppUpdater.UpdateInfo?,
+    checkingUpdate: Boolean,
+    downloadingUpdate: Boolean,
+    bottomPadding: Dp,
+    onOpenShizuku: () -> Unit,
+    onRequestShizuku: () -> Unit,
+    onRecheckShizuku: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onImportZip: () -> Unit,
     onImportFolder: () -> Unit,
     onRequestClearCache: () -> Unit,
@@ -1306,7 +1489,7 @@ private fun SettingsTab(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 112.dp),
+        contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
         item(key = "set_shizuku_title") {
             ShuraSectionTitle(title = "Status Shizuku")
@@ -1314,12 +1497,63 @@ private fun SettingsTab(
         item(key = "set_shizuku") {
             ShizukuStatusBanner(
                 state = shizuku,
-                api = api,
-                onLog = onLog,
                 assetsReady = assetsReady,
-                onRecheck = onRecheckAssets,
+                checking = shizukuChecking,
+                onOpenShizuku = onOpenShizuku,
+                onRequestPermission = onRequestShizuku,
+                onRecheck = onRecheckShizuku,
                 compact = false,
             )
+        }
+
+        item(key = "set_update_title") {
+            ShuraSectionTitle(title = "Pembaruan Aplikasi")
+        }
+        item(key = "set_update_card") {
+            ShuraGlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = if (availableUpdate != null) ShuraColors.LavenderMid.copy(alpha = 0.5f) else ShuraColors.BorderSubtle,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Versi v${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = ShuraColors.TextPrimary,
+                        )
+                        Text(
+                            text = when {
+                                downloadingUpdate -> "Sedang mengunduh pembaruan…"
+                                availableUpdate != null -> "Versi ${availableUpdate.versionTag} tersedia untuk dipasang"
+                                checkingUpdate -> "Memeriksa pembaruan terbaru…"
+                                else -> "Periksa pembaruan aplikasi terbaru"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (availableUpdate != null) ShuraColors.LavenderDeep else ShuraColors.TextSecondary,
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    if (availableUpdate != null && !downloadingUpdate) {
+                        ShuraPrimaryButton(
+                            text = "Update",
+                            onClick = onOpenUpdateDialog,
+                        )
+                    } else {
+                        ShuraOutlineButton(
+                            text = if (checkingUpdate) "Mengecek…" else "Cek Update",
+                            accentColor = ShuraColors.LavenderDeep,
+                            enabled = !checkingUpdate && !downloadingUpdate,
+                            onClick = onCheckUpdate,
+                        )
+                    }
+                }
+            }
         }
 
         item(key = "set_storage_title") {
@@ -1530,9 +1764,9 @@ private fun EmptyStateCard(
 }
 
 /**
- * Floating real-time blurred frosted glass navigation dock.
- * Scrolling hero/skin artwork blurs smoothly behind the dock via Haze,
- * while the active tab stands out in a crisp pitch-black pill.
+ * Responsive real-time frosted glass floating navigation dock.
+ * Adapts blur, specular highlight, and vertical spacing cleanly across 3-button nav,
+ * gesture bar, compact phones, and wide screens.
  */
 @Composable
 private fun ShuraBottomDock(
@@ -1542,28 +1776,45 @@ private fun ShuraBottomDock(
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dockShape = RoundedCornerShape(30.dp)
+    val dockShape = RoundedCornerShape(32.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 18.dp,
+                elevation = 20.dp,
                 shape = dockShape,
-                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.14f),
-                spotColor = Color(0x240B0B0F),
+                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.16f),
+                spotColor = Color(0x280B0B0F),
             )
             .clip(dockShape)
             .hazeChild(
                 state = hazeState,
                 style = HazeStyle(
                     backgroundColor = ShuraColors.CanvasTop,
-                    tint = HazeTint(Color.White.copy(alpha = 0.64f)),
-                    blurRadius = 26.dp,
-                    noiseFactor = 0.06f,
-                    fallbackTint = HazeTint(Color.White.copy(alpha = 0.92f)),
+                    tint = HazeTint(Color.White.copy(alpha = 0.62f)),
+                    blurRadius = 24.dp,
+                    noiseFactor = 0.05f,
+                    fallbackTint = HazeTint(Color.White.copy(alpha = 0.90f)),
                 ),
             )
-            .border(1.1.dp, Color.White.copy(alpha = 0.85f), dockShape),
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.36f),
+                        Color.White.copy(alpha = 0.10f),
+                    ),
+                ),
+            )
+            .border(
+                width = 1.15.dp,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.92f),
+                        ShuraColors.LavenderLight.copy(alpha = 0.35f),
+                    ),
+                ),
+                shape = dockShape,
+            ),
     ) {
         Row(
             modifier = Modifier
@@ -1575,13 +1826,22 @@ private fun ShuraBottomDock(
             val dockTabs = remember { listOf(AppTab.HERO, AppTab.SKINS, AppTab.INSTALLED) }
             dockTabs.forEach { tab ->
                 val isSelected = tab == activeTab
-                val itemShape = CircleShape
+                val pillBg by animateColorAsState(
+                    targetValue = if (isSelected) ShuraColors.PitchBlack else Color.Transparent,
+                    animationSpec = tween(200),
+                    label = "dock_bg_${tab.name}",
+                )
+                val tint by animateColorAsState(
+                    targetValue = if (isSelected) Color.White else ShuraColors.TextSecondary,
+                    animationSpec = tween(200),
+                    label = "dock_fg_${tab.name}",
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 50.dp)
-                        .clip(itemShape)
-                        .background(if (isSelected) ShuraColors.PitchBlack else Color.Transparent)
+                        .clip(CircleShape)
+                        .background(pillBg)
                         .semantics {
                             selected = isSelected
                             contentDescription = tab.label
@@ -1594,7 +1854,6 @@ private fun ShuraBottomDock(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        val tint = if (isSelected) Color.White else ShuraColors.TextSecondary
                         Box {
                             when (tab) {
                                 AppTab.HERO -> NavHeroIcon(color = tint, size = 21.dp)

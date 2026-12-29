@@ -147,7 +147,7 @@ object HeroSkinIndex {
         "lapu" to "lapulapu",
         "luo" to "luoyi",
         "minssithar" to "minsitthar",
-        "popol" to "popolkupa",
+        "popol" to "popolandkupa",
         "yss" to "yisunshin",
     )
 

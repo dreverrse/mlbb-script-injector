@@ -29,6 +29,7 @@ android {
         val libraryBase = (project.findProperty("libraryBase") as String?)
             ?: "https://github.com/dreverrse/mlbb-script-injector/releases/download/library/"
         buildConfigField("String", "LIBRARY_BASE_URL", "\"$libraryBase\"")
+        buildConfigField("long", "BUILD_TIME_EPOCH", "${System.currentTimeMillis() / 1000L}L")
     }
 
     signingConfigs {

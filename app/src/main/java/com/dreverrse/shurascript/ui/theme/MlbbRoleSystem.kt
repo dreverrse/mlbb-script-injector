@@ -103,6 +103,7 @@ object MlbbCatalogMeta {
         "popol" to "popol and kupa",
         "change" to "chang'e",
         "yss" to "yi sun-shin",
+        "yi sun shin" to "yi sun-shin",
         "yuzhong" to "yu zhong",
     )
 
@@ -120,6 +121,7 @@ object MlbbCatalogMeta {
         "popol and kupa" to "Popol & Kupa",
         "popol" to "Popol & Kupa",
         "yi sun-shin" to "Yi Sun-shin",
+        "yi sun shin" to "Yi Sun-shin",
         "yss" to "Yi Sun-shin",
         "yu zhong" to "Yu Zhong",
         "yuzhong" to "Yu Zhong",
@@ -186,6 +188,7 @@ object MlbbCatalogMeta {
         "suyou" to MlbbRole.JUNGLER,
         "yin" to MlbbRole.JUNGLER,
         "yss" to MlbbRole.JUNGLER,
+        "yi sun shin" to MlbbRole.JUNGLER,
         "yi sun-shin" to MlbbRole.JUNGLER,
 
         // EXP Lane
@@ -253,6 +256,7 @@ object MlbbCatalogMeta {
         "vexana" to MlbbRole.MID_LANE,
         "xavier" to MlbbRole.MID_LANE,
         "yve" to MlbbRole.MID_LANE,
+        "zetian" to MlbbRole.MID_LANE,
         "zhask" to MlbbRole.MID_LANE,
         "zhuxin" to MlbbRole.MID_LANE,
 
@@ -274,6 +278,7 @@ object MlbbCatalogMeta {
         "miya" to MlbbRole.GOLD_LANE,
         "moskov" to MlbbRole.GOLD_LANE,
         "natan" to MlbbRole.GOLD_LANE,
+        "obsidia" to MlbbRole.GOLD_LANE,
         "popol" to MlbbRole.GOLD_LANE,
         "popol and kupa" to MlbbRole.GOLD_LANE,
         "wanwan" to MlbbRole.GOLD_LANE,
@@ -293,6 +298,7 @@ object MlbbCatalogMeta {
         "hylos" to MlbbRole.ROAM,
         "johnson" to MlbbRole.ROAM,
         "kaja" to MlbbRole.ROAM,
+        "kalea" to MlbbRole.ROAM,
         "khufra" to MlbbRole.ROAM,
         "lolita" to MlbbRole.ROAM,
         "mathilda" to MlbbRole.ROAM,
@@ -330,9 +336,50 @@ object MlbbCatalogMeta {
         return heroDisplayNames[key] ?: heroDisplayNames[clean.lowercase()] ?: clean
     }
 
+    private val sourceSkinRegex = Regex(
+        """^(default|basic|elite|special|starlight|season|epic|luckybox|summer|christmas|christmast|valentine|create|venom|saber|lightborn|skylark|imperial|515|blazing|dragon)\b.*""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Detects Whale/per-source archives named `"Source - Target"` or `"Target - Source"`
+     * (e.g. `"Elite - Kof"`, `"Collector - Starlight"`, `"Default - Avatar Aang"`).
+     * Returns `Pair(sourceLabel, targetLabel)` when the archive already targets a specific
+     * source skin natively (so the app should deploy it directly without double-remapping),
+     * or `null` for standard default-look archives that support per-hero slot remapping.
+     */
+    fun parseDedicatedReplace(script: SkinScript): Pair<String, String>? {
+        val raw = script.name.trim()
+        val sep = raw.indexOf(" - ")
+        if (sep <= 0 || sep >= raw.length - 3) return null
+        val left = raw.substring(0, sep).trim()
+        val right = raw.substring(sep + 3).trim()
+        val cleanLeft = left.replace(Regex("""\s*\(\d+\)$"""), "").trim()
+        val cleanRight = right.replace(Regex("""\s*\(\d+\)$"""), "").trim()
+        val leftIsSrc = sourceSkinRegex.matches(cleanLeft)
+        val rightIsSrc = sourceSkinRegex.matches(cleanRight)
+        return when {
+            leftIsSrc && !rightIsSrc -> cleanLeft to cleanRight
+            rightIsSrc && !leftIsSrc -> cleanRight to cleanLeft
+            leftIsSrc && rightIsSrc -> {
+                // Both look like tier names (e.g. "Starlight - Basic", "Epic - Elite"):
+                // Prefer "Default"/"Basic" side as source.
+                val leftBase = cleanLeft.lowercase().startsWith("default") || cleanLeft.lowercase().startsWith("basic")
+                val rightBase = cleanRight.lowercase().startsWith("default") || cleanRight.lowercase().startsWith("basic")
+                when {
+                    rightBase && !leftBase -> cleanRight to cleanLeft
+                    leftBase && !rightBase -> cleanLeft to cleanRight
+                    else -> cleanRight to cleanLeft
+                }
+            }
+            else -> null
+        }
+    }
+
     fun displaySkinName(script: SkinScript): String {
         skinNameOverrides[script.id]?.let { return it }
-        return when (script.name.trim().lowercase()) {
+        val clean = script.name.trim().replace(Regex("""\s*\(\d+\)$"""), "").trim()
+        return when (clean.lowercase()) {
             "kof" -> "KOF"
             "zodiak" -> "Zodiac"
             "allstar", "all star" -> "ALLSTAR"
@@ -342,7 +389,7 @@ object MlbbCatalogMeta {
             "stun" -> "S.T.U.N."
             "venom", "v e n o m" -> "V.E.N.O.M."
             "legends" -> "Legend"
-            else -> script.name.trim()
+            else -> clean
         }
     }
 

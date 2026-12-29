@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,15 +35,21 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +63,9 @@ import com.dreverrse.shurascript.ScriptSafety
 import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.SkinScript
 import com.dreverrse.shurascript.ui.bridge.HeroWardrobe
+import com.dreverrse.shurascript.ui.bridge.SkinVariantOption
 import com.dreverrse.shurascript.ui.bridge.SkinWardrobeStore
+import com.dreverrse.shurascript.ui.bridge.TargetSkinGroup
 import com.dreverrse.shurascript.ui.theme.MlbbCatalogMeta
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
@@ -67,8 +78,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
+ * Face-focused alignment so MLBB hero portraits always frame the character's face crisply.
+ */
+private val FaceFocusAlignment = BiasAlignment(0f, -0.58f)
+
+/**
  * Clean lavender-framed hero card for the 2-column Hero grid,
- * featuring frosted glass status pills and the crisp white circular arrow button.
+ * featuring face-focused HD artwork, frosted glass pill, and white circular arrow CTA.
  */
 @Composable
 fun HeroGridCard(
@@ -78,6 +94,9 @@ fun HeroGridCard(
 ) {
     val role = wardrobe.role
     val ctx = LocalContext.current
+    val groups = remember(wardrobe.heroKey, wardrobe.scripts) {
+        SkinWardrobeStore.groupTargetSkins(wardrobe)
+    }
     val artwork = rememberSkinArtwork(
         scriptId = wardrobe.showcaseScript.id,
         hero = wardrobe.rawHero,
@@ -89,12 +108,12 @@ fun HeroGridCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(234.dp)
+            .height(236.dp)
             .shadow(
-                elevation = 8.dp,
+                elevation = 10.dp,
                 shape = cardShape,
-                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.14f),
-                spotColor = ShuraColors.LavenderDeep.copy(alpha = 0.18f),
+                ambientColor = ShuraColors.LavenderDeep.copy(alpha = 0.16f),
+                spotColor = ShuraColors.LavenderDeep.copy(alpha = 0.22f),
             )
             .clip(cardShape)
             .background(
@@ -102,6 +121,7 @@ fun HeroGridCard(
                     colors = listOf(ShuraColors.LavenderLight, ShuraColors.LavenderMid),
                 ),
             )
+            .border(1.dp, Color.White.copy(alpha = 0.45f), cardShape)
             .clickable(onClick = onClick),
     ) {
         if (artwork != null) {
@@ -109,6 +129,8 @@ fun HeroGridCard(
                 bitmap = artwork,
                 contentDescription = wardrobe.displayName,
                 contentScale = ContentScale.Crop,
+                alignment = FaceFocusAlignment,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier.fillMaxSize(),
             )
             Box(
@@ -117,10 +139,10 @@ fun HeroGridCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                ShuraColors.LavenderLight.copy(alpha = 0.10f),
-                                Color(0x10181236),
-                                Color(0x781B143D),
-                                Color(0xD6120D29),
+                                ShuraColors.LavenderLight.copy(alpha = 0.08f),
+                                Color.Transparent,
+                                Color(0x6E181236),
+                                Color(0xD8120D28),
                             ),
                         ),
                     ),
@@ -150,7 +172,6 @@ fun HeroGridCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Crisp white circular role badge
                 Box(
                     modifier = Modifier
                         .size(29.dp)
@@ -171,10 +192,10 @@ fun HeroGridCard(
                 } else {
                     ShuraFrostedPill(
                         fallbackColor = Color(0x78241C4A),
-                        borderColor = Color(0x66FFFFFF),
+                        borderColor = Color(0x70FFFFFF),
                     ) {
                         Text(
-                            text = "${wardrobe.skinCount} skin",
+                            text = "${groups.size} skin",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
@@ -200,20 +221,23 @@ fun HeroGridCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     val active = wardrobe.activeScript
+                    val activeDedicated = active?.let { MlbbCatalogMeta.parseDedicatedReplace(it) }
                     Text(
                         text = when {
-                            active != null -> "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
+                            active != null && activeDedicated != null ->
+                                "${activeDedicated.first} → ${activeDedicated.second}"
+                            active != null ->
+                                "${SkinWardrobeStore.slotDisplayLabel(wardrobe.activeSlotId)} → ${MlbbCatalogMeta.displaySkinName(active)}"
                             heroSubtitle.isNotBlank() -> heroSubtitle
-                            else -> MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
+                            else -> groups.firstOrNull()?.targetName ?: MlbbCatalogMeta.displaySkinName(wardrobe.showcaseScript)
                         },
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (active != null) Color(0xFF86EFAC) else Color.White.copy(alpha = 0.80f),
+                        color = if (active != null) Color(0xFF86EFAC) else Color.White.copy(alpha = 0.82f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Spacer(Modifier.width(6.dp))
-                // Crisp white circular arrow CTA matching the reference card
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -229,10 +253,10 @@ fun HeroGridCard(
 }
 
 /**
- * Per-hero skin replacement sheet modeled after the reference detail screen:
- * - Full-bleed lavender-backed HD hero showcase with pitch-black circular top buttons (← & HD preview)
- * - Overlapping floating pitch-black 3-column stats pill (Skin | Role | Status)
- * - Crisp white lower surface with blurred floating ">>>" pitch-black action bar
+ * Per-hero skin replacement sheet aligned with real-time MLBB skins:
+ * - Groups per-source archives cleanly by Target Skin so the user picks their exact MLBB source skin.
+ * - For default-look archives, shows ONLY real slots the hero actually owns in MLBB (`supported == true`).
+ * - Includes face-framed HD banner + pinch-to-zoom full-screen 4K preview + real slide-to-install pill.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -248,25 +272,52 @@ fun HeroReplaceSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sheetHaze = remember { HazeState() }
-    var slots by remember(wardrobe.heroKey) { mutableStateOf<List<HeroReplaceSlot>>(emptyList()) }
-    var selectedSlot by remember(wardrobe.heroKey) { mutableStateOf<HeroReplaceSlot?>(null) }
-    var slotInfoNote by remember(wardrobe.heroKey) { mutableStateOf<String?>(null) }
-
-    // null means "Skin Asli" (Restore hero to default)
-    var selectedTargetId by remember(wardrobe.heroKey, initialScriptId) {
-        val defaultPick = initialScriptId?.takeIf { id -> wardrobe.scripts.any { it.id == id } }
-            ?: wardrobe.activeScript?.id
-            ?: wardrobe.showcaseScript.id
-        mutableStateOf<String?>(defaultPick)
+    val targetGroups = remember(wardrobe.heroKey, wardrobe.scripts) {
+        SkinWardrobeStore.groupTargetSkins(wardrobe)
     }
 
-    val selectedScript = wardrobe.scripts.firstOrNull { it.id == selectedTargetId }
+    // null means "Skin Asli" (Restore hero to default)
+    var selectedGroupKey by remember(wardrobe.heroKey, initialScriptId) {
+        val initialScript = initialScriptId?.let { id -> wardrobe.scripts.firstOrNull { it.id == id } }
+            ?: wardrobe.activeScript
+            ?: wardrobe.showcaseScript
+        val foundGroup = targetGroups.firstOrNull { g -> g.variants.any { it.script.id == initialScript.id } }
+            ?: targetGroups.firstOrNull()
+        mutableStateOf<String?>(foundGroup?.key)
+    }
+
+    val selectedGroup = targetGroups.firstOrNull { it.key == selectedGroupKey }
+
+    // Track which variant inside the selected TargetSkinGroup is active
+    var selectedVariantId by remember(wardrobe.heroKey, selectedGroupKey, initialScriptId) {
+        val group = targetGroups.firstOrNull { it.key == selectedGroupKey }
+        val initPick = group?.variants?.firstOrNull { it.script.id == initialScriptId }?.script?.id
+            ?: group?.variants?.firstOrNull { it.script.installed }?.script?.id
+            ?: group?.variants?.firstOrNull()?.script?.id
+        mutableStateOf(initPick)
+    }
+
+    val selectedVariant: SkinVariantOption? = selectedGroup?.variants?.firstOrNull { it.script.id == selectedVariantId }
+        ?: selectedGroup?.variants?.firstOrNull()
+    val selectedScript: SkinScript? = selectedVariant?.script
+
+    // True when this group consists of dedicated per-source-skin Whale archives (already mapped to a real MLBB skin)
+    val dedicatedVariants = remember(selectedGroup) {
+        selectedGroup?.variants?.filter { it.dedicatedSourceLabel != null }.orEmpty()
+    }
+    val usesDedicatedSourcePicker = selectedVariant?.dedicatedSourceLabel != null || dedicatedVariants.size > 1
+
+    // Supported real-time MLBB remap slots (only used for standard default-look archives)
+    var realSlots by remember(wardrobe.heroKey) { mutableStateOf<List<HeroReplaceSlot>>(emptyList()) }
+    var selectedRemapSlot by remember(wardrobe.heroKey) { mutableStateOf<HeroReplaceSlot?>(null) }
+
     val previewScript = selectedScript ?: wardrobe.showcaseScript
     val ctx = LocalContext.current
     val previewArtwork = rememberSkinArtwork(
         scriptId = previewScript.id,
         hero = wardrobe.rawHero,
         preferHeroPortrait = selectedScript == null,
+        highRes = true,
     )
     val officialSkinTitle = remember(selectedScript?.id) {
         selectedScript?.let { HeroArtLoader.officialSkinName(ctx, it.id) }.orEmpty()
@@ -278,15 +329,13 @@ fun HeroReplaceSheet(
     var safetyReport by remember(selectedScript?.id) { mutableStateOf<ScriptSafety.Report?>(null) }
 
     LaunchedEffect(wardrobe.heroKey, selectedScript?.hero) {
-        val loadedSlots = withContext(Dispatchers.IO) {
-            SkinWardrobeStore.slotsFor(api, wardrobe, selectedScript)
+        val loaded = withContext(Dispatchers.IO) {
+            SkinWardrobeStore.supportedSlotsFor(api, wardrobe, selectedScript)
         }
-        slots = loadedSlots
-        val currentId = selectedSlot?.id ?: wardrobe.activeSlotId
-        selectedSlot = loadedSlots.firstOrNull { it.supported && it.id.equals(currentId, ignoreCase = true) }
-            ?: loadedSlots.firstOrNull { it.supported }
-            ?: loadedSlots.firstOrNull()
-        slotInfoNote = null
+        realSlots = loaded
+        val currentId = selectedRemapSlot?.id ?: wardrobe.activeSlotId
+        selectedRemapSlot = loaded.firstOrNull { it.id.equals(currentId, ignoreCase = true) }
+            ?: loaded.firstOrNull()
     }
 
     LaunchedEffect(selectedScript?.id, selectedScript?.ready) {
@@ -309,20 +358,19 @@ fun HeroReplaceSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
-            // Scrollable sheet body (source for Haze blur behind the floating CTA dock)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .haze(state = sheetHaze)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = 140.dp),
+                    .padding(bottom = 148.dp),
             ) {
-                // Top lavender showcase banner + overlapping pitch-black floating stats pill
+                // Top face-focused HD showcase banner + overlapping floating black stats pill
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(252.dp)
+                            .height(262.dp)
                             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                             .background(
                                 Brush.verticalGradient(
@@ -336,6 +384,8 @@ fun HeroReplaceSheet(
                                 bitmap = previewArtwork,
                                 contentDescription = "${wardrobe.displayName} ${previewScript.name}",
                                 contentScale = ContentScale.Crop,
+                                alignment = FaceFocusAlignment,
+                                filterQuality = FilterQuality.High,
                                 modifier = Modifier.fillMaxSize(),
                             )
                             Box(
@@ -344,16 +394,15 @@ fun HeroReplaceSheet(
                                     .background(
                                         Brush.verticalGradient(
                                             colors = listOf(
-                                                ShuraColors.LavenderLight.copy(alpha = 0.12f),
+                                                ShuraColors.LavenderLight.copy(alpha = 0.10f),
                                                 Color.Transparent,
-                                                Color(0x55120D28),
+                                                Color(0x52120D28),
                                             ),
                                         ),
                                     ),
                             )
                         }
 
-                        // Top circular black buttons (← back & HD preview), exact match to reference
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -372,25 +421,38 @@ fun HeroReplaceSheet(
                                 ArrowLeftIcon(color = Color.White, size = 19.dp)
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(ShuraColors.PitchBlack)
-                                    .clickable { showFullPreview = true },
-                                contentAlignment = Alignment.Center,
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ExpandPreviewIcon(color = Color.White, size = 18.dp)
+                                Surface(
+                                    onClick = { showFullPreview = true },
+                                    shape = CircleShape,
+                                    color = ShuraColors.PitchBlack.copy(alpha = 0.85f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        ExpandPreviewIcon(color = Color.White, size = 15.dp)
+                                        Text(
+                                            text = "Preview HD",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
 
-                    // Floating Pitch-Black 3-column Stats Pill overlapping bottom edge of hero artwork
+                    // Floating Pitch-Black 3-column Stats Pill
                     Surface(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(horizontal = 20.dp)
-                            .padding(top = 216.dp)
+                            .padding(top = 226.dp)
                             .fillMaxWidth()
                             .shadow(14.dp, CircleShape, ambientColor = Color(0x300B0B0F), spotColor = Color(0x380B0B0F)),
                         shape = CircleShape,
@@ -403,7 +465,7 @@ fun HeroReplaceSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             HeroStatColumn(
-                                value = "${wardrobe.skinCount}",
+                                value = "${targetGroups.size}",
                                 label = "Skin",
                                 modifier = Modifier.weight(1f),
                             )
@@ -434,7 +496,7 @@ fun HeroReplaceSheet(
                     }
                 }
 
-                // Crisp white lower content section
+                // Crisp light content section
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -448,10 +510,10 @@ fun HeroReplaceSheet(
                             color = ShuraColors.TextPrimary,
                         )
                         val subTitle = when {
-                            officialSkinTitle.isNotBlank() && selectedScript != null ->
-                                "${MlbbCatalogMeta.displaySkinName(selectedScript)} · $officialSkinTitle"
+                            officialSkinTitle.isNotBlank() && selectedGroup != null ->
+                                "${selectedGroup.targetName} · $officialSkinTitle"
                             heroTitle.isNotBlank() -> heroTitle
-                            else -> "Pilih skin asal dan skin pengganti untuk ${wardrobe.displayName}."
+                            else -> "Pilih skin asal MLBB lalu geser tombol bawah untuk memasang."
                         }
                         Text(
                             text = subTitle,
@@ -461,12 +523,14 @@ fun HeroReplaceSheet(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.height(2.dp))
-                        val fromLabel = if (selectedScript == null) {
-                            wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
-                        } else {
-                            selectedSlot?.label ?: "Basic (Default)"
+                        val fromLabel = when {
+                            selectedScript == null ->
+                                wardrobe.activeScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
+                            selectedVariant?.dedicatedSourceLabel != null ->
+                                selectedVariant.dedicatedSourceLabel
+                            else -> selectedRemapSlot?.label ?: "Basic (Default)"
                         }
-                        val toLabel = selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) } ?: "Skin Asli"
+                        val toLabel = selectedGroup?.targetName ?: "Skin Asli"
                         Surface(
                             shape = CircleShape,
                             color = ShuraColors.LavenderSoft,
@@ -477,108 +541,130 @@ fun HeroReplaceSheet(
                                 color = ShuraColors.LavenderDeep,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
                             )
                         }
                     }
 
-                    // Live safety verdict
                     safetyReport?.let { report ->
                         SafetyVerdictRow(report = report)
                     }
 
-                    // Base skin slot selector (live from api.replaceSlots with per-hero ordinal support)
-                    if (slots.isNotEmpty()) {
-                        val supportedCount = slots.count { it.supported }
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ShuraSectionTitle(
-                                title = "Skin Asal",
-                                trailing = "$supportedCount slot tersedia",
-                            )
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(slots, key = { it.id }) { slot ->
-                                    val isChosen = selectedSlot?.id == slot.id
-                                    Row(
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .background(
-                                                when {
-                                                    isChosen -> ShuraColors.PitchBlack
-                                                    slot.supported -> ShuraColors.SurfaceElevated
-                                                    else -> Color(0xFFF4F4F8)
-                                                },
-                                            )
-                                            .clickable {
-                                                if (slot.supported) {
-                                                    selectedSlot = slot
-                                                    slotInfoNote = null
-                                                } else {
-                                                    slotInfoNote = "${wardrobe.displayName} tidak memiliki skin ${slot.label}."
-                                                }
+                    // Real-time MLBB Skin Asal selector:
+                    // - If the chosen skin has dedicated per-source archives, show those exact real MLBB skins.
+                    // - Otherwise show ONLY the real `supported == true` MLBB slots this hero actually owns.
+                    if (selectedScript != null) {
+                        if (usesDedicatedSourcePicker && selectedGroup != null) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ShuraSectionTitle(
+                                    title = "Skin Asal MLBB",
+                                    trailing = "${selectedGroup.variants.size} opsi",
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(selectedGroup.variants, key = { it.script.id }) { variant ->
+                                        val isChosen = variant.script.id == selectedScript.id
+                                        val label = variant.dedicatedSourceLabel ?: "Default"
+                                        Row(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isChosen) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated,
+                                                )
+                                                .clickable { selectedVariantId = variant.script.id }
+                                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            if (variant.script.installed) {
+                                                CheckIcon(
+                                                    color = if (isChosen) Color(0xFF6EE7B7) else ShuraColors.Success,
+                                                    size = 12.dp,
+                                                )
                                             }
-                                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        if (!slot.supported) {
-                                            LockIcon(color = ShuraColors.TextMuted, size = 12.dp)
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (isChosen) Color.White else ShuraColors.TextPrimary,
+                                            )
                                         }
-                                        Text(
-                                            text = slot.label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = when {
-                                                isChosen -> Color.White
-                                                slot.supported -> ShuraColors.TextPrimary
-                                                else -> ShuraColors.TextMuted
-                                            },
-                                        )
                                     }
                                 }
-                            }
-                            val chosenSlot = selectedSlot
-                            if (slotInfoNote != null) {
                                 Text(
-                                    text = slotInfoNote!!,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = ShuraColors.Warning,
-                                )
-                            } else if (chosenSlot != null && chosenSlot.supported && chosenSlot.skinCode.isNotBlank() && selectedScript != null) {
-                                Text(
-                                    text = "Mengganti tampilan ${chosenSlot.label} · model & efek skill hero",
+                                    text = "Pilih skin ${wardrobe.displayName} yang kamu pakai di MLBB sekarang.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ShuraColors.TextSecondary,
                                 )
                             }
+                        } else if (realSlots.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ShuraSectionTitle(
+                                    title = "Skin Asal MLBB",
+                                    trailing = "${realSlots.size} skin tersedia",
+                                )
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(realSlots, key = { it.id }) { slot ->
+                                        val isChosen = selectedRemapSlot?.id == slot.id
+                                        Row(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isChosen) ShuraColors.PitchBlack else ShuraColors.SurfaceElevated,
+                                                )
+                                                .clickable { selectedRemapSlot = slot }
+                                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = slot.label,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (isChosen) Color.White else ShuraColors.TextPrimary,
+                                            )
+                                        }
+                                    }
+                                }
+                                val chosen = selectedRemapSlot
+                                if (chosen != null && chosen.skinCode.isNotBlank()) {
+                                    Text(
+                                        text = "Mengganti tampilan ${chosen.label} milik ${wardrobe.displayName} · model & efek skill",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = ShuraColors.TextSecondary,
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    // Skin options list
+                    // Skin options list (cleanly grouped by target skin)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ShuraSectionTitle(
                             title = "Pilih Skin ${wardrobe.displayName}",
-                            trailing = "${wardrobe.skinCount} skin",
+                            trailing = "${targetGroups.size} skin",
                         )
 
                         BasicSkinOptionRow(
                             heroName = wardrobe.displayName,
-                            selected = selectedScript == null,
+                            selected = selectedGroup == null,
                             currentlyDefault = !wardrobe.hasInstalled,
-                            onClick = { selectedTargetId = null },
+                            onClick = { selectedGroupKey = null },
                         )
 
-                        wardrobe.scripts.forEach { skin ->
-                            HeroSkinRow(
-                                script = skin,
+                        targetGroups.forEach { group ->
+                            HeroSkinGroupRow(
+                                group = group,
                                 role = role,
-                                selected = selectedTargetId == skin.id,
-                                onClick = { selectedTargetId = skin.id },
+                                selected = selectedGroupKey == group.key,
+                                onClick = {
+                                    selectedGroupKey = group.key
+                                    selectedVariantId = group.variants.firstOrNull { it.script.installed }?.script?.id
+                                        ?: group.variants.firstOrNull()?.script?.id
+                                },
                             )
                         }
                     }
                 }
             }
 
-            // Floating bottom blurred fade + signature pitch-black ">>>" CTA dock
+            // Floating bottom blurred fade + interactive slide-to-install pill
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -588,7 +674,7 @@ fun HeroReplaceSheet(
                         style = HazeStyle(
                             backgroundColor = ShuraColors.SurfaceSheet,
                             tint = HazeTint(ShuraColors.SurfaceSheet.copy(alpha = 0.72f)),
-                            blurRadius = 20.dp,
+                            blurRadius = 22.dp,
                             noiseFactor = 0.04f,
                             fallbackTint = HazeTint(ShuraColors.SurfaceSheet.copy(alpha = 0.94f)),
                         ),
@@ -597,7 +683,7 @@ fun HeroReplaceSheet(
                         Brush.verticalGradient(
                             colors = listOf(
                                 ShuraColors.SurfaceSheet.copy(alpha = 0.0f),
-                                ShuraColors.SurfaceSheet.copy(alpha = 0.85f),
+                                ShuraColors.SurfaceSheet.copy(alpha = 0.86f),
                                 ShuraColors.SurfaceSheet,
                             ),
                         ),
@@ -613,7 +699,7 @@ fun HeroReplaceSheet(
 
                 if (isSwap) {
                     Text(
-                        text = "${activeOnHero?.let { MlbbCatalogMeta.displaySkinName(it) }} akan otomatis dikembalikan dulu sebelum memasang ${selectedScript?.let { MlbbCatalogMeta.displaySkinName(it) }}.",
+                        text = "${activeOnHero?.let { MlbbCatalogMeta.displaySkinName(it) }} otomatis dikembalikan dulu sebelum memasang skin baru.",
                         style = MaterialTheme.typography.labelSmall,
                         color = ShuraColors.Success,
                     )
@@ -635,8 +721,14 @@ fun HeroReplaceSheet(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    val slotToUse = selectedSlot?.takeIf { it.supported }
-                    val selectedDisplay = MlbbCatalogMeta.displaySkinName(selectedScript)
+                    // Dedicated per-source archives already carry target-slot files internally,
+                    // so deploy them directly on "basic" (no double-remapping).
+                    val effectiveSlot = if (selectedVariant?.dedicatedSourceLabel != null) {
+                        HeroReplaceSlot(id = "basic", label = selectedVariant.dedicatedSourceLabel, supported = true)
+                    } else {
+                        selectedRemapSlot?.takeIf { it.supported }
+                    }
+                    val selectedDisplay = selectedGroup?.targetName ?: MlbbCatalogMeta.displaySkinName(selectedScript)
                     val ctaLabel = when {
                         isBlocked -> "Skin Diblokir (Tidak Aman)"
                         selectedScript.installed -> "Geser · Pasang Ulang"
@@ -647,12 +739,12 @@ fun HeroReplaceSheet(
                         text = ctaLabel,
                         releaseHint = "Lepas untuk memasang skin",
                         onClick = {
-                            if (slotToUse != null) {
+                            if (effectiveSlot != null) {
                                 onDismiss()
-                                onConfirmReplace(slotToUse, selectedScript)
+                                onConfirmReplace(effectiveSlot, selectedScript)
                             }
                         },
-                        enabled = !busy && !isBlocked && slotToUse != null,
+                        enabled = !busy && !isBlocked && effectiveSlot != null,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -691,30 +783,99 @@ fun HeroReplaceSheet(
     }
 
     if (showFullPreview && previewArtwork != null) {
-        Dialog(
-            onDismissRequest = { showFullPreview = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+        FullScreenHdPreviewDialog(
+            bitmap = previewArtwork,
+            role = role,
+            heroName = wardrobe.displayName,
+            skinLine = buildString {
+                if (selectedGroup != null) {
+                    append(selectedGroup.targetName)
+                    if (officialSkinTitle.isNotBlank()) append(" · $officialSkinTitle")
+                } else {
+                    append("Skin Asli")
+                    if (heroTitle.isNotBlank()) append(" · $heroTitle")
+                }
+            },
+            onDismiss = { showFullPreview = false },
+        )
+    }
+}
+
+/**
+ * Razor-sharp full-screen HD/4K preview with pinch-to-zoom, pan, and double-tap zoom.
+ */
+@Composable
+private fun FullScreenHdPreviewDialog(
+    bitmap: androidx.compose.ui.graphics.ImageBitmap,
+    role: MlbbRole,
+    heroName: String,
+    skinLine: String,
+    onDismiss: () -> Unit,
+) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFA090910))
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onDoubleTap = {
+                            if (scale > 1.2f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            } else {
+                                scale = 2.4f
+                            }
+                        },
+                    )
+                }
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val nextScale = (scale * zoom).coerceIn(1f, 3.8f)
+                        scale = nextScale
+                        offset = if (nextScale <= 1.02f) {
+                            Offset.Zero
+                        } else {
+                            Offset(
+                                x = (offset.x + pan.x).coerceIn(-600f * nextScale, 600f * nextScale),
+                                y = (offset.y + pan.y).coerceIn(-600f * nextScale, 600f * nextScale),
+                            )
+                        }
+                    }
+                },
         ) {
-            Box(
+            Image(
+                bitmap = bitmap,
+                contentDescription = "$heroName HD Preview",
+                contentScale = ContentScale.Fit,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xF50B0B12))
-                    .clickable { showFullPreview = false },
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offset.x
+                        translationY = offset.y
+                    },
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    bitmap = previewArtwork,
-                    contentDescription = "${wardrobe.displayName} HD Preview",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 56.dp),
-                )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .padding(horizontal = 18.dp, vertical = 22.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ShuraBadge(
@@ -723,49 +884,53 @@ fun HeroReplaceSheet(
                         contentColor = ShuraColors.PitchBlack,
                         leadingIcon = { MlbbRoleIcon(role = role, size = 14.dp, tint = ShuraColors.PitchBlack) },
                     )
-                    Surface(
-                        onClick = { showFullPreview = false },
-                        shape = CircleShape,
-                        color = Color.White,
-                    ) {
-                        Box(modifier = Modifier.padding(10.dp)) {
-                            CloseIcon(color = ShuraColors.PitchBlack, size = 18.dp)
-                        }
-                    }
+                    ShuraBadge(
+                        text = if (scale > 1.05f) "${"%.1f".format(scale)}x" else "HD · Zoom",
+                        backgroundColor = Color(0x99201B3A),
+                        contentColor = Color.White,
+                        borderColor = Color(0x66FFFFFF),
+                    )
                 }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomStart)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color(0xF00B0B12)),
-                            ),
-                        )
-                        .navigationBarsPadding()
-                        .padding(horizontal = 22.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+
+                Surface(
+                    onClick = onDismiss,
+                    shape = CircleShape,
+                    color = Color.White,
                 ) {
-                    Text(
-                        text = wardrobe.displayName,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                    )
-                    val labelLine = buildString {
-                        if (selectedScript != null) {
-                            append(MlbbCatalogMeta.displaySkinName(selectedScript))
-                            if (officialSkinTitle.isNotBlank()) append(" · $officialSkinTitle")
-                        } else {
-                            append("Skin Asli")
-                            if (heroTitle.isNotBlank()) append(" · $heroTitle")
-                        }
+                    Box(modifier = Modifier.padding(10.dp)) {
+                        CloseIcon(color = ShuraColors.PitchBlack, size = 18.dp)
                     }
-                    Text(
-                        text = labelLine,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = ShuraColors.LavenderLight,
-                    )
                 }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomStart)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color(0xE8090910)),
+                        ),
+                    )
+                    .navigationBarsPadding()
+                    .padding(horizontal = 22.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = heroName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White,
+                )
+                Text(
+                    text = skinLine,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ShuraColors.LavenderLight,
+                )
+                Text(
+                    text = "Cubit atau ketuk dua kali untuk memperbesar detail",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.58f),
+                )
             }
         }
     }
@@ -822,7 +987,7 @@ private fun BasicSkinOptionRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 64.dp, height = 46.dp)
+                    .size(width = 64.dp, height = 48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(ShuraColors.SurfaceElevated),
                 contentAlignment = Alignment.Center,
@@ -848,13 +1013,13 @@ private fun BasicSkinOptionRow(
 }
 
 @Composable
-private fun HeroSkinRow(
-    script: SkinScript,
+private fun HeroSkinGroupRow(
+    group: TargetSkinGroup,
     role: MlbbRole,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val tier = MlbbCatalogMeta.tierFor(script)
+    val script = group.representative
     val artwork = rememberSkinArtwork(script.id, script.hero)
 
     Surface(
@@ -865,7 +1030,7 @@ private fun HeroSkinRow(
             width = if (selected) 1.5.dp else 1.dp,
             color = when {
                 selected -> ShuraColors.LavenderDeep
-                script.installed -> ShuraColors.Success.copy(alpha = 0.55f)
+                group.isInstalled -> ShuraColors.Success.copy(alpha = 0.55f)
                 else -> ShuraColors.BorderSubtle
             },
         ),
@@ -877,7 +1042,7 @@ private fun HeroSkinRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 68.dp, height = 48.dp)
+                    .size(width = 68.dp, height = 50.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(ShuraColors.LavenderSoft),
                 contentAlignment = Alignment.Center,
@@ -885,8 +1050,10 @@ private fun HeroSkinRow(
                 if (artwork != null) {
                     Image(
                         bitmap = artwork,
-                        contentDescription = script.name,
+                        contentDescription = group.targetName,
                         contentScale = ContentScale.Crop,
+                        alignment = FaceFocusAlignment,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
@@ -900,14 +1067,14 @@ private fun HeroSkinRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = MlbbCatalogMeta.displaySkinName(script),
+                        text = group.targetName,
                         style = MaterialTheme.typography.titleSmall,
                         color = ShuraColors.TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (script.installed) {
+                    if (group.isInstalled) {
                         ShuraBadge(
                             text = "Aktif",
                             backgroundColor = ShuraColors.SuccessBg,
@@ -917,7 +1084,13 @@ private fun HeroSkinRow(
                 }
                 Text(
                     text = buildString {
-                        append(tier.label)
+                        if (group.hasMultipleSources) {
+                            append("${group.variants.size} pilihan skin asal")
+                        } else {
+                            val singleSrc = group.variants.firstOrNull()?.dedicatedSourceLabel
+                            if (singleSrc != null) append("Ganti dari $singleSrc")
+                            else append(role.label)
+                        }
                         if (script.sizeBytes > 0) append(" · ${formatBytes(script.sizeBytes)}")
                         if (script.ready) append(" · Siap")
                     },

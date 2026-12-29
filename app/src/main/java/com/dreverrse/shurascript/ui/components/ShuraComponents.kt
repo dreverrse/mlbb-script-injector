@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.dreverrse.shurascript.ShizukuBridge
-import com.dreverrse.shurascript.ShuraApi
 import com.dreverrse.shurascript.ui.theme.MlbbRole
 import com.dreverrse.shurascript.ui.theme.ShuraColors
 import dev.chrisbanes.haze.HazeState
@@ -591,15 +590,17 @@ fun ShuraBadge(
 }
 
 /**
- * Clean Shizuku connection status card tailored for the light theme.
+ * Clean Shizuku connection status card tailored for the light theme,
+ * with reliable "Buka Shizuku", "Izinkan", and async "Cek Ulang" feedback.
  */
 @Composable
 fun ShizukuStatusBanner(
     state: ShizukuBridge.State,
-    api: ShuraApi,
-    onLog: (String) -> Unit,
     assetsReady: Boolean? = null,
-    onRecheck: (() -> Unit)? = null,
+    checking: Boolean = false,
+    onOpenShizuku: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onRecheck: () -> Unit,
     compact: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -608,14 +609,14 @@ fun ShizukuStatusBanner(
     val (title, subtitle, accent, containerBg) = when {
         state.bound && assetsReady == false -> Quad(
             "Shizuku terhubung · MLBB belum terdeteksi",
-            "Pastikan Mobile Legends sudah terpasang di perangkat ini",
+            "Pastikan Mobile Legends sudah terpasang lalu buka gamenya minimal sekali",
             ShuraColors.Warning,
             ShuraColors.WarningBg,
         )
         state.bound -> Quad(
             "Shizuku terhubung",
             if (assetsReady == true) "Folder MLBB terdeteksi · Siap pasang dan restore skin"
-            else "Siap memasang dan mengembalikan skin MLBB",
+            else "Memeriksa folder Mobile Legends…",
             ShuraColors.Success,
             ShuraColors.SuccessBg,
         )
@@ -627,13 +628,13 @@ fun ShizukuStatusBanner(
         )
         state.available -> Quad(
             "Izin Shizuku diperlukan",
-            "Berikan izin agar aplikasi dapat memasang skin ke MLBB",
+            "Ketuk Izinkan agar aplikasi dapat memasang skin ke MLBB",
             ShuraColors.Warning,
             ShuraColors.WarningBg,
         )
         else -> Quad(
             "Shizuku belum aktif",
-            "Jalankan aplikasi Shizuku terlebih dahulu untuk pasang atau restore skin",
+            "Buka aplikasi Shizuku lalu jalankan layanannya terlebih dahulu",
             ShuraColors.Danger,
             ShuraColors.DangerBg,
         )
@@ -641,9 +642,9 @@ fun ShizukuStatusBanner(
 
     ShuraGlassCard(
         modifier = modifier.fillMaxWidth(),
-        borderColor = accent.copy(alpha = 0.25f),
-        cornerRadius = 20.dp,
-        shadowElevation = 3.dp,
+        borderColor = accent.copy(alpha = 0.28f),
+        cornerRadius = 22.dp,
+        shadowElevation = 4.dp,
         containerBrush = Brush.horizontalGradient(
             colors = listOf(containerBg, ShuraColors.SurfaceCard),
         ),
@@ -679,28 +680,112 @@ fun ShizukuStatusBanner(
                     if (state.available && !state.granted) {
                         ShuraPrimaryButton(
                             text = "Izinkan",
-                            onClick = { api.requestShizuku() },
+                            onClick = onRequestPermission,
+                            enabled = !checking,
                         )
                     }
                     if (!state.available) {
                         ShuraPrimaryButton(
                             text = "Buka Shizuku",
-                            onClick = {
-                                if (!api.openShizukuManager()) {
-                                    onLog("Aplikasi Shizuku belum terpasang di perangkat ini")
-                                }
-                            },
+                            onClick = onOpenShizuku,
+                            enabled = !checking,
                         )
                     }
                     ShuraOutlineButton(
-                        text = "Cek Ulang",
+                        text = if (checking) "Memeriksa…" else "Cek Ulang",
                         accentColor = accent,
-                        onClick = {
-                            api.refreshShizuku()
-                            onRecheck?.invoke()
-                        },
+                        enabled = !checking,
+                        onClick = onRecheck,
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * In-app update notification banner with live download progress bar.
+ */
+@Composable
+fun ShuraUpdateBanner(
+    versionTag: String,
+    sizeBytes: Long,
+    downloading: Boolean,
+    progress: Float,
+    onUpdateClick: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ShuraGlassCard(
+        modifier = modifier.fillMaxWidth(),
+        borderColor = ShuraColors.LavenderMid.copy(alpha = 0.45f),
+        cornerRadius = 22.dp,
+        shadowElevation = 6.dp,
+        containerBrush = Brush.horizontalGradient(
+            colors = listOf(ShuraColors.LavenderSoft, ShuraColors.SurfaceCard),
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Pembaruan Tersedia · $versionTag",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = ShuraColors.TextPrimary,
+                    )
+                    Text(
+                        text = if (downloading) {
+                            "Mengunduh pembaruan… ${(progress * 100).toInt()}%"
+                        } else {
+                            buildString {
+                                append("Versi terbaru siap dipasang")
+                                if (sizeBytes > 0L) append(" (${formatBytes(sizeBytes)})")
+                            }
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ShuraColors.TextSecondary,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                if (!downloading) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ShuraPrimaryButton(
+                            text = "Update",
+                            onClick = onUpdateClick,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(ShuraColors.SurfaceElevated)
+                                .clickable(onClick = onDismiss),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CloseIcon(color = ShuraColors.TextSecondary, size = 14.dp)
+                        }
+                    }
+                }
+            }
+            if (downloading) {
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(999.dp)),
+                    color = ShuraColors.LavenderDeep,
+                    trackColor = Color.White,
+                )
             }
         }
     }
