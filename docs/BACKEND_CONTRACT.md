@@ -8,7 +8,7 @@ disk lives here; the screens are meant to be built by agy. The reference Compose
 
 | Concern | Owner | Where |
 |---|---|---|
-| Catalog of every skin script (155 scripts, 74 heroes, ~2.0 GB) | backend | `assets/library/index.json`, `ScriptStore` |
+| Catalog of every skin script (843 scripts, 107 heroes, ~17 GB) | backend | `assets/library/index.json`, `ScriptStore` |
 | Fetching a script archive on demand (HTTP range over segments, SHA-256 verified) | backend | `OtaLibrary` |
 | Importing a ZIP or folder the user picked | backend | `ScriptStore.importZip/importFolder` |
 | Backup + deploy into MLBB via Shizuku | backend | `Installer` |
@@ -16,8 +16,8 @@ disk lives here; the screens are meant to be built by agy. The reference Compose
 | Picking the one "best" script per hero | backend | `HeroPriority` |
 | Rendering | **agy** | not here |
 
-The APK deliberately carries **no skin archives**: the index is ~45 KB and each script is a byte
-range inside one of 56 segment files published as release assets. The APK must stay under 50 MB
+The APK deliberately carries **no skin archives**: the index is ~300 KB and each script is a byte
+range inside one of 483 segment files published as release assets. The APK must stay under 50 MB
 and CI fails the build if it does not.
 
 ## Entry point
@@ -72,7 +72,7 @@ api.shelf()            // List<SkinScript> — one best pick per hero (default s
 api.catalog(query, hero) // List<SkinScript> — the full library, filtered
 api.heroes()           // List<Pair<String, Int>> — (hero, script count) in pick-rate order
 api.installedIds()     // Set<String>
-api.summary()          // "155 script · 74 hero · 1966 MB di server" — subtitle under the title
+api.summary()          // "843 script · 107 hero · 17038 MB di server" — subtitle under the title
 api.storageUsed()      // bytes cached/extracted on the device
 api.apkSize()          // bytes — for a storage card
 api.shizuku           // ShizukuBridge.State (available/granted/bound/service)

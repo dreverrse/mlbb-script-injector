@@ -15,8 +15,8 @@ Target path (one per installed MLBB package / user):
    atau ADB: `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`.
 2. Buka app → **Izin** → izinkan Shizuku.
 3. Tab **Pilihan** berisi satu script terbaik per hero; tab **Semua** berisi seluruh katalog
-   (155 script, 74 hero). Pilih → **Install**. Kalau script belum ada di HP, app mengunduh
-   bagian arsipnya dulu (rata-rata 10–20 MB), memverifikasi SHA-256, baru menulis ke game.
+   (843 script, 107 hero). Pilih → **Install**. Kalau script belum ada di HP, app mengunduh
+   bagian arsipnya dulu (rata-rata 10–30 MB), memverifikasi SHA-256, baru menulis ke game.
 4. **Import ZIP** / **Folder** untuk script dari luar. Boleh berisi path lengkap
    `Android/data/com.mobile.legends/...`, folder `Art/`/`UI/`/`Audio/`/`Scenes/`, atau file mentah.
 5. **Restore** mengembalikan file asli (atau menghapus file tambahan); **Reset game**
@@ -28,9 +28,9 @@ service Shizuku yang terhubung.
 
 ## Kenapa APK-nya kecil
 
-`app/src/main/assets/library/index.json` (~45 KB) mendaftar setiap script beserta satu byte-range
-`segment`/`offset`/`length` + `sha256`. Arsip aslinya dipotong menjadi 56 segmen (~2,0 GB total,
-masing-masing < 48 MB) dan dipublikasikan sebagai asset release. Saat Install, app membaca range
+`app/src/main/assets/library/index.json` (~300 KB) mendaftar setiap script beserta satu byte-range
+`segment`/`offset`/`length` + `sha256`. Arsip aslinya dipotong menjadi 483 segmen (~17 GB total,
+masing-masing ≤ 96 MB) dan dipublikasikan sebagai asset release. Saat Install, app membaca range
 yang dibutuhkan lewat HTTP `Range`, memverifikasi hash, lalu mengekstrak — jadi yang diunduh hanya
 script yang dipakai.
 
@@ -43,6 +43,10 @@ script yang dipakai.
 Regenerate katalog + segmen (butuh hasil crawl droids.id di `~/.hermes/cache/scratch/crawl`):
 
     python3 scripts/build_segments.py --crawl ~/.hermes/cache/scratch/crawl --out build-lib
+
+Sebagian katalog berasal dari profil **Whale** di sfile.co (653 arsip): diunduh dan diverifikasi
+terhadap SHA-256 halaman sfile, empat arsip 7z dipak ulang jadi zip, lalu dipak menjadi segmen
+baru mulai `seg_72` tanpa menyentuh segmen lama (lihat `scripts/sfile_import/README.md`).
 
 lalu upload `build-lib/seg_*` ke release dan jalankan workflow dengan `publish_library` bila perlu.
 
@@ -81,5 +85,5 @@ Lokal (butuh JDK 17 + Android SDK 34):
 - `ScriptLayoutTest` — pemetaan path arsip → assets.
 - `BuiltinIndexTest` — parsing katalog v3 (segmen, range, fallback).
 - `HeroPriorityTest` — aturan pilih-terbaik per hero.
-- `CatalogAssetTest` — katalog asli: id unik, range valid, hash ada, ≥ 74 hero,
-  ≥ 150 script, tiap segmen ≤ 48 MB.
+- `CatalogAssetTest` — katalog asli: id unik, range valid, hash ada, ≥ 100 hero,
+  ≥ 800 script, tiap segmen ≤ 96 MB.

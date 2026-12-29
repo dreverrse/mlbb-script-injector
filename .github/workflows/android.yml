@@ -82,7 +82,9 @@ jobs:
           assert all(s.get('replaces') == 'basic' for s in scripts), \
               'every archive targets the basic slot — a new slot needs real remapping behind it'
           for i, s in enumerate(segs):
-              assert s['size'] <= 48 * 1024 * 1024, f"segment {i} too big for a release asset"
+              # 96 MB: a single archive over the 44 MB packing target (Obsidia, Kagura Legend,
+              # Freya Prime sets) gets a segment to itself rather than being split.
+              assert s['size'] <= 96 * 1024 * 1024, f"segment {i} too big for a release asset"
           PY
 
       - name: Restore release keystore

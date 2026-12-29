@@ -15,3 +15,5 @@ build-lib/
 # Local helper output.
 *.log
 .library/
+__pycache__/
+*.pyc

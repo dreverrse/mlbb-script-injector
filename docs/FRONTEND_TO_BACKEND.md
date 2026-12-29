@@ -9,7 +9,7 @@ internals and calls **only** `ShuraApi`.
 Without modifying any backend file, `HermesSkinBridge` currently orchestrates per-hero replacement
 using the existing `ShuraApi` surface:
 
-- Groups `api.catalog()` + `api.heroes()` into one **Hero Wardrobe** per hero (74 heroes, 155 scripts).
+- Groups `api.catalog()` + `api.heroes()` into one **Hero Wardrobe** per hero (107 heroes, 843 scripts).
 - Lets the user open a hero (e.g. **Chou**), preview `Source Slot → Target Skin` (e.g.
   `Chou Basic → Chou Kof`), and explicitly confirm before executing.
 - Prevents conflicting overlapping installs on the same hero by automatically calling

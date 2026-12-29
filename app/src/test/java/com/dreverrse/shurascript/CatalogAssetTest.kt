@@ -28,7 +28,8 @@ class CatalogAssetTest {
         val text = readAsset()
         val index = BuiltinIndex.parse(text)
         assertTrue("catalog must not be empty", index.entries.isNotEmpty())
-        assertTrue("catalog json should stay tiny", text.length < 200_000)
+        // ~290 KB with the sfile.co library merged in; still trivial next to the 50 MB APK budget.
+        assertTrue("catalog json should stay tiny", text.length < 400_000)
         // Every entry must point at a real range in a declared segment.
         val segments = JSONObject(text).getJSONArray("segments")
         val names = (0 until segments.length()).map { segments.getJSONObject(it).getString("name") }.toSet()
@@ -41,12 +42,13 @@ class CatalogAssetTest {
             assertTrue("${e.id} missing sha256", blob.sha256.length == 64)
             assertEquals("${e.id} size/range mismatch", e.sizeBytes, blob.length)
         }
-        assertTrue("expected >= 70 heroes", index.heroes >= 70)
-        assertTrue("expected >= 150 scripts", index.entries.size >= 150)
+        assertTrue("expected >= 100 heroes", index.heroes >= 100)
+        assertTrue("expected >= 800 scripts", index.entries.size >= 800)
         // Supplier range: GitHub caps single release assets, segments stay well under it.
+        // Archives over the 44 MB packing target get a segment of their own, up to 96 MB.
         for (i in 0 until segments.length()) {
             val size = segments.getJSONObject(i).getLong("size")
-            assertTrue("segment ${i} is $size bytes", size <= 48L * 1024 * 1024)
+            assertTrue("segment ${i} is $size bytes", size <= 96L * 1024 * 1024)
         }
     }
 
