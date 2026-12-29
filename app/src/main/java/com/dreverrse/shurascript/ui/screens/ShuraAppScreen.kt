@@ -171,6 +171,7 @@ fun ShuraAppScreen() {
     var storageUsed by remember { mutableLongStateOf(0L) }
     var apkSize by remember { mutableLongStateOf(0L) }
     var mlbbAssetsReady by remember { mutableStateOf<Boolean?>(null) }
+    var assetsRecheckTick by remember { mutableLongStateOf(0L) }
     var loaded by remember { mutableStateOf(false) }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -232,7 +233,7 @@ fun ShuraAppScreen() {
         refreshData()
     }
 
-    LaunchedEffect(shizuku.bound) {
+    LaunchedEffect(shizuku.bound, assetsRecheckTick) {
         mlbbAssetsReady = if (shizuku.bound) {
             withContext(Dispatchers.IO) { api.assetsReady() }
         } else {
@@ -364,6 +365,7 @@ fun ShuraAppScreen() {
                             state = shizuku,
                             api = api,
                             onLog = ::pushLog,
+                            onRecheck = { assetsRecheckTick++ },
                             compact = true,
                         )
                         Spacer(Modifier.height(10.dp))
@@ -430,6 +432,7 @@ fun ShuraAppScreen() {
                                     shizuku = shizuku,
                                     api = api,
                                     assetsReady = mlbbAssetsReady,
+                                    onRecheckAssets = { assetsRecheckTick++ },
                                     storageUsed = storageUsed,
                                     apkSize = apkSize,
                                     installedCount = installedScripts.size,
@@ -1287,6 +1290,7 @@ private fun SettingsTab(
     shizuku: ShizukuBridge.State,
     api: com.dreverrse.shurascript.ShuraApi,
     assetsReady: Boolean?,
+    onRecheckAssets: () -> Unit,
     storageUsed: Long,
     apkSize: Long,
     installedCount: Int,
@@ -1313,6 +1317,7 @@ private fun SettingsTab(
                 api = api,
                 onLog = onLog,
                 assetsReady = assetsReady,
+                onRecheck = onRecheckAssets,
                 compact = false,
             )
         }

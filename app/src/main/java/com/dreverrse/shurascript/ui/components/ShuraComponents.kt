@@ -599,6 +599,7 @@ fun ShizukuStatusBanner(
     api: ShuraApi,
     onLog: (String) -> Unit,
     assetsReady: Boolean? = null,
+    onRecheck: (() -> Unit)? = null,
     compact: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -694,7 +695,10 @@ fun ShizukuStatusBanner(
                     ShuraOutlineButton(
                         text = "Cek Ulang",
                         accentColor = accent,
-                        onClick = { api.refreshShizuku() },
+                        onClick = {
+                            api.refreshShizuku()
+                            onRecheck?.invoke()
+                        },
                     )
                 }
             }

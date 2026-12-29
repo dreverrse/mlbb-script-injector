@@ -98,7 +98,7 @@ object ShizukuBridge {
             .daemon(false)
             .processNameSuffix("fs")
             .debuggable(false)
-            .version(1)
+            .version(2)
         args = userService
         runCatching { Shizuku.bindUserService(userService, connection) }
     }

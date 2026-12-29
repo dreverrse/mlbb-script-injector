@@ -5,7 +5,14 @@ package com.dreverrse.shurascript
  * is the root that maps onto MLBB's assets directory, and which files sit under it.
  */
 object ScriptLayout {
-    private val MLBB_PACKAGES = listOf("com.mobile.legends", "com.mobilelegends.mi")
+    private val MLBB_PACKAGES = listOf(
+        "com.mobile.legends",
+        "com.mobilelegends.mi",
+        "com.mobile.legends.usa",
+        "com.vng.mlbbvn",
+        "com.mobile.legends.hwag",
+        "com.mobile.legends.tap",
+    )
     private val CONTENT_DIRS_CANONICAL = mapOf(
         "art" to "Art",
         "ui" to "UI",
